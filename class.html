@@ -966,6 +966,9 @@ if (UI[S.ex]) ui = UI[S.ex]; else ui = UI.en;
 render();
 if (!UI[S.ex]) loadUI(S.ex).then(render);
 warm(S.learn);
+// A plan/owner link (any Talk4 page opened with #k=CODE) also unlocks Class, so the owner never has to type the code again.
+// Runs after nav.js has saved the code from the address.
+setTimeout(async () => { try { const c = localStorage.getItem("t4c-code"); if (tier === "none" && c && await tryCode(c)) { paintPill(); render(); } } catch {} }, 0);
 </script>
 <script src="nav.js?v=14"></script>
 </body>
