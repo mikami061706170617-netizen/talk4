@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Talk4 Menu</title>
+<meta name="theme-color" content="#111010">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+Georgian:wght@400;700&family=Noto+Sans:wght@400;700&display=swap">
+<style>
+/* Talk4 Menu: a shop types its menu once and prints one QR code.
+   Guests scan it and see the menu, the shop's notes and "ask the staff" phrases in their own language.
+   No app, no account, no server: the menu travels inside the QR link, translation happens on the guest's phone. */
+:root{--bg:#111010;--panel:#1c1a18;--panel2:#24211e;--fg:#f4efe6;--muted:#9d968a;--line:#33302b;--gold:#d8ae55;--red:#d8443a;--ok:#5fb37a;
+  --font:"Noto Sans JP","Noto Sans Georgian","Noto Sans",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.5;
+  padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 30px) max(14px,env(safe-area-inset-left,0px))}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-top:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.05em;font-size:14px;color:var(--muted)}
+.brand b{color:var(--gold)}
+h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.15}
+h2{margin:6px 0 0;font-size:18px;color:var(--gold)}
+select,input,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;width:100%}
+select.small{width:auto}
+textarea{min-height:140px;resize:vertical}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--muted)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer}
+.btn.main{background:var(--gold);border-color:var(--gold);color:#1a1307}
+.note{font-size:13px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;cursor:pointer}
+.item .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.item .tr{font-size:19px;font-weight:700}
+.item .ds{font-size:15px;color:#d6cfc2}
+.item .or{font-size:13px;color:var(--muted)}
+.item .pr{font-weight:700;color:var(--gold);white-space:nowrap;font-size:17px}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+.ask{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ask button{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;font-size:15px;cursor:pointer}
+.show{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;padding:18px;z-index:9}
+.card{background:var(--fg);color:#111;border-radius:22px;padding:26px 22px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:center}
+.card .big{font-size:clamp(28px,8vw,46px);font-weight:700;line-height:1.25}
+.card .small{font-size:16px;color:#555}
+.card .btns{justify-content:center}
+.card .btn{background:#eee;border-color:#ccc;color:#111}
+#qrBox{background:#fff;color:#111;border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#qrBox img{width:min(320px,80vw);height:auto;image-rendering:pixelated}
+#qrBox .shop{font-size:22px;font-weight:700}
+#qrBox .say{font-size:15px}
+.link{word-break:break-all;font-size:12px;color:var(--muted);user-select:all}
+.warn{color:var(--red);font-size:14px}
+@media print{body{background:#fff}.wrap>*:not(#qrBox){display:none!important}#qrBox{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Guest view: opened from the QR code (#m=...) -->
+  <section id="guest" hidden>
+    <div class="top">
+      <div class="brand">TALK4 <b>MENU</b></div>
+      <select id="gLang" class="small" aria-label="Language"></select>
+    </div>
+    <h1 id="gShop"></h1>
+    <p class="note" id="gHint"></p>
+    <div class="info" id="gInfo" hidden></div>
+    <h2 id="gMenuH"></h2>
+    <div class="list" id="gList"></div>
+    <h2 id="gAskH"></h2>
+    <p class="note" id="gAskHint"></p>
+    <div class="ask" id="gAsk"></div>
+    <p class="note"><a id="gTalk" href="talk.html" style="color:var(--gold)"></a></p>
+  </section>
+
+  <!-- Shop view: make the menu and the QR code -->
+  <section id="make" hidden>
+    <div class="top">
+      <div class="brand">TALK4 <b>MENU</b></div>
+      <a class="note" href="talk.html" style="color:var(--gold)">Talk4</a>
+    </div>
+    <h1 data-t="mTitle"></h1>
+    <p class="note" data-t="mLead"></p>
+    <label><span data-t="mShop"></span><input id="mShop" autocomplete="off"></label>
+    <label><span data-t="mLang"></span><select id="mLang"></select></label>
+    <label><span data-t="mItems"></span><textarea id="mItems"></textarea></label>
+    <p class="note" data-t="mItemsHint"></p>
+    <label><span data-t="mInfo"></span><textarea id="mInfo" style="min-height:80px"></textarea></label>
+    <div class="btns">
+      <button class="btn main" id="mMake" data-t="mMake"></button>
+      <button class="btn" id="mTry" data-t="mTry"></button>
+    </div>
+    <p class="warn" id="mWarn" hidden></p>
+    <div id="qrBox" hidden>
+      <div class="shop" id="qShop"></div>
+      <img id="qImg" alt="QR">
+      <div class="say">Menu in your language · 多言語メニュー · მენიუ თქვენს ენაზე · 메뉴 · 菜单</div>
+    </div>
+    <div class="btns" id="qBtns" hidden>
+      <button class="btn" id="qPrint" data-t="qPrint"></button>
+      <button class="btn" id="qCopy" data-t="qCopy"></button>
+    </div>
+    <p class="link" id="qLink" hidden></p>
+  </section>
+</div>
+
+<div class="show" id="show" hidden>
+  <div class="card">
+    <div class="small" id="sTop"></div>
+    <div class="big" id="sBig"></div>
+    <div class="small" id="sSmall"></div>
+    <div class="btns"><button class="btn" id="sSay">🔊</button><button class="btn" id="sClose">✕</button></div>
+  </div>
+</div>
+
+<script src="qrcode.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------- Languages ---------- */
+// code: Google code; name in its own language; "please" = what the guest shows the staff when pointing at a dish
+const LANGS = {
+  en: { g: "en", name: "English", v: "en-US" },
+  ja: { g: "ja", name: "日本語", v: "ja-JP" },
+  ka: { g: "ka", name: "ქართული", v: "ka-GE" },
+  ru: { g: "ru", name: "Русский", v: "ru-RU" },
+  ko: { g: "ko", name: "한국어", v: "ko-KR" },
+  zh: { g: "zh-CN", name: "简体中文", v: "zh-CN" },
+  tw: { g: "zh-TW", name: "繁體中文", v: "zh-TW" },
+  th: { g: "th", name: "ไทย", v: "th-TH" },
+  fr: { g: "fr", name: "Français", v: "fr-FR" },
+  de: { g: "de", name: "Deutsch", v: "de-DE" },
+  es: { g: "es", name: "Español", v: "es-ES" },
+  it: { g: "it", name: "Italiano", v: "it-IT" },
+  tr: { g: "tr", name: "Türkçe", v: "tr-TR" },
+  he: { g: "iw", name: "עברית", v: "he-IL" },
+  ar: { g: "ar", name: "العربية", v: "ar-SA" },
+  vi: { g: "vi", name: "Tiếng Việt", v: "vi-VN" },
+  id: { g: "id", name: "Bahasa Indonesia", v: "id-ID" },
+};
+const SHOP_LANGS = ["ja", "ka", "en", "ru", "ko", "zh"];
+function phoneLang() {
+  for (const c of navigator.languages || [navigator.language || "en"]) {
+    const s = (c || "").toLowerCase();
+    if (/^zh-(tw|hk|mo|hant)/.test(s)) return "tw";
+    if (/^zh/.test(s)) return "zh";
+    if (/^(iw|he)/.test(s)) return "he";
+    const k = s.slice(0, 2); if (LANGS[k]) return k;
+  }
+  return "en";
+}
+
+/* ---------- Free translation (same service as the interpreter tab) ---------- */
+// Several lines go in one request; the cache keeps every result on this phone.
+const CACHE_KEY = "t4menu-tr";
+let cache = {}; try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch {}
+const saveCache = () => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch {} };
+async function gtx(text, from, to) {
+  const u = `https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=${LANGS[from].g}&tl=${LANGS[to].g}&q=${encodeURIComponent(text)}`;
+  const r = await fetch(u, { signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined }); if (!r.ok) throw new Error("tr " + r.status);
+  const j = await r.json();
+  return j[0].filter(x => x[0] != null).map(x => x[0]).join("");
+}
+async function trLinesNet(lines, from, to) {
+  if (from === to) return lines.slice();
+  const key = l => from + ">" + to + ":" + l;
+  const need = [...new Set(lines.filter(l => l && cache[key(l)] == null))];
+  // in chunks, one line per row; if the rows come back mixed up, translate one by one
+  for (let i = 0; i < need.length; i += 25) {
+    const part = need.slice(i, i + 25);
+    try {
+      const out = (await gtx(part.join("\n"), from, to)).split("\n");
+      if (out.length === part.length) part.forEach((l, n) => cache[key(l)] = out[n].trim());
+      else for (const l of part) cache[key(l)] = (await gtx(l, from, to)).trim();
+    } catch { for (const l of part) { try { cache[key(l)] = (await gtx(l, from, to)).trim(); } catch {} } }
+  }
+  saveCache();
+  return lines.map(l => !l ? "" : cache[key(l)] ?? l);
+}
+
+/* ---------- The menu inside the link ---------- */
+// {n: shop name, l: shop language, i: [[name, price, description]], f: [notes]}
+const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function pack(o) {
+  const raw = new TextEncoder().encode(JSON.stringify(o));
+  if (window.CompressionStream) {
+    const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+    return "z" + b64u(z);
+  }
+  return "p" + b64u(raw);
+}
+async function unpack(s) {
+  let bytes = unb64u(s.slice(1));
+  if (s[0] === "z") bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const baseUrl = () => location.origin + location.pathname;
+
+/* ---------- Speaking (the phone's own voice) ---------- */
+function say(text, lang) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = LANGS[lang].v; u.rate = .95;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+
+/* ---------- "Show this to the staff" card ---------- */
+let showSay = null;
+function showCard(top, big, small, bigLang) {
+  $("sTop").textContent = top; $("sBig").textContent = big; $("sSmall").textContent = small;
+  showSay = () => say(big, bigLang);
+  $("show").hidden = false;
+}
+$("sClose").onclick = () => { $("show").hidden = true; try { speechSynthesis.cancel(); } catch {} };
+$("sSay").onclick = () => showSay && showSay();
+$("show").onclick = e => { if (e.target === $("show")) $("sClose").onclick(); };
+
+/* ---------- Guest view ---------- */
+// Written in English once; translated to the guest's and the shop's language on the phone.
+const UI = { hint: "Tap a dish to show the staff.", menu: "Menu", ask: "Ask the staff", askHint: "Tap a sentence and show the screen to the staff.",
+  want: "I would like this, please.", show: "Show this screen to the staff", talk: "Need more? Open the Talk4 interpreter" };
+const ASK = ["Water, please.", "The bill, please.", "Is this spicy?", "Not spicy, please.", "I have a food allergy.", "I don't eat pork.",
+  "I am vegetarian.", "Is there meat in this?", "Can I pay by card?", "What is the Wi-Fi password?", "Where is the toilet?", "Thank you. It was delicious."];
+let M = null, G = "en";
+
+let NOTR = false;   // first paint: the shop's own words at once, translations follow
+async function renderGuest() {
+  const shop = M.l, g = G;
+  const trLines = NOTR ? async l => l.slice() : trLinesNet;
+  document.documentElement.lang = LANGS[g].g; document.documentElement.dir = /^(he|ar)$/.test(g) ? "rtl" : "ltr";
+  $("gShop").textContent = M.n || "";
+  const uiKeys = Object.keys(UI), uiEn = uiKeys.map(k => UI[k]);
+  const [ui, askG, askS, wantS, items, descs, info] = await Promise.all([
+    trLines(uiEn, "en", g), trLines(ASK, "en", g), trLines(ASK, "en", shop), trLines([UI.want], "en", shop),
+    trLines(M.i.map(x => x[0]), shop, g), trLines(M.i.map(x => x[2] || ""), shop, g), trLines(M.f || [], shop, g)]);
+  if (G !== g) return;   // the guest changed language while this was loading
+  const T = Object.fromEntries(uiKeys.map((k, n) => [k, ui[n]]));
+  $("gHint").textContent = T.hint; $("gMenuH").textContent = T.menu; $("gAskH").textContent = T.ask; $("gAskHint").textContent = T.askHint; $("gTalk").textContent = T.talk;
+  $("gInfo").hidden = !info.length; $("gInfo").replaceChildren(...info.map((t, n) => { const d = document.createElement("div"); d.textContent = "ℹ " + t; d.title = M.f[n]; return d; }));
+  $("gList").replaceChildren(...M.i.map((it, n) => {
+    const b = document.createElement("button"); b.className = "item";
+    b.innerHTML = `<div class="txt"><div class="tr"></div><div class="ds"></div><div class="or"></div></div><div class="pr"></div>`;
+    const [tr, ds, or] = b.querySelectorAll(".tr,.ds,.or");
+    tr.textContent = items[n]; ds.textContent = descs[n]; ds.hidden = !descs[n]; or.textContent = g === shop || items[n] === it[0] ? "" : it[0];
+    b.querySelector(".pr").textContent = it[1] || "";
+    b.onclick = () => showCard(T.show, it[0], wantS[0] + (g === shop ? "" : "  /  " + items[n]), shop);
+    return b;
+  }));
+  $("gAsk").replaceChildren(...ASK.map((_, n) => {
+    const b = document.createElement("button"); b.textContent = askG[n];
+    b.onclick = () => showCard(T.show, askS[n], askG[n], shop);
+    return b;
+  }));
+}
+async function startGuest(data) {
+  try { M = await unpack(data); } catch { document.body.textContent = "This menu link is broken. Please ask the staff."; return; }
+  if (!LANGS[M.l]) M.l = "en";
+  M.i = (M.i || []).filter(x => Array.isArray(x) && x[0]);
+  G = localStorage.getItem("t4menu-lang") || phoneLang();
+  $("gLang").replaceChildren(...Object.entries(LANGS).map(([k, v]) => new Option(v.name, k, false, k === G)));
+  $("gLang").onchange = () => { G = $("gLang").value; try { localStorage.setItem("t4menu-lang", G); } catch {} renderGuest(); };
+  $("guest").hidden = false;
+  NOTR = true; renderGuest().finally(() => { NOTR = false; renderGuest().catch(() => {}); });
+}
+
+/* ---------- Shop view ---------- */
+const jaPhone = (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c || ""));
+const MT = jaPhone ? {
+  mTitle: "店のQRメニューを作る", mLead: "メニューを一度入れるだけ。お客さんがQRを読むと、メニュー・お知らせ・「店員さんに聞く」が、お客さんの言葉（17言語）で出ます。アプリもアカウントも要りません。",
+  mShop: "店の名前", mLang: "メニューを書く言葉（店員さんの言葉）", mItems: "メニュー（1行に1品：名前 | 値段 | ひとこと説明）",
+  mItemsHint: "例：オムライス | ₾18 | 卵でくるんだケチャップライス。説明はなくてもかまいません。",
+  mInfo: "お知らせ（1行に1つ。例：Wi-Fi: omurice2024 ／ カードで払えます）", mMake: "QRを作る", mTry: "お客さんの画面を見る",
+  qPrint: "印刷する", qCopy: "リンクをコピー", tooLong: "メニューが長すぎてQRに入りません。品数か説明を減らしてください。", empty: "メニューを1品以上入れてください。", copied: "コピーしました"
+} : {
+  mTitle: "Make your shop's QR menu", mLead: "Type your menu once. When guests scan the QR code, they see the menu, your notes and \"ask the staff\" phrases in their own language (17 languages). No app, no account.",
+  mShop: "Shop name", mLang: "Language you write the menu in (your staff's language)", mItems: "Menu (one dish per line: name | price | short description)",
+  mItemsHint: "Example: Omurice | ₾18 | Rice with ketchup wrapped in egg. The description is optional.",
+  mInfo: "Notes (one per line, e.g. Wi-Fi: omurice2024 / Cards accepted)", mMake: "Make the QR code", mTry: "See the guest screen",
+  qPrint: "Print", qCopy: "Copy link", tooLong: "The menu is too long for one QR code. Use fewer dishes or shorter descriptions.", empty: "Add at least one dish.", copied: "Copied"
+};
+document.querySelectorAll("[data-t]").forEach(e => e.textContent = MT[e.dataset.t]);
+const DRAFT = "t4menu-draft";
+function readForm() {
+  const i = $("mItems").value.split("\n").map(l => l.split("|").map(s => s.trim())).filter(x => x[0]).map(x => [x[0], x[1] || "", x.slice(2).join(" | ")]);
+  return { n: $("mShop").value.trim(), l: $("mLang").value, i, f: $("mInfo").value.split("\n").map(s => s.trim()).filter(Boolean) };
+}
+function saveDraft() { try { localStorage.setItem(DRAFT, JSON.stringify({ shop: $("mShop").value, lang: $("mLang").value, items: $("mItems").value, info: $("mInfo").value })); } catch {} }
+async function makeLink() {
+  const o = readForm();
+  $("mWarn").hidden = true;
+  if (!o.i.length) { $("mWarn").textContent = MT.empty; $("mWarn").hidden = false; return null; }
+  return baseUrl() + "#m=" + await pack(o);
+}
+function startMake() {
+  $("mLang").replaceChildren(...SHOP_LANGS.map(k => new Option(LANGS[k].name, k)));
+  let d = null; try { d = JSON.parse(localStorage.getItem(DRAFT) || "null"); } catch {}
+  $("mShop").value = d?.shop || ""; $("mLang").value = d?.lang || (jaPhone ? "ja" : "en"); $("mItems").value = d?.items || ""; $("mInfo").value = d?.info || "";
+  $("mItems").placeholder = jaPhone ? "オムライス | ₾18 | 卵でくるんだケチャップライス\nカツカレー | ₾22 | 豚カツとカレー（少し辛い）\n緑茶 | ₾5" : "Omurice | ₾18 | Rice with ketchup wrapped in egg\nKatsu curry | ₾22 | Pork cutlet with curry (a little spicy)\nGreen tea | ₾5";
+  ["mShop", "mLang", "mItems", "mInfo"].forEach(id => $(id).addEventListener("input", saveDraft));
+  $("mMake").onclick = async () => {
+    const link = await makeLink(); if (!link) return;
+    let qr = null;
+    for (const lvl of ["M", "L"]) { try { qr = qrcode(0, lvl); qr.addData(link); qr.make(); break; } catch { qr = null; } }
+    if (!qr) { $("mWarn").textContent = MT.tooLong; $("mWarn").hidden = false; return; }
+    $("qImg").src = qr.createDataURL(8, 4); $("qShop").textContent = $("mShop").value.trim();
+    $("qLink").textContent = link;
+    $("qrBox").hidden = $("qBtns").hidden = $("qLink").hidden = false;
+    $("qrBox").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  $("mTry").onclick = async () => { const link = await makeLink(); if (link) window.open(link, "_blank"); };
+  $("qPrint").onclick = () => print();
+  $("qCopy").onclick = async () => { try { await navigator.clipboard.writeText($("qLink").textContent); $("qCopy").textContent = MT.copied; setTimeout(() => $("qCopy").textContent = MT.qCopy, 1500); } catch {} };
+  $("make").hidden = false;
+}
+
+const m = location.hash.match(/[#&]m=([^&]+)/);
+if (m) startGuest(m[1]); else startMake();
+window.addEventListener("hashchange", () => location.reload());
+</script>
+</body>
+</html>
