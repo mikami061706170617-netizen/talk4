@@ -198,6 +198,13 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 .g-ava.big{font-size:72px}
 .g-ava.sm{font-size:28px}
 .g-ava .hat{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:.6em}
+.g-ava{padding-top:0}.g-ava img{display:block;height:84px;width:auto;filter:drop-shadow(0 2px 2px #0003);-webkit-user-select:none;user-select:none}
+.g-ava.big img{height:220px}.g-ava.sm img{height:46px}.g-ava.walk img{height:120px}
+.g-wstage{background:linear-gradient(#EAF6FF,#FFF8E6)}
+.g-kidpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-fitgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g-fitimg{height:110px;width:auto;max-width:100%;object-fit:contain}
+.g-kwT.lock .g-fitimg{filter:grayscale(.75) brightness(1.05);opacity:.7}
 .g-kme{display:flex;gap:14px;align-items:center}
 .g-kme>div{flex:1;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .g-worlds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -263,7 +270,7 @@ body.still .g-pic.hint,body.still .g-kbaby.happy,body.still .g-zom,body.still .g
 .g-thing.wob{animation:gWob .5s}
 .g-thing.got{animation:gPop .7s forwards}
 .g-me{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
-.g-me .g-ava{position:absolute;left:-36px;top:-86px;font-size:56px}
+.g-me .g-ava{position:absolute;left:-40px;top:-124px;width:80px;font-size:56px}
 .g-me .sh{position:absolute;left:-22px;top:-8px;width:44px;height:14px;border-radius:50%;background:#0002}
 .g-me.go .g-ava{animation:gWalk .32s ease-in-out infinite alternate}
 .g-me.left .g-ava .fc,.g-me.left .g-ava img{transform:scaleX(-1)}
@@ -1210,7 +1217,10 @@ const KN = 5;   // words per round
 const KFACES = ["🧒", "👧", "👦", "🐱", "🐶", "🦖", "🤖", "🐼"];
 const KHATS = [["cap", "🧢", 50], ["bow", "🎀", 80], ["helmet", "⛑", 120], ["grad", "🎓", 200], ["tophat", "🎩", 300], ["crown", "👑", 500]];
 const kz = () => { S.kz = S.kz || {}; const z = S.kz; z.face = z.face || "🧒"; z.hats = z.hats || {}; z.baby = z.baby || { xp: 0 }; z.quest = z.quest || { ch: 0, pos: 0 }; z.poop = z.poop || 0; z.zom = z.zom || 0; return z; };
-function avatarEl(cls = "") { const z = kz(); return h("span", { class: "g-ava " + cls }, z.hat ? h("span", { class: "hat" }, KHATS.find(x => x[0] === z.hat)?.[1] || "") : null, h("span", { class: "fc" }, z.face)); }
+const KFITS = { b: [["tee", "Tシャツ", "T-shirt", 0], ["soccer", "サッカー", "Soccer", 60], ["chef", "コックさん", "Chef", 100], ["astro", "うちゅうひこうし", "Astronaut", 200], ["knight", "きし", "Knight", 300], ["dino", "きょうりゅう", "Dinosaur", 400]],
+  g: [["tee", "Tシャツ", "T-shirt", 0], ["princess", "おひめさま", "Princess", 60], ["chef", "コックさん", "Chef", 100], ["astro", "うちゅうひこうし", "Astronaut", 200], ["ninja", "にんじゃ", "Ninja", 300], ["unicorn", "ユニコーン", "Unicorn", 400]] };
+const kidFit = z => { z.kid = z.kid === "g" ? "g" : "b"; z.fits = z.fits || {}; if (!KFITS[z.kid].some(f => f[0] === z.fit)) z.fit = "tee"; return z.fit; };
+function avatarEl(cls = "") { const z = kz(); const fit = kidFit(z); const im = h("img", { src: `game/kids/${z.kid}_${fit}.webp`, alt: "", draggable: "false" }); im.onerror = () => im.replaceWith(h("span", { class: "fc" }, z.face)); return h("span", { class: "g-ava " + cls }, im); }
 function puu() { try { bctx = bctx || new (window.AudioContext || window.webkitAudioContext)(); const t = bctx.currentTime, o = bctx.createOscillator(), g = bctx.createGain(); o.type = "sawtooth";
   o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(60, t + .35); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .4); o.connect(g).connect(bctx.destination); o.start(t); o.stop(t + .42); } catch {} }
 function popFx(txt, el) { const r = (el || document.body).getBoundingClientRect(), f = h("div", { class: "g-kpop" }, txt); f.style.left = (r.left + r.width / 2) + "px"; f.style.top = (r.top + Math.min(r.height, 300) / 2) + "px"; document.body.append(f); setTimeout(() => f.remove(), 1200); }
@@ -1351,13 +1361,21 @@ function kidsHome() {
     btn(T("👔 おとなモードに もどる", "👔 Back to grown-up mode"), "small", () => { S.kids = false; save(); home(); }));
 }
 function wardrobe() {
-  stopTimer(); top(); const z = kz();
-  const buy = (id, price) => { if (z.hats[id]) { z.hat = z.hat === id ? "" : id; save(); return wardrobe(); }
+  stopTimer(); top(); const z = kz(); kidFit(z);
+  const own = (k, id, price) => !price || z.fits[k + "_" + id];
+  const pickKid = k => { z.fitOf = z.fitOf || {}; z.fitOf[z.kid] = z.fit; z.kid = k; z.fit = z.fitOf[k] || "tee"; save(); beep("ok"); wardrobe(); };
+  const tap = (id, price) => { const key = z.kid + "_" + id;
+    if (own(z.kid, id, price)) { z.fit = id; save(); beep("ok"); return wardrobe(); }
     if (S.coins < price) { beep("ng"); return toast(T(`🪙が あと ${fmt(price - S.coins)} たりないよ`, `You need ${fmt(price - S.coins)} more 🪙`)); }
-    S.coins -= price; z.hats[id] = true; z.hat = id; save(); beep("coin"); top(); wardrobe(); };
-  screen(h("div", { class: "g-card center" }, avatarEl("big"), h("div", { class: "g-h" }, T("👕 きせかえ", "👕 Dress up"))),
-    h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("かお（むりょう）", "Face (free)")), h("div", { class: "g-kwgrid" }, ...KFACES.map(f => h("button", { class: "g-kwT" + (z.face === f ? " got" : ""), onclick: () => { z.face = f; save(); wardrobe(); } }, h("div", { class: "e" }, f))))),
-    h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("ぼうし（コインで かう）", "Hats (buy with coins)")), h("div", { class: "g-kwgrid" }, ...KHATS.map(([id, e, price]) => h("button", { class: "g-kwT" + (z.hat === id ? " got" : ""), onclick: () => buy(id, price) }, h("div", { class: "e" }, e), h("div", { class: "g-muted" }, z.hats[id] ? (z.hat === id ? T("つけてる", "wearing") : T("もってる", "owned")) : "🪙" + price))))),
+    S.coins -= price; z.fits[key] = true; z.fit = id; save(); beep("coin"); vib(30); top(); toast(T("あたらしい ふく！", "New outfit!")); wardrobe(); };
+  const cur = KFITS[z.kid].find(f => f[0] === z.fit);
+  screen(h("div", { class: "g-card center g-wstage" }, avatarEl("big"), h("div", { class: "g-h" }, T("👕 きせかえ", "👕 Dress up")), h("div", { class: "g-muted" }, T(cur[1], cur[2]))),
+    h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("だれに する？（むりょう）", "Who are you? (free)")), h("div", { class: "g-kidpick" },
+      ...["b", "g"].map(k => h("button", { class: "g-kwT" + (z.kid === k ? " got" : ""), onclick: () => pickKid(k) }, h("img", { class: "g-fitimg", src: `game/kids/${k}_tee.webp`, alt: "" }), h("div", { class: "tx" }, k === "b" ? T("おとこのこ", "Boy") : T("おんなのこ", "Girl")))))),
+    h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("ふく（コインで かう）", "Outfits (buy with coins)")), h("div", { class: "g-fitgrid" },
+      ...KFITS[z.kid].map(([id, ja, en, price]) => h("button", { class: "g-kwT" + (z.fit === id ? " got" : "") + (own(z.kid, id, price) ? "" : " lock"), onclick: () => tap(id, price) },
+        h("img", { class: "g-fitimg", src: `game/kids/${z.kid}_${id}.webp`, alt: "", loading: "lazy" }), h("div", { class: "tx" }, T(ja, en)),
+        h("div", { class: "g-muted" }, own(z.kid, id, price) ? (z.fit === id ? T("きてる", "wearing") : T("もってる", "owned")) : "🪙" + price))))),
     btn(T("🏘 まちに もどる", "🏘 Back to town"), "main", home));
 }
 function kidsWords() {
