@@ -247,6 +247,37 @@ body.still .g-pic.hint,body.still .g-kbaby.happy,body.still .g-zom,body.still .g
 .g-mc.up .back{opacity:0}.g-mc.up .front{opacity:1}
 .g-mc.ok{border-color:var(--teal);background:var(--mint)}
 .g-world.w-memory{background:#FFF8E1;grid-column:1/-1}
+/* kids town */
+.g-town{position:relative;height:calc(100vh - 330px);min-height:330px;overflow:hidden;border-radius:20px;border:3px solid #8BC97A;background:#A8DB8F;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.g-map{position:absolute;left:0;top:0;background:radial-gradient(circle at 20% 30%,#B7E49D 0 8%,transparent 9%),radial-gradient(circle at 70% 60%,#B7E49D 0 6%,transparent 7%),#A8DB8F;will-change:transform}
+.g-road{position:absolute;background:#E9D3A8;border-radius:30px}
+.g-road.v{left:470px;top:0;width:60px;height:100%}
+.g-road.h1{left:0;top:330px;width:100%;height:56px}
+.g-road.h2{left:0;top:880px;width:100%;height:56px}
+.g-pond{position:absolute;left:640px;top:560px;width:180px;height:110px;border-radius:50%;background:#7CC9E8;box-shadow:inset 0 -8px 0 #5DB3D6;display:flex;align-items:center;justify-content:center;font-size:30px}
+.g-dec{position:absolute;font-size:34px;transform:translate(-50%,-100%);pointer-events:none}
+.g-bld{position:absolute;transform:translate(-50%,-80%);border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center}
+.g-bld .ic{font-size:76px;line-height:1;filter:drop-shadow(0 6px 0 #0002)}
+.g-bld .nm{margin-top:2px;background:#fffffff0;border-radius:99px;padding:3px 10px;font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap}
+.g-thing{position:absolute;transform:translate(-50%,-50%);font-size:46px;border:0;background:#ffffffb0;border-radius:50%;width:66px;height:66px;padding:0;box-shadow:0 4px 0 #0001;animation:gHop 2.4s ease-in-out infinite}
+.g-thing.wob{animation:gWob .5s}
+.g-thing.got{animation:gPop .7s forwards}
+.g-me{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.g-me .g-ava{position:absolute;left:-36px;top:-86px;font-size:56px}
+.g-me .sh{position:absolute;left:-22px;top:-8px;width:44px;height:14px;border-radius:50%;background:#0002}
+.g-me.go .g-ava{animation:gWalk .32s ease-in-out infinite alternate}
+.g-me.left .g-ava .fc,.g-me.left .g-ava img{transform:scaleX(-1)}
+@keyframes gWalk{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-8px) rotate(4deg)}}
+.g-tquest{display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--egg);border-radius:18px;padding:8px 10px;margin-bottom:8px}
+.g-tquest .q{flex:1}.g-tquest .cnt{font-weight:800;font-size:18px}
+.g-map{transform-origin:0 0}
+.g-door{position:absolute;left:8px;right:8px;bottom:8px;z-index:5000}
+.g-doorin{display:flex;align-items:center;gap:8px;background:#fffffff2;border-radius:16px;padding:8px 10px;box-shadow:0 4px 12px #0002}
+.g-doorin.col{flex-direction:column;align-items:stretch;max-height:300px;overflow:auto}
+.g-doorin .ic{font-size:36px}.g-doorin .nm{flex:1;min-width:0;font-size:15px}
+.g-doorin > .g-btn{width:auto;flex:none;margin:0;padding-left:18px;padding-right:18px}
+.g-tbar{margin-top:8px;justify-content:center}
+body.still .g-thing,body.still .g-me.go .g-ava{animation:none}
 [hidden]{display:none!important}
 @keyframes coin{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
 .g-coinfly{position:fixed;z-index:55;font-size:22px;font-weight:900;color:#B88400;animation:coin 1s forwards;pointer-events:none}
@@ -719,7 +750,7 @@ function sceneEl(i = cur()) {
 
 /* ---------- home ---------- */
 function home() {
-  if (S.kids) return kidsHome();
+  if (S.kids) return kidsTown();
   newDay(); top();
   const i = cur(), due = dueList().filter(d => d.lang === S.target).length;
   const langRow = h("div", { class: "g-card" },
@@ -1298,7 +1329,7 @@ function kidsEnd() {
       G.firstToday ? h("div", { class: "g-muted" }, T("☀️ きょう はじめての あそびは コイン×2", "☀️ First play today: ×2 coins")) : null),
     stars >= 2 ? luckyBox() : null,
     btn(T(`${world.icon} もういっかい あそぶ`, `${world.icon} Play again`), "main big", () => kidsRound(world.id)),
-    btn(T("🌍 せかいを えらぶ", "🌍 Pick a world"), "", home));
+    btn(T("🏘 まちに もどる", "🏘 Back to town"), "", home));
 }
 
 /* ---------- kids home ---------- */
@@ -1327,14 +1358,14 @@ function wardrobe() {
   screen(h("div", { class: "g-card center" }, avatarEl("big"), h("div", { class: "g-h" }, T("👕 きせかえ", "👕 Dress up"))),
     h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("かお（むりょう）", "Face (free)")), h("div", { class: "g-kwgrid" }, ...KFACES.map(f => h("button", { class: "g-kwT" + (z.face === f ? " got" : ""), onclick: () => { z.face = f; save(); wardrobe(); } }, h("div", { class: "e" }, f))))),
     h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("ぼうし（コインで かう）", "Hats (buy with coins)")), h("div", { class: "g-kwgrid" }, ...KHATS.map(([id, e, price]) => h("button", { class: "g-kwT" + (z.hat === id ? " got" : ""), onclick: () => buy(id, price) }, h("div", { class: "e" }, e), h("div", { class: "g-muted" }, z.hats[id] ? (z.hat === id ? T("つけてる", "wearing") : T("もってる", "owned")) : "🪙" + price))))),
-    btn(T("🌍 あそびに いく", "🌍 Go play"), "main", home));
+    btn(T("🏘 まちに もどる", "🏘 Back to town"), "main", home));
 }
 function kidsWords() {
   stopTimer(); const lang = S.target;
   screen(h("div", { class: "g-h" }, T("🔤 ことば ずかん", "🔤 Word book")), h("div", { class: "g-muted" }, T("えを タッチすると こえが でるよ。⭐は いっかいで あたった ことば", "Tap a picture to hear it. ⭐ = got it right first try")),
     ...KCATS.map(([c, t]) => h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, nm(t)), h("div", { class: "g-kwgrid" }, ...KW.filter(w => w.c === c).map(w => { const n = S.kw?.[keyOf(w, lang)] || 0;
       return h("button", { class: "g-kwT" + (n ? " got" : ""), onclick: () => { unlockAudio(); say(w[lang], lang); } }, h("div", { class: "e" }, w.e), h("div", { class: "tx" }, w[lang]), h("div", { class: "rd" }, reading(w, lang)), n ? h("div", {}, "⭐") : null); })))),
-    btn(T("🌍 あそびに いく", "🌍 Go play"), "main", home));
+    btn(T("🏘 まちに もどる", "🏘 Back to town"), "main", home));
 }
 
 
@@ -1466,10 +1497,107 @@ function kidsMemory() {
     screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "⭐".repeat(stars) + "☆".repeat(3 - stars)), h("div", { class: "g-h" }, T("ぜんぶ そろった！", "All pairs found!")),
         h("div", {}, T(`${flips}かい めくって クリア`, `Cleared in ${flips} flips`)), h("div", { class: "g-big coin" }, `+${coins} 🪙`),
         h("div", { class: "g-kwgrid" }, ...words.map(w => h("button", { class: "g-kwT got", onclick: () => { unlockAudio(); say(w[lang], lang); } }, h("div", { class: "e" }, w.e), h("div", { class: "tx" }, w[lang]))))),
-      stars >= 2 ? luckyBox() : null, btn(T("🃏 もういっかい", "🃏 Play again"), "main big", kidsMemory), btn(T("🌍 せかいを えらぶ", "🌍 Pick a world"), "", home));
+      stars >= 2 ? luckyBox() : null, btn(T("🃏 もういっかい", "🃏 Play again"), "main big", kidsMemory), btn(T("🏘 まちに もどる", "🏘 Back to town"), "", home));
   }
   draw();
   screen(info, h("div", { class: "g-muted center" }, T("えと ことばを そろえよう。めくると こえが でるよ", "Match each picture with its word. Every card talks!")), grid);
+}
+
+
+/* =====================================================================
+   Kids town: walk your own character around a town (tap where to go).
+   Things lying around say their name when you touch them; the quest voice asks you to find one.
+   Buildings are the games: walk to a door and go in.
+   ===================================================================== */
+const TOWN_W = 1000, TOWN_H = 1400, Z = .72;
+const PLACES = [
+  { id: "baby", icon: "🏠", x: 190, y: 230, name: { ja: "あかちゃんの おうち", en: "Baby house" } },
+  { id: "quest", icon: "🏰", x: 800, y: 230, name: { ja: "ドラゴンの おしろ", en: "Dragon castle" } },
+  { id: "memory", icon: "🎪", x: 500, y: 470, name: { ja: "えあわせ テント", en: "Match tent" } },
+  { id: "poop", icon: "🚽", x: 170, y: 760, name: { ja: "うんちランド", en: "Poop land" } },
+  { id: "zombie", icon: "🪦", x: 830, y: 780, name: { ja: "ゾンビの はかば", en: "Zombie graveyard" } },
+  { id: "shop", icon: "🏪", x: 500, y: 1010, name: { ja: "オムライスやさん", en: "Omurice shop" } },
+  { id: "dress", icon: "👗", x: 170, y: 1200, name: { ja: "きがえ やさん", en: "Dress-up shop" } },
+  { id: "words", icon: "📖", x: 830, y: 1200, name: { ja: "ことば としょかん", en: "Word library" } },
+];
+const TDECOR = (() => { let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280, out = [];
+  for (let k = 0; k < 46; k++) { const x = 30 + r() * (TOWN_W - 60), y = 30 + r() * (TOWN_H - 60);
+    if (PLACES.some(p => Math.hypot(p.x - x, p.y - y) < 130) || Math.abs(x - 500) < 60) continue;
+    out.push({ x, y, e: ["🌳", "🌲", "🌷", "🌻", "🍄", "🪨", "🌼"][Math.floor(r() * 7)] }); } return out; })();
+let TW = null;
+function townSpots(n) {   // free spots for word things, away from buildings and from each other
+  const out = []; let tries = 0;
+  while (out.length < n && tries++ < 500) { const x = 60 + Math.random() * (TOWN_W - 120), y = 90 + Math.random() * (TOWN_H - 160);
+    if (PLACES.some(p => Math.hypot(p.x - x, p.y - y) < 120) || out.some(o => Math.hypot(o.x - x, o.y - y) < 110)) continue; out.push({ x, y }); }
+  return out;
+}
+function kidsTown() {
+  newDay(); top(); stopTimer(); unlockAudio(); const z = kz(), lang = S.target; S.kw = S.kw || {};
+  z.pos = z.pos || { x: 500, y: 700 };
+  fetchKana(KW, lang);
+  const things = shuffle(KW).slice(0, 8), spots = townSpots(8);
+  TW = { x: z.pos.x, y: z.pos.y, tx: z.pos.x, ty: z.pos.y, things: things.map((w, k) => ({ w, ...spots[k] })), goal: null, miss: 0, found: 0, act: null, near: null };
+  const view = h("div", { class: "g-town" }), map = h("div", { class: "g-map", style: `width:${TOWN_W}px;height:${TOWN_H}px` });
+  map.append(h("div", { class: "g-road v" }), h("div", { class: "g-road h1" }), h("div", { class: "g-road h2" }), h("div", { class: "g-pond" }, "🦆"));
+  TDECOR.forEach(d => map.append(h("span", { class: "g-dec", style: `left:${d.x}px;top:${d.y}px` }, d.e)));
+  PLACES.forEach(p => { const el = h("button", { class: "g-bld", style: `left:${p.x}px;top:${p.y}px`, onclick: e => { e.stopPropagation(); goTo(p.x, p.y + 50, { place: p }); } }, h("span", { class: "ic" }, p.icon), h("span", { class: "nm" }, nm(p.name))); map.append(el); });
+  TW.things.forEach(t => { t.el = h("button", { class: "g-thing", style: `left:${t.x}px;top:${t.y}px`, onclick: e => { e.stopPropagation(); goTo(t.x, t.y + 30, { thing: t }); } }, t.w.e); map.append(t.el); });
+  const me = h("div", { class: "g-me" }, avatarEl("walk"), h("span", { class: "sh" }));
+  map.append(me);
+  map.onclick = e => { const r = map.getBoundingClientRect(); goTo((e.clientX - r.left) / Z, (e.clientY - r.top) / Z, null); };
+  const door = h("div", { class: "g-door" });
+  view.append(map, door);
+  const quest = h("div", { class: "g-tquest" });
+  const bar = h("div", { class: "g-row wrap g-tbar" }, btn(T("👗 きせかえ", "👗 Dress up"), "small egg", wardrobe), btn(T("🔤 ことば", "🔤 Words"), "small", kidsWords),
+    btn(T("👔 おとなへ", "👔 Grown-up"), "small", () => { S.kids = false; save(); home(); }));
+  screen(quest, view, bar);
+  function goTo(x, y, act) { TW.tx = Math.max(20, Math.min(TOWN_W - 20, x)); TW.ty = Math.max(40, Math.min(TOWN_H - 10, y)); TW.act = act; door.innerHTML = ""; }
+  function newGoal() {
+    const left = TW.things.filter(t => !t.gone); if (!left.length) return allFound();
+    TW.goal = pick(left); TW.miss = 0; drawQuest(); setTimeout(() => say(TW.goal.w[lang], lang), 400);
+  }
+  function drawQuest() { quest.innerHTML = "";
+    quest.append(h("button", { class: "g-btn small", onclick: () => { unlockAudio(); say(TW.goal.w[lang], lang, true); } }, "🔊"),
+      h("div", { class: "q" }, h("b", {}, T("これを さがして タッチ！", "Find this and touch it!")), h("div", { class: "g-muted" }, TW.miss >= 2 ? T(`ヒント: ${TW.goal.w.e}`, `Hint: ${TW.goal.w.e}`) : T("🔊を おすと もういちど きこえるよ", "Press 🔊 to hear it again"))),
+      h("div", { class: "cnt" }, `⭐ ${TW.found}`)); }
+  function touch(t) {
+    unlockAudio(); say(t.w[lang], lang);
+    if (t === TW.goal) {
+      t.gone = true; TW.found++; const k = keyOf(t.w, lang); S.kw[k] = (S.kw[k] || 0) + (TW.miss ? 0.5 : 1);
+      const got = (TW.miss ? 5 : 10) * (S.daily.kids ? 1 : 2); earn(got, t.el); beep("ok"); vib(20); popFx("🎉", t.el);
+      t.el.classList.add("got"); setTimeout(() => t.el.remove(), 700); save(); setTimeout(newGoal, 1300);
+    } else { TW.miss++; t.el.classList.remove("wob"); void t.el.offsetWidth; t.el.classList.add("wob"); drawQuest();
+      setTimeout(() => say(TW.goal.w[lang], lang), 1100); }
+  }
+  function allFound() {
+    S.daily.kids = (S.daily.kids || 0) + 1; save(); beep("up");
+    quest.innerHTML = ""; quest.append(h("div", { class: "q" }, h("b", {}, T("ぜんぶ みつけた！ 🎉", "You found them all! 🎉"))));
+    door.innerHTML = ""; door.append(h("div", { class: "g-doorin col" }, luckyBox(), btn(T("🔄 もっと さがす", "🔄 Find more"), "main", kidsTown)));
+  }
+  function arrive() { const a = TW.act; TW.act = null; if (!a) return;
+    if (a.thing && !a.thing.gone) return touch(a.thing);
+    if (a.place) { const p = a.place; beep("coin");
+      door.append(h("div", { class: "g-doorin" }, h("span", { class: "ic" }, p.icon), h("b", { class: "nm" }, nm(p.name)),
+        btn(T("はいる ▶", "Go in ▶"), "coral", () => { z.pos = { x: TW.x, y: TW.y }; save(); enter(p.id); }))); }
+  }
+  function enter(id) { if (id === "dress") return wardrobe(); if (id === "words") return kidsWords(); kidsRound(id); }
+  let last = performance.now();
+  function frame(now) {
+    if (!document.body.contains(map)) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const dx = TW.tx - TW.x, dy = TW.ty - TW.y, d = Math.hypot(dx, dy), sp = 260 * dt;
+    if (d > 2) { const s = Math.min(1, sp / d); TW.x += dx * s; TW.y += dy * s; me.classList.add("go"); if (Math.abs(dx) > 3) me.classList.toggle("left", dx < 0); if (d <= sp) arrive(); }
+    else { me.classList.remove("go"); if (TW.act) { TW.x = TW.tx; TW.y = TW.ty; arrive(); } }
+    me.style.transform = `translate(${TW.x}px,${TW.y}px)`; me.style.zIndex = Math.round(TW.y);
+    const vw = view.clientWidth / Z, vh = view.clientHeight / Z;
+    const cx = Math.max(0, Math.min(TOWN_W - vw, TW.x - vw / 2)), cy = Math.max(0, Math.min(TOWN_H - vh, TW.y - vh / 2));
+    map.style.transform = `translate(${-cx * Z}px,${-cy * Z}px) scale(${Z})`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  if (!S.kz.toldTown) { S.kz.toldTown = 1; save(); toast(T("いきたい ところを タッチすると あるくよ", "Touch where you want to walk")); }
+  newGoal();
+  window.__town = { TW, goTo, touch, enter };
 }
 
 /* ---------- start ---------- */
