@@ -168,6 +168,53 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 .g-boxb.win{background:var(--egg);animation:g-in .35s ease-out both}
 .g-boxb.dim{opacity:.45}
 .g-lvup{background:linear-gradient(180deg,#FFFBEF,#FFF1C9);border-color:var(--egg)}
+/* kids mode */
+.g-kword{font-size:clamp(28px,8vw,38px)!important;letter-spacing:.5px}
+.g-pics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g-pic{font-size:clamp(52px,15vw,72px);line-height:1;aspect-ratio:1;border-radius:24px;border:3px solid var(--line);background:var(--card);box-shadow:0 4px 0 var(--line);display:flex;align-items:center;justify-content:center;padding:0}
+.g-pic:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.g-pic.hint{border-color:var(--egg);box-shadow:0 0 0 5px #FFC94A88;animation:gGlow 1s ease-in-out infinite}
+.g-pic.ok{border-color:var(--teal);background:var(--mint);transform:scale(1.06)}
+.g-pic.ng{opacity:.3;animation:gShake .35s}
+.g-pic.dim{opacity:.35}
+@keyframes gGlow{50%{transform:scale(1.07)}}
+@keyframes gShake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.g-kstage{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px}
+.g-kstage.col{flex-direction:column;align-items:stretch}
+.g-kstage>div:last-child{flex:1;min-width:0}
+.g-kbaby{font-size:64px;line-height:1;transition:transform .3s}
+.g-kbaby.happy{animation:gHop .6s 2}
+@keyframes gHop{50%{transform:translateY(-14px) scale(1.1)}}
+.g-qpath{display:flex;justify-content:space-between;gap:2px;margin-top:4px}
+.g-qcell{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:62px;flex:1}
+.g-qcell .ic{font-size:24px;opacity:.5}
+.g-qcell.done .ic{opacity:.25;filter:grayscale(1)}
+.g-qcell.here .ic{opacity:1}
+.g-zrow{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;min-height:58px;border-bottom:3px dashed var(--line)}
+.g-zc{display:flex;justify-content:center;font-size:40px;line-height:1}
+.g-zom{display:inline-block;animation:gWob 1.2s ease-in-out infinite}
+@keyframes gWob{50%{transform:rotate(-8deg) translateY(-3px)}}
+.g-ava{position:relative;display:inline-flex;align-items:flex-end;justify-content:center;font-size:44px;line-height:1;padding-top:.45em}
+.g-ava.big{font-size:72px}
+.g-ava.sm{font-size:28px}
+.g-ava .hat{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:.6em}
+.g-kme{display:flex;gap:14px;align-items:center}
+.g-kme>div{flex:1;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.g-worlds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-world{border:2px solid var(--line);border-radius:20px;padding:14px 10px;background:var(--card);box-shadow:0 4px 0 var(--line);text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.g-world:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.g-world .ic{font-size:48px;line-height:1.1}
+.g-world .nm{font-size:18px;font-weight:900}
+.g-world.w-baby{background:#FFF0F5}.g-world.w-quest{background:#EEF7E8}.g-world.w-poop{background:#FFF4E0}.g-world.w-zombie{background:#EEF0FF}.g-world.w-shop{background:#E8F6FF;grid-column:1/-1}
+.g-kwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;width:100%}
+.g-kwT{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.g-kwT .e{font-size:40px;line-height:1.1}
+.g-kwT .tx{font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.g-kwT .rd{font-size:12px;color:var(--tealD);font-weight:700}
+.g-kwT.got{border-color:var(--egg);background:#FFFBEF}
+.g-kpop{position:fixed;transform:translate(-50%,-50%);font-size:72px;pointer-events:none;z-index:70;animation:gPop 1.2s ease-out forwards}
+@keyframes gPop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-90%) scale(1.3);opacity:1}100%{transform:translate(-50%,-220%) scale(1);opacity:0}}
+body.still .g-pic.hint,body.still .g-kbaby.happy,body.still .g-zom,body.still .g-kpop{animation:none}
 [hidden]{display:none!important}
 @keyframes coin{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
 .g-coinfly{position:fixed;z-index:55;font-size:22px;font-weight:900;color:#B88400;animation:coin 1s forwards;pointer-events:none}
@@ -640,6 +687,7 @@ function sceneEl(i = cur()) {
 
 /* ---------- home ---------- */
 function home() {
+  if (S.kids) return kidsHome();
   newDay(); top();
   const i = cur(), due = dueList().filter(d => d.lang === S.target).length;
   const langRow = h("div", { class: "g-card" },
@@ -666,6 +714,7 @@ function home() {
   screen(
     sceneEl(i),
     btn(T(`🍳 営業スタート（${SHIFT_N}人・約1分）`, `🍳 Open the shop (${SHIFT_N} customers, ~1 min)`), "main big", () => shift()),
+    btn(T("👶 こどもモード（ようちえんから）", "👶 Kids mode (from age 4)"), "egg", () => { S.kids = true; save(); home(); }),
     S.daily.shifts ? null : h("div", { class: "g-muted center" }, T("☀️ 今日の1回目の営業はコイン×2", "☀️ Today's first shift pays ×2 coins")),
     S.rareNext ? h("div", { class: "g-muted center" }, T("✨ 次の営業にはレアなお客さんが来ます", "✨ A rare customer is coming next shift")) : null,
     h("div", { class: "g-card" }, fameBar(), btn(T(`📖 お客さん図鑑 ${dexCount()} / ${dexAll().length}`, `📖 Customer book ${dexCount()} / ${dexAll().length}`), "small", dex)),
@@ -686,6 +735,7 @@ function home() {
 let G = null;   // the running round
 function stopTimer() { if (G?.tick) { clearInterval(G.tick); G.tick = null; } }
 async function shift(opts = {}) {
+  if (S.kids && !opts.items && !opts.mode) return kidsRound("shop");
   stopTimer(); unlockAudio();
   const i = cur(), lang = S.target, sc = STAGES[i];
   let items = [];
@@ -797,7 +847,7 @@ function result() {
     h("div", { class: "g-big coin" }, `+${fmt(G.coins)} 🪙`),
     G.firstToday && G.coins ? h("div", { class: "g-muted" }, T("☀️ 今日の1回目なのでコイン×2", "☀️ First shift today: ×2 coins")) : null,
     G.best > 1 ? h("div", { class: "g-muted" }, T(`最高コンボ 🔥${G.best}`, `Best combo 🔥${G.best}`)) : null,
-    G.results.some(r => !r.right) ? h("div", { class: "g-muted" }, T("まちがえた言葉は「復習タイム」に入りました", "Missed phrases went to Review time")) : null),
+    !G.kids && G.results.some(r => !r.right) ? h("div", { class: "g-muted" }, T("まちがえた言葉は「復習タイム」に入りました", "Missed phrases went to Review time")) : null),
     shiftMode && stars >= 2 ? luckyBox() : null,
     ...ups.map(u => h("div", { class: "g-card center g-lvup" }, h("div", { class: "g-big" }, "🎉"), h("div", { class: "g-h" }, T(`お店の評判が Lv${u.L} に上がった！`, `Shop fame is now Lv${u.L}!`)), h("div", {}, T("ごほうび：", "Gift: ") + u.txt))),
     ups.some(u => FAME_GIFT(u.L).k === "decor") ? sceneEl(cur()) : null,
@@ -1031,13 +1081,225 @@ function settings() {
   const mineSel = h("select", { class: "g-in" }, ...ALL.map(l => h("option", { value: l, selected: l === S.mine ? "selected" : false }, langName(l))));
   mineSel.onchange = () => { S.mine = mineSel.value; if (S.target === S.mine || (!paid() && !FREE_LANGS.includes(S.target))) S.target = S.mine === "en" ? "ja" : "en"; save(); settings(); };
   const kana = h("input", { type: "checkbox" }); kana.checked = !!S.kana; kana.onchange = () => { S.kana = kana.checked; save(); };
+  const kids = h("input", { type: "checkbox" }); kids.checked = !!S.kids; kids.onchange = () => { S.kids = kids.checked; save(); };
   const motion = h("input", { type: "checkbox" }); motion.checked = S.motion !== false; motion.onchange = () => { S.motion = motion.checked; save(); document.body.classList.toggle("still", !S.motion); };
   screen(h("div", { class: "g-h" }, T("⚙ 設定", "⚙ Settings")),
     h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("自分の言葉（説明の言葉）", "My language (for explanations)")), mineSel,
       S.mine === "ja" ? h("label", { class: "g-row" }, kana, T(" 読み方をカタカナで出す", " Show readings in katakana")) : null,
-      h("label", { class: "g-row" }, motion, T(" 絵を少し動かす", " Gentle animation"))),
+      h("label", { class: "g-row" }, motion, T(" 絵を少し動かす", " Gentle animation")),
+      h("label", { class: "g-row" }, kids, T(" 👶 こどもモード（幼稚園の子も遊べる）", " 👶 Kids mode (for young children)"))),
     h("div", { class: "g-card" }, h("div", { class: "g-muted" }, T(`お店のお金 🪙${fmt(S.coins)} · 遊んだ回数 ${S.played} · 連続 ${S.streak.n}日（最高 ${S.streak.best}日）`, `Coins 🪙${fmt(S.coins)} · shifts ${S.played} · streak ${S.streak.n} days (best ${S.streak.best})`))),
     btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+}
+
+
+/* =====================================================================
+   Kids mode (from kindergarten): hear a word, tap the picture. No timer, no hearts.
+   Pick a world: raise a baby, go on a quest, pop poops, send zombies home, or run the shop.
+   ===================================================================== */
+const KW = [
+  ["🍎","food","りんご","ringo","apple","アップル","яблоко","ვაშლი","사과","sagwa","苹果","píngguǒ"],
+  ["🍌","food","バナナ","banana","banana","バナーナ","банан","ბანანი","바나나","banana","香蕉","xiāngjiāo"],
+  ["🍓","food","いちご","ichigo","strawberry","ストロベリー","клубника","მარწყვი","딸기","ttalgi","草莓","cǎoméi"],
+  ["🍞","food","パン","pan","bread","ブレッド","хлеб","პური","빵","ppang","面包","miànbāo"],
+  ["🥚","food","たまご","tamago","egg","エッグ","яйцо","კვერცხი","달걀","dalgyal","鸡蛋","jīdàn"],
+  ["🍚","food","ごはん","gohan","rice","ライス","рис","ბრინჯი","밥","bap","米饭","mǐfàn"],
+  ["🥛","food","ぎゅうにゅう","gyūnyū","milk","ミルク","молоко","რძე","우유","uyu","牛奶","niúnǎi"],
+  ["💧","food","みず","mizu","water","ウォーター","вода","წყალი","물","mul","水","shuǐ"],
+  ["🍰","food","ケーキ","kēki","cake","ケイク","торт","ტორტი","케이크","keikeu","蛋糕","dàngāo"],
+  ["🍦","food","アイス","aisu","ice cream","アイスクリーム","мороженое","ნაყინი","아이스크림","aiseukeurim","冰淇淋","bīngqílín"],
+  ["🍕","food","ピザ","piza","pizza","ピッツァ","пицца","პიცა","피자","pija","比萨","bǐsà"],
+  ["🐶","animal","いぬ","inu","dog","ドッグ","собака","ძაღლი","개","gae","狗","gǒu"],
+  ["🐱","animal","ねこ","neko","cat","キャット","кошка","კატა","고양이","goyangi","猫","māo"],
+  ["🐟","animal","さかな","sakana","fish","フィッシュ","рыба","თევზი","물고기","mulgogi","鱼","yú"],
+  ["🐦","animal","とり","tori","bird","バード","птица","ჩიტი","새","sae","鸟","niǎo"],
+  ["🐘","animal","ぞう","zō","elephant","エレファント","слон","სპილო","코끼리","kokkiri","大象","dàxiàng"],
+  ["🐻","animal","くま","kuma","bear","ベア","медведь","დათვი","곰","gom","熊","xióng"],
+  ["🐰","animal","うさぎ","usagi","rabbit","ラビット","кролик","კურდღელი","토끼","tokki","兔子","tùzi"],
+  ["🐮","animal","うし","ushi","cow","カウ","корова","ძროხა","소","so","牛","niú"],
+  ["🐴","animal","うま","uma","horse","ホース","лошадь","ცხენი","말","mal","马","mǎ"],
+  ["🐷","animal","ぶた","buta","pig","ピッグ","свинья","ღორი","돼지","dwaeji","猪","zhū"],
+  ["🔴","color","あか","aka","red","レッド","красный","წითელი","빨간색","ppalgansaek","红色","hóngsè"],
+  ["🔵","color","あお","ao","blue","ブルー","синий","ლურჯი","파란색","paransaek","蓝色","lánsè"],
+  ["🟡","color","きいろ","kiiro","yellow","イエロー","жёлтый","ყვითელი","노란색","noransaek","黄色","huángsè"],
+  ["🟢","color","みどり","midori","green","グリーン","зелёный","მწვანე","초록색","choroksaek","绿色","lǜsè"],
+  ["⚫","color","くろ","kuro","black","ブラック","чёрный","შავი","검은색","geomeunsaek","黑色","hēisè"],
+  ["⚪","color","しろ","shiro","white","ホワイト","белый","თეთრი","흰색","huinsaek","白色","báisè"],
+  ["🟣","color","むらさき","murasaki","purple","パープル","фиолетовый","იისფერი","보라색","borasaek","紫色","zǐsè"],
+  ["🟠","color","オレンジ","orenji","orange","オレンジ","оранжевый","ნარინჯისფერი","주황색","juhwangsaek","橙色","chéngsè"],
+  ["1️⃣","num","いち","ichi","one","ワン","один","ერთი","하나","hana","一","yī"],
+  ["2️⃣","num","に","ni","two","トゥー","два","ორი","둘","dul","二","èr"],
+  ["3️⃣","num","さん","san","three","スリー","три","სამი","셋","set","三","sān"],
+  ["4️⃣","num","よん","yon","four","フォー","четыре","ოთხი","넷","net","四","sì"],
+  ["5️⃣","num","ご","go","five","ファイブ","пять","ხუთი","다섯","daseot","五","wǔ"],
+  ["🚗","thing","くるま","kuruma","car","カー","машина","მანქანა","자동차","jadongcha","汽车","qìchē"],
+  ["⚽","thing","ボール","bōru","ball","ボール","мяч","ბურთი","공","gong","球","qiú"],
+  ["☀️","thing","たいよう","taiyō","sun","サン","солнце","მზე","해","hae","太阳","tàiyáng"],
+  ["🌙","thing","つき","tsuki","moon","ムーン","луна","მთვარე","달","dal","月亮","yuèliang"],
+  ["⭐","thing","ほし","hoshi","star","スター","звезда","ვარსკვლავი","별","byeol","星星","xīngxing"],
+  ["🌸","thing","はな","hana","flower","フラワー","цветок","ყვავილი","꽃","kkot","花","huā"],
+].map(([e, c, ja, jr, en, ke, ru, ka, ko, kr, zh, zr]) => ({ e, c, ja, jr, en, ru, ka, ko, kr, zh, zr, kana: { en: ke } }));
+const KCATS = [["food", { ja: "たべもの", en: "Food" }], ["animal", { ja: "どうぶつ", en: "Animals" }], ["color", { ja: "いろ", en: "Colors" }], ["num", { ja: "かず", en: "Numbers" }], ["thing", { ja: "いろいろ", en: "Things" }]];
+const KN = 5;   // words per round
+
+/* ---------- my character: free faces, hats bought with coins ---------- */
+const KFACES = ["🧒", "👧", "👦", "🐱", "🐶", "🦖", "🤖", "🐼"];
+const KHATS = [["cap", "🧢", 50], ["bow", "🎀", 80], ["helmet", "⛑", 120], ["grad", "🎓", 200], ["tophat", "🎩", 300], ["crown", "👑", 500]];
+const kz = () => { S.kz = S.kz || {}; const z = S.kz; z.face = z.face || "🧒"; z.hats = z.hats || {}; z.baby = z.baby || { xp: 0 }; z.quest = z.quest || { ch: 0, pos: 0 }; z.poop = z.poop || 0; z.zom = z.zom || 0; return z; };
+function avatarEl(cls = "") { const z = kz(); return h("span", { class: "g-ava " + cls }, z.hat ? h("span", { class: "hat" }, KHATS.find(x => x[0] === z.hat)?.[1] || "") : null, h("span", { class: "fc" }, z.face)); }
+function puu() { try { bctx = bctx || new (window.AudioContext || window.webkitAudioContext)(); const t = bctx.currentTime, o = bctx.createOscillator(), g = bctx.createGain(); o.type = "sawtooth";
+  o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(60, t + .35); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .4); o.connect(g).connect(bctx.destination); o.start(t); o.stop(t + .42); } catch {} }
+function popFx(txt, el) { const r = (el || document.body).getBoundingClientRect(), f = h("div", { class: "g-kpop" }, txt); f.style.left = (r.left + r.width / 2) + "px"; f.style.top = (r.top + Math.min(r.height, 300) / 2) + "px"; document.body.append(f); setTimeout(() => f.remove(), 1200); }
+
+/* ---------- the worlds ---------- */
+const BABY = ["👶", "🧒", "👦", "🧑", "🦸"], BABY_NEED = 8;
+const QPATH = ["🏠", "🌲", "🌲", "🌉", "🍄", "🏔", "🏰", "🐲"];
+const ZFAR = 6;
+const WORLDS = [
+  { id: "baby", icon: "🍼", name: { ja: "こそだて", en: "Raise a baby" }, sub: { ja: "いわれた ものを あげて そだてよう", en: "Give what the baby asks for" }, cats: ["food", "thing"],
+    stage(G) { const b = kz().baby, lv = Math.min(BABY.length - 1, Math.floor(b.xp / BABY_NEED)), cur = b.xp % BABY_NEED;
+      return h("div", { class: "g-kstage baby" }, h("div", { class: "g-kbaby" + (G.happy ? " happy" : "") }, BABY[lv]), h("div", {}, h("b", {}, T(`あかちゃん Lv${lv + 1}`, `Baby Lv${lv + 1}`)), h("div", { class: "g-fbar" }, h("i", { style: `width:${cur / BABY_NEED * 100}%` })), h("div", { class: "g-muted" }, lv >= BABY.length - 1 ? T("ヒーローに そだった！", "Grew into a hero!") : T(`あと ${BABY_NEED - cur}かいで おおきくなるよ`, `${BABY_NEED - cur} more to grow`)))); },
+    who: () => T("あかちゃん：「これ ちょうだい！」", "Baby: \"I want this!\""),
+    hit(G, w, first) { const b = kz().baby, lv0 = Math.floor(b.xp / BABY_NEED); b.xp++; G.happy = true; const up = Math.floor(b.xp / BABY_NEED) > lv0 && lv0 < BABY.length - 1;
+      if (up) { earn(50); G.extra = (G.extra || 0) + 50; setTimeout(() => { beep("up"); toast(T(`🎉 おおきくなった！ ${BABY[Math.min(BABY.length - 1, lv0 + 1)]} +50`, `🎉 The baby grew! ${BABY[Math.min(BABY.length - 1, lv0 + 1)]} +50`), 2400); }, 700); }
+      return T(`${w.e} を あげたよ！ よろこんでる 💕`, `You gave ${w.e}! The baby is happy 💕`); },
+    end: () => T("あかちゃん、まんぞく！", "The baby is happy!") },
+  { id: "quest", icon: "🗺", name: { ja: "クエスト", en: "Quest" }, sub: { ja: "ちずを すすんで ドラゴンを やっつけよう", en: "Walk the map and beat the dragon" },
+    stage() { const q = kz().quest;
+      return h("div", { class: "g-kstage" }, h("div", { class: "g-muted" }, T(`だい${q.ch + 1}しょう`, `Chapter ${q.ch + 1}`)), h("div", { class: "g-qpath" }, ...QPATH.map((ic, k) => h("span", { class: "g-qcell" + (k === q.pos ? " here" : k < q.pos ? " done" : "") }, k === q.pos ? avatarEl("sm") : null, h("span", { class: "ic" }, ic))))); },
+    who: () => { const q = kz().quest; return q.pos === QPATH.length - 1 ? T("ドラゴン：「これを もってこい！」", "Dragon: \"Bring me this!\"") : T("たびの ひと：「これ どれかな？」", "Traveler: \"Which one is it?\""); },
+    hit(G) { const q = kz().quest;
+      if (q.pos === QPATH.length - 1) { q.ch++; q.pos = 0; earn(100); G.extra = (G.extra || 0) + 100; setTimeout(() => { beep("up"); toast(T("🐲 ドラゴンを やっつけた！ 💰たからばこ +100", "🐲 You beat the dragon! 💰 Treasure +100"), 2600); }, 500); return T("⚔️ ドラゴンに かった！", "⚔️ You beat the dragon!"); }
+      q.pos++; return T(`いっぽ すすんだ！ ${QPATH[q.pos]}`, `One step forward! ${QPATH[q.pos]}`); },
+    end: () => T("ぼうけん おつかれさま！", "Great adventure!") },
+  { id: "poop", icon: "💩", name: { ja: "うんちランド", en: "Poop land" }, sub: { ja: "あたると うんちが とびだす！", en: "Get it right and a poop pops out!" },
+    stage() { const n = kz().poop; return h("div", { class: "g-kstage" }, h("div", { class: "g-big" }, "🚽"), h("div", {}, h("b", {}, T(`あつめた うんち ${n}こ`, `Poops collected: ${n}`)), h("div", { class: "g-muted" }, T(`あと ${10 - n % 10}こで にじいろうんち 🌈`, `${10 - n % 10} more for a rainbow poop 🌈`)))); },
+    who: () => T("うんちくん：「これ どーれだ？」", "Mr. Poop: \"Which one?\""),
+    hit(G, w, first, el) { const z = kz(); z.poop++; puu(); const gold = z.poop % 10 === 0; popFx(gold ? "🌈💩" : "💩", el);
+      if (gold) { earn(50); G.extra = (G.extra || 0) + 50; setTimeout(() => toast(T("🌈 にじいろうんち！ +50", "🌈 Rainbow poop! +50"), 2400), 500); }
+      return pick(T(["ぷりっ！ 💩", "ぶりぶり〜 💩", "うんち でたー！ 💩"], ["Plop! 💩", "Poop time! 💩", "Out it comes! 💩"])); },
+    end: () => T("うんち いっぱい でたね！", "So many poops!") },
+  { id: "zombie", icon: "🧟", name: { ja: "ゾンビたいじ", en: "Zombie chase" }, sub: { ja: "せいかいで ゾンビを おうちに かえそう", en: "Right answers send the zombie home" },
+    start(G) { G.zd = ZFAR; },
+    stage(G) { const cells = [];
+      for (let k = 0; k <= ZFAR; k++) cells.push(h("span", { class: "g-zc" }, k === 0 ? avatarEl("sm") : k === G.zd ? h("span", { class: "g-zom" }, "🧟") : ""));
+      return h("div", { class: "g-kstage col" }, h("div", { class: "g-zrow" }, ...cells), h("div", { class: "g-muted" }, T(`ゾンビを ${KN}かい おいかえすと かち（くすぐられても だいじょうぶ）`, `Push it back ${KN} times to win (a tickle doesn't hurt)`))); },
+    tick(G, redraw) { G.zt = (G.zt || 0) + 1; if (G.zt % 4) return; G.zd--;
+      if (G.zd <= 0) { G.zd = 4; beep("ng"); vib(40); toast(T("🧟 こちょこちょ〜！ くすぐられた！", "🧟 Tickle tickle!"), 1600); } redraw(); },
+    who: () => T("ゾンビ：「うぅ〜… これ どれ〜？」", "Zombie: \"Uhh… which one?\""),
+    hit(G) { G.zd = Math.min(ZFAR, G.zd + 2); kz().zom++; return T("ゾンビが さがった！ 💨", "The zombie backed off! 💨"); },
+    end: G => { G.zd = 99; return T("🧟 ゾンビは おうちに かえった！ 🏠", "🧟 The zombie went home! 🏠"); } },
+  { id: "shop", icon: "🍳", name: { ja: "おみせやさん", en: "Omurice shop" }, sub: { ja: "おきゃくさんを あつめて ずかんに", en: "Serve guests, fill your book" }, shop: true,
+    stage: () => null,
+    who(G, w) { return G.face ? (G.face.rare ? T(`✨ レアな おきゃくさん：${nm(G.face.name)}`, `✨ Rare guest: ${nm(G.face.name)}`) : T("おきゃくさん：「これ ください！」", "Customer: \"This, please!\"")) : ""; },
+    hit(G, w, first) { const f = G.face; S.fame += f.rare ? 3 : 1; if (f.id) { if (!S.dex[f.id] && !G.newDex.includes(f)) G.newDex.push(f); S.dex[f.id] = (S.dex[f.id] || 0) + 1; } return T("おきゃくさん にっこり！", "Happy customer!"); } },
+];
+
+function kidsRound(id = "shop") {
+  stopTimer(); unlockAudio(); kz();
+  const world = WORLDS.find(x => x.id === id) || WORLDS[0], lang = S.target; S.kw = S.kw || {};
+  const src = world.cats ? KW.filter(w => world.cats.includes(w.c)) : KW;
+  const words = src.map(w => [w, (S.kw[keyOf(w, lang)] || 0) + Math.random() * 2]).sort((a, b) => a[1] - b[1]).slice(0, KN).map(x => x[0]);
+  fetchKana(words, lang);
+  G = { mode: "kids", kids: true, world, words, n: 0, ok: 0, coins: 0, combo: 0, best: 0, firstToday: !S.daily.kids, results: [], fame0: S.fame, newDex: [], extra: 0 };
+  if (world.shop) { let force = !!S.rareNext; if (force) { S.rareNext = false; save(); } const faces = [...GUESTS, ...REGULARS.filter(r => r.lang !== S.mine)];
+    G.faces = words.map(() => (force || Math.random() < RARE_P) ? (force = false, pick(RARES)) : pick(faces)); }
+  world.start?.(G);
+  kidsQ();
+}
+function kidsQ() {
+  stopTimer();
+  if (G.n >= G.words.length) return kidsEnd();
+  const world = G.world, w = G.words[G.n], lang = S.target; G.happy = false; G.face = G.faces?.[G.n];
+  const rare = !!G.face?.rare;
+  const opts = shuffle([w, ...shuffle(KW.filter(x => x !== w && x.e !== w.e && x[lang] !== w[lang])).slice(0, 2)]);
+  let tries = 0, done = false;
+  const sayW = slow => { unlockAudio(); say(w[lang], lang, slow); };
+  const stageBox = h("div", {}); const redraw = () => { stageBox.innerHTML = ""; const s = world.stage(G); if (s) stageBox.append(s); }; redraw();
+  const fb = h("div", { class: "g-fbline" }), acts = h("div", { class: "g-acts" });
+  const bub = h("div", { class: "g-bub" }, h("div", { class: "tag" }, world.who(G, w)), h("div", { class: "tx g-kword" }, w[lang]), h("div", { class: "rd" }, reading(w, lang)), h("div", { class: "mn" }, T("どれかな？ えを タッチしてね", "Which one? Tap the picture")));
+  const face = world.shop ? h("div", { class: "g-face" + (rare ? " special rare" : "") }, faceEl(G.face)) : null;
+  const pics = h("div", { class: "g-pics" });
+  opts.forEach(p => { const b = h("button", { class: "g-pic", "aria-label": p[S.mine] || p.en }, p.e); b.onclick = () => choose(p, b); pics.append(b); });
+  function choose(p, b) {
+    if (done) return;
+    const right = [...pics.children][opts.indexOf(w)];
+    if (p !== w) { tries++; beep("ng"); vib(30); b.classList.add("ng"); b.disabled = true; right.classList.add("hint");
+      fb.innerHTML = ""; fb.append(h("b", { class: "ng" }, T("おしい！ ひかっている えだよ", "Almost! It's the shining one"))); setTimeout(() => sayW(true), 350); return; }
+    done = true; stopTimer(); const first = tries === 0;
+    const c = (first ? 10 : 5) * (rare ? RARE_X : 1) * (G.firstToday ? 2 : 1);
+    G.coins += c; earn(c, b); beep("ok"); vib(20);
+    if (first) { G.ok++; G.combo++; G.best = Math.max(G.best, G.combo); } else G.combo = 0;
+    const k = keyOf(w, lang); if (first) S.kw[k] = (S.kw[k] || 0) + 1; else S.kw[k] = S.kw[k] || 0;
+    const msg = world.hit(G, w, first, b); save(); redraw();
+    [...pics.children].forEach(x => { x.disabled = true; x.classList.remove("hint"); x.classList.add(x === b ? "ok" : "dim"); });
+    G.results.push({ w, right: first });
+    fb.innerHTML = ""; fb.append(h("b", {}, msg + `  +${c} 🪙`));
+    setTimeout(() => sayW(false), 250);
+    const copy = btn(T("🎤 まねして いってみよう", "🎤 Say it too!"), "coral", async () => {
+      if (Ears.busy?.()) { stopListening(); return; }
+      unlockAudio(); copy.textContent = T("👂 きいてるよ…", "👂 Listening…"); const res = await listenOnce(lang); copy.textContent = T("🎤 まねして いってみよう", "🎤 Say it too!");
+      if (res.err === "nosr") return toast(T("この スマホは こえが つかえないみたい", "No voice input on this phone"));
+      const sc = Math.max(0, ...(res.alts || []).map(x => scoreOf(w[lang], x, lang)));
+      if (sc >= .5) { beep("up"); popFx("🌟", copy); toast(T("🌟 じょうずに いえたね！", "🌟 You said it!")); if (!copy.dataset.got) { copy.dataset.got = "1"; earn(5, copy); mission("voice"); } }
+      else toast(T("もう いっかい きかせてね", "Say it one more time!")); });
+    acts.innerHTML = ""; acts.append(copy, btn(G.n + 1 >= G.words.length ? T("おわり ▶", "Finish ▶") : T("つぎ ▶", "Next ▶"), "main big", () => { G.n++; kidsQ(); }));
+  }
+  acts.append(btn(T("🔊 もういちど きく", "🔊 Hear it again"), "big", () => sayW(false)), btn(T("🐢 ゆっくり", "🐢 Slowly"), "", () => sayW(true)));
+  const hud = h("div", { class: "g-hud" }, h("span", {}, `${G.n + 1}/${G.words.length}`), h("span", {}, world.icon + " " + nm(world.name)), h("span", {}, `🪙 ${fmt(G.coins)}`), h("button", { class: "g-btn small", onclick: () => { stopTimer(); home(); } }, "🏠"));
+  screen(hud, stageBox, h("div", { class: "g-cust" }, face, bub), pics, fb, acts);
+  setTimeout(() => sayW(false), 300);
+  if (world.tick) G.tick = setInterval(() => { if (!done) world.tick(G, redraw); }, 1000);
+}
+function kidsEnd() {
+  stopTimer(); S.daily.kids = (S.daily.kids || 0) + 1; save();
+  const world = G.world;
+  if (world.shop) { G.mode = "shift"; G.plan = G.words; G.hearts = 99; return result(); }
+  beep("up");
+  const n = G.words.length, stars = G.ok >= n ? 3 : G.ok >= n * .6 ? 2 : 1;
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "⭐".repeat(stars) + "☆".repeat(3 - stars)),
+      h("div", { class: "g-h" }, world.end(G)), world.stage(G),
+      h("div", { class: "g-big coin" }, `+${fmt(G.coins + (G.extra || 0))} 🪙`),
+      G.firstToday ? h("div", { class: "g-muted" }, T("☀️ きょう はじめての あそびは コイン×2", "☀️ First play today: ×2 coins")) : null),
+    stars >= 2 ? luckyBox() : null,
+    btn(T(`${world.icon} もういっかい あそぶ`, `${world.icon} Play again`), "main big", () => kidsRound(world.id)),
+    btn(T("🌍 せかいを えらぶ", "🌍 Pick a world"), "", home));
+}
+
+/* ---------- kids home ---------- */
+function kidsHome() {
+  newDay(); top(); stopTimer(); kz();
+  const lang = S.target; S.kw = S.kw || {};
+  const known = KW.filter(w => (S.kw[keyOf(w, lang)] || 0) >= 1).length;
+  fetchKana(KW, lang);
+  const langs = h("div", { class: "g-card" }, h("div", { class: "g-h" }, T("ならう ことば", "Language to learn")),
+    h("div", { class: "g-row wrap" }, ...ALL.filter(l => l !== S.mine).map(l => { const lock = !paid() && !FREE_LANGS.includes(l);
+      return h("button", { class: "g-chip" + (l === S.target ? " on" : ""), onclick: () => { if (lock) return upgrade(T("この言葉は有料プランで学べます", "This language is in the paid plan")); S.target = l; save(); home(); } }, langName(l) + (lock ? " 🔒" : "")); })));
+  screen(
+    h("div", { class: "g-card g-kme" }, avatarEl("big"), h("div", {}, h("div", { class: "g-h" }, T("👶 こどもモード", "👶 Kids mode")), h("div", { class: "g-muted" }, T("こえを きいて えを タッチ！ じかんせいげん なし", "Listen and tap the picture! No time limit")),
+      btn(T("👕 きせかえ", "👕 Dress up"), "small egg", wardrobe))),
+    h("div", { class: "g-h" }, T("どこで あそぶ？", "Where do you want to play?")),
+    h("div", { class: "g-worlds" }, ...WORLDS.map(wd => h("button", { class: "g-world w-" + wd.id, onclick: () => kidsRound(wd.id) }, h("div", { class: "ic" }, wd.icon), h("div", { class: "nm" }, nm(wd.name)), h("div", { class: "g-muted" }, nm(wd.sub))))),
+    h("div", { class: "g-grid" }, btn(T(`🔤 ことば ずかん ${known}/${KW.length}`, `🔤 Words ${known}/${KW.length}`), "", kidsWords), btn(T(`📖 おきゃくさん ${dexCount()}/${dexAll().length}`, `📖 Guests ${dexCount()}/${dexAll().length}`), "", dex)),
+    langs,
+    btn(T("👔 おとなモードに もどる", "👔 Back to grown-up mode"), "small", () => { S.kids = false; save(); home(); }));
+}
+function wardrobe() {
+  stopTimer(); top(); const z = kz();
+  const buy = (id, price) => { if (z.hats[id]) { z.hat = z.hat === id ? "" : id; save(); return wardrobe(); }
+    if (S.coins < price) { beep("ng"); return toast(T(`🪙が あと ${fmt(price - S.coins)} たりないよ`, `You need ${fmt(price - S.coins)} more 🪙`)); }
+    S.coins -= price; z.hats[id] = true; z.hat = id; save(); beep("coin"); top(); wardrobe(); };
+  screen(h("div", { class: "g-card center" }, avatarEl("big"), h("div", { class: "g-h" }, T("👕 きせかえ", "👕 Dress up"))),
+    h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("かお（むりょう）", "Face (free)")), h("div", { class: "g-kwgrid" }, ...KFACES.map(f => h("button", { class: "g-kwT" + (z.face === f ? " got" : ""), onclick: () => { z.face = f; save(); wardrobe(); } }, h("div", { class: "e" }, f))))),
+    h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("ぼうし（コインで かう）", "Hats (buy with coins)")), h("div", { class: "g-kwgrid" }, ...KHATS.map(([id, e, price]) => h("button", { class: "g-kwT" + (z.hat === id ? " got" : ""), onclick: () => buy(id, price) }, h("div", { class: "e" }, e), h("div", { class: "g-muted" }, z.hats[id] ? (z.hat === id ? T("つけてる", "wearing") : T("もってる", "owned")) : "🪙" + price))))),
+    btn(T("🌍 あそびに いく", "🌍 Go play"), "main", home));
+}
+function kidsWords() {
+  stopTimer(); const lang = S.target;
+  screen(h("div", { class: "g-h" }, T("🔤 ことば ずかん", "🔤 Word book")), h("div", { class: "g-muted" }, T("えを タッチすると こえが でるよ。⭐は いっかいで あたった ことば", "Tap a picture to hear it. ⭐ = got it right first try")),
+    ...KCATS.map(([c, t]) => h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, nm(t)), h("div", { class: "g-kwgrid" }, ...KW.filter(w => w.c === c).map(w => { const n = S.kw?.[keyOf(w, lang)] || 0;
+      return h("button", { class: "g-kwT" + (n ? " got" : ""), onclick: () => { unlockAudio(); say(w[lang], lang); } }, h("div", { class: "e" }, w.e), h("div", { class: "tx" }, w[lang]), h("div", { class: "rd" }, reading(w, lang)), n ? h("div", {}, "⭐") : null); })))),
+    btn(T("🌍 あそびに いく", "🌍 Go play"), "main", home));
 }
 
 /* ---------- start ---------- */
@@ -1051,7 +1313,7 @@ if (bonus) { beep("coin"); const pop = h("div", { class: "g-pop" }, h("div", { c
     h("div", { class: "g-h" }, T(`ログインボーナス +${bonus} 🪙`, `Daily bonus +${bonus} 🪙`)), h("div", {}, T(`🔥 ${S.streak.n}日連続`, `🔥 ${S.streak.n}-day streak`)),
     h("div", { class: "g-muted" }, T("毎日来るとボーナスが増えます（最大 +300）", "Come back daily for bigger bonuses (up to +300)")), btn(T("受け取る", "Collect"), "main", () => { pop.remove(); top(); })));
   document.body.append(pop); }
-window.__t4g = { S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; } };   // for testing
+window.__t4g = { KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; } };   // for testing
 </script>
 <script src="nav.js?v=15"></script>
 </body>
