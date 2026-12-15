@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Talk4 Game — Omurice Land</title>
+<meta name="theme-color" content="#FFF7EA">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<script type="importmap">
+{"imports":{"onnxruntime-web":"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.min.js"}}
+</script>
+<style>
+:root{--bg:#FFF7EA;--card:#fff;--ink:#3B2F2A;--muted:#8A7B70;--line:#EEDFC9;--egg:#FFC94A;--egg2:#FFE7A3;--teal:#1E9C8A;--tealD:#147A6C;--mint:#DFF4EE;--coral:#F07055;--sky:#5BA8E0;
+  --font:"Hiragino Sans","Noto Sans JP","Noto Sans Georgian","Noto Sans",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.g-wrap{max-width:560px;margin:0 auto;padding:10px 14px calc(96px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.g-top{display:flex;gap:8px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px}
+.g-pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.g-pill.coin{background:var(--egg2);border-color:var(--egg)}
+.g-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 2px 0 #0000000a}
+.g-bar{height:10px;background:#0000000f;border-radius:99px;overflow:hidden}
+.g-bar i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .2s linear}
+.g-btn{border:0;border-radius:16px;padding:14px 16px;font-size:17px;font-weight:800;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.g-btn.main{background:var(--teal);border-color:var(--tealD);color:#fff;font-size:20px;padding:18px;box-shadow:0 4px 0 var(--tealD)}
+.g-btn.main:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tealD)}
+.g-btn.egg{background:var(--egg);border-color:#E9AE1C;box-shadow:0 4px 0 #E9AE1C}
+.g-btn.coral{background:var(--coral);border-color:#C9563F;color:#fff;box-shadow:0 4px 0 #C9563F}
+.g-btn.small{font-size:14px;padding:9px 10px;border-radius:12px;width:auto}
+.g-btn[disabled]{opacity:.45}
+.g-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+.g-chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700}
+.g-chip.on{border-color:var(--teal);background:var(--mint);color:var(--tealD)}
+.g-chip.lock{opacity:.55}
+.g-h{font-size:15px;font-weight:800;margin:4px 0 0}
+.g-muted{color:var(--muted);font-size:13px;margin:0}
+select{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);-webkit-user-select:text;user-select:text;min-width:0;flex:1}
+/* play */
+.g-hud{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px}
+.g-cust{display:flex;gap:10px;align-items:flex-start}
+.g-face{font-size:64px;line-height:1;flex:none;text-align:center}
+.g-face small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:2px;max-width:76px}
+.g-bub{flex:1;min-width:0;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;position:relative}
+.g-bub .tx{font-size:clamp(20px,5.6vw,26px);font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.g-bub .rd{font-size:16px;color:var(--tealD);font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.g-bub .mn{font-size:14px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.g-bub .tag{display:inline-block;background:var(--egg);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:800;margin-bottom:4px}
+.g-bub.hide .tx,.g-bub.hide .rd{filter:blur(9px)}
+.g-ch{display:flex;flex-direction:column;gap:9px}
+.g-opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 3px 0 var(--line)}
+.g-opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.g-opt .tx{font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.g-opt .rd{font-size:15px;color:var(--tealD);font-weight:700;overflow-wrap:anywhere}
+.g-opt .mn{font-size:13px;color:var(--muted)}
+.g-opt.ok{border-color:var(--teal);background:var(--mint)}
+.g-opt.ng{border-color:var(--coral);background:#FFE6E0}
+.g-acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.g-fb{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);font-size:44px;font-weight:900;opacity:0;pointer-events:none;transition:all .25s;z-index:50;text-shadow:0 3px 0 #fff}
+.g-fb.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.g-pop{position:fixed;inset:0;background:#3b2f2a88;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.g-pop .g-card{max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;max-height:86vh;overflow:auto}
+.g-big{font-size:56px;line-height:1.1}
+.g-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.g-item:last-child{border-bottom:0}
+.g-item .ic{font-size:30px;width:40px;text-align:center;flex:none}
+.g-item .m{flex:1;min-width:0}
+.g-item .n{font-weight:800}
+.g-item .d{font-size:12px;color:var(--muted)}
+.g-tabs{display:flex;gap:6px}
+.g-tabs .g-chip{flex:1;text-align:center}
+.g-mis{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+.g-mis b{font-size:13px}
+.g-badge{background:var(--coral);color:#fff;border-radius:99px;padding:1px 7px;font-size:12px;font-weight:800;margin-left:4px}
+.g-hearts{letter-spacing:1px}
+.g-chat{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
+.g-msg{border-radius:14px;padding:9px 12px;max-width:88%}
+.g-msg.them{background:var(--card);border:1px solid var(--line);align-self:flex-start}
+.g-msg.me{background:var(--mint);align-self:flex-end}
+.g-msg .rd{color:var(--tealD);font-size:14px;font-weight:700}
+.g-msg .mn{color:var(--muted);font-size:13px}
+.g-msg .fix{color:#B4452E;font-size:13px;margin-top:3px}
+#screen{display:flex;flex-direction:column;gap:12px}
+.g-scene{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,#E8F6FF 0%,#FFF3D6 100%);aspect-ratio:3/2}
+.g-scene img{display:block;width:100%;height:100%;object-fit:cover}
+.g-sceneEmoji{display:none}
+.g-scene.noimg{display:flex;align-items:center;justify-content:center}
+.g-scene.noimg .g-sceneEmoji{display:block;font-size:84px}
+.g-decor{position:absolute;right:10px;top:10px;font-size:22px;letter-spacing:2px;background:#ffffffcc;border-radius:14px;padding:2px 8px}
+.g-decor:empty{display:none}
+.g-sceneName{position:absolute;left:10px;bottom:10px;right:10px;background:#ffffffe0;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px}
+.g-btn.big{font-size:21px}
+.g-row.between{justify-content:space-between}
+.g-row.wrap{flex-wrap:wrap}
+.g-card.center{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.g-card.up{background:linear-gradient(180deg,#FFFBEF,#FFF1C9);border-color:var(--egg)}
+.g-h.sub{font-size:14px;margin-top:10px;color:var(--tealD)}
+.g-big.coin{font-size:34px;font-weight:900;color:#B88400}
+.g-path{display:flex;gap:6px;font-size:24px;margin:6px 0}
+.g-step{opacity:.35;filter:grayscale(1)}
+.g-step.done{opacity:.9;filter:none}
+.g-step.now{opacity:1;filter:none;transform:scale(1.25)}
+.g-reg{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;width:84px;text-align:center}
+.g-regface{font-size:34px;width:56px;height:56px;display:flex;align-items:center;justify-content:center}
+.g-faceIn{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.g-faceIn img{width:100%;height:100%;object-fit:cover;border-radius:50%;background:var(--egg2)}
+.g-face{width:88px;height:88px;display:flex;align-items:center;justify-content:center}
+.g-hearts{font-size:10px}
+.g-fbline{min-height:24px;font-size:17px}
+.g-fbline b{color:var(--tealD)}
+.g-fbline b.ng{color:#B4452E}
+.g-fbline .tx{font-size:20px;font-weight:800}
+.g-fbline .rd{color:var(--tealD);font-weight:700}
+.g-fbline .mn{color:var(--muted);font-size:13px}
+.g-acts{display:flex;flex-direction:column;gap:8px}
+.g-opt.gone{opacity:.25}
+.g-item .nm{flex:1;min-width:0;font-weight:800}
+.g-item .nm .tx{font-size:17px}
+.g-item .nm .rd{font-size:13px;color:var(--tealD);font-weight:700}
+.g-item.own{opacity:.85}
+.g-item.big .thumb{width:96px;height:64px;border-radius:10px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-size:34px;background:var(--mint)}
+.g-item.big .thumb img{width:100%;height:100%;object-fit:cover}
+.g-tabs button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px;font-weight:800;font-size:14px}
+.g-tabs button.on{border-color:var(--teal);background:var(--mint);color:var(--tealD)}
+.g-stars{color:#E9AE1C;font-size:14px;white-space:nowrap}
+.g-in{width:100%}
+.g-code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--mint);border-radius:10px;padding:8px;word-break:break-all;-webkit-user-select:all;user-select:all;margin:6px 0}
+.g-rank{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-weight:700}
+.g-rank:last-child{border-bottom:0}
+.g-rank .nm{flex:1}
+.g-rank.me{color:var(--tealD)}
+.g-list{display:flex;flex-direction:column;gap:6px;text-align:left;font-size:15px}
+.g-msg.fix{background:#FFF1E8;border:1px solid #F5C9B5;align-self:stretch;max-width:100%;font-size:14px}
+.g-msg .tx{font-size:17px;font-weight:700}
+.g-toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#3B2F2Aee;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:15px;z-index:70;max-width:90vw;text-align:center;transition:opacity .4s}
+.g-toast.out{opacity:0}
+.g-face.special{filter:drop-shadow(0 0 8px #FFC94A)}
+/* gentle motion only: fade in, slight sway. Off in Settings → body.still */
+@keyframes g-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes g-walk{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes g-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes g-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+#screen>*{animation:g-in .35s ease-out both}
+.g-face{animation:g-walk .6s ease-out both,g-sway 3.2s ease-in-out .6s infinite}
+.g-scene img{animation:g-breathe 9s ease-in-out infinite}
+body.still *,body.still *::before,body.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
+@keyframes coin{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.g-coinfly{position:fixed;z-index:55;font-size:22px;font-weight:900;color:#B88400;animation:coin 1s forwards;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="g-wrap">
+  <div class="g-top">
+    <span class="g-pill coin" id="coins">🪙 0</span>
+    <span class="g-pill" id="streakPill">🔥 1</span>
+    <span class="g-pill" id="lvPill">🛒</span>
+    <button class="g-pill" id="setBtn" aria-label="settings">⚙</button>
+  </div>
+  <div id="screen"></div>
+</div>
+<script type="module">
+
+const Ears = await import("./ears.js?v=" + Math.floor(Date.now() / 600000));   // AI listening when the phone can't
+const LANG = {
+  ja:{name:"日本語", g:"ja", sr:"ja-JP", tts:null,                    talk:"🎤 押して話す",     wait:"相手の言葉の訳がここに出ます", hold:"聞いています…"},
+  en:{name:"English",g:"en", sr:"en-US", tts:"en_US-hfc_female-medium",talk:"🎤 Tap to speak",   wait:"Translation will appear here",   hold:"Listening…"},
+  ka:{name:"ქართული",g:"ka", sr:"ka-GE", tts:"ka_GE-natia-medium",    talk:"🎤 დააჭირე და ილაპარაკე", wait:"თარგმანი აქ გამოჩნდება", hold:"გისმენთ…"},
+  ru:{name:"Русский",g:"ru", sr:"ru-RU", tts:"ru_RU-irina-medium",    talk:"🎤 Нажмите и говорите", wait:"Перевод появится здесь", hold:"Слушаю…"},
+  ko:{name:"한국어", g:"ko", sr:"ko-KR", tts:null,                    talk:"🎤 눌러서 말하기", wait:"번역이 여기에 나옵니다", hold:"듣고 있어요…"},
+  zh:{name:"中文",   g:"zh-CN", sr:"zh-CN", tts:"zh_CN-huayan-medium", talk:"🎤 点击说话", wait:"翻译会显示在这里", hold:"正在听…"},
+};
+/* ---------- Translation (free) ---------- */
+// Georgian → Latin (national romanization), used when the free service gives none
+const KA = {"ა":"a","ბ":"b","გ":"g","დ":"d","ე":"e","ვ":"v","ზ":"z","თ":"t","ი":"i","კ":"k'","ლ":"l","მ":"m","ნ":"n","ო":"o","პ":"p'","ჟ":"zh","რ":"r","ს":"s","ტ":"t'","უ":"u","ფ":"p","ქ":"k","ღ":"gh","ყ":"q'","შ":"sh","ჩ":"ch","ც":"ts","ძ":"dz","წ":"ts'","ჭ":"ch'","ხ":"kh","ჯ":"j","ჰ":"h"};
+/* ---------- Speech output (free) ---------- */
+// Offline neural voices (Piper, MIT). Stored with the Cache API (works on iPhone Safari too),
+// kept loaded in memory, and played through an AudioContext unlocked on the first tap.
+const HF = "https://huggingface.co/diffusionstudio/piper-voices/resolve/main/";
+const VPATH = {
+  "ka_GE-natia-medium": "ka/ka_GE/natia/medium/ka_GE-natia-medium.onnx",
+  "ru_RU-irina-medium": "ru/ru_RU/irina/medium/ru_RU-irina-medium.onnx",
+  "en_US-hfc_female-medium": "en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx",
+  "zh_CN-huayan-medium": "zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx",
+  "en_US-hfc_male-medium": "en/en_US/hfc_male/medium/en_US-hfc_male-medium.onnx",
+  "ru_RU-dmitri-medium": "ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx",
+};
+// Male voices where a free one exists; otherwise the normal voice (lowering it made speech sound broken)
+const MALE = { en: "en_US-hfc_male-medium", ru: "ru_RU-dmitri-medium" };
+const isMale = v => /(?:^|[^e])male|otoya|hattori|ichiro|daniel|aaron|alex\b|fred|arthur|gordon|rishi|reed|eddy|rocko|grandpa|ralph|albert|bruce|junior|yuri|xander|li-mu|yu-shu|injoon|eric|thomas|dmitri|pavel/i.test(v.name);
+const PHON = "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize";
+let ort = null, phonMod = null, actx = null, unlocked = false, playing = null;
+const sessions = {}, configs = {};
+
+function nativeVoices(lang) {
+  const vs = speechSynthesis?.getVoices?.() || [];
+  const l = v => (v.lang || "").toLowerCase().replace("_", "-");
+  const q = v => /premium|enhanced|natural|neural|siri|google|online|wavenet|multilingual/i.test(v.name) ? 2 : /compact|eloquence|espeak/i.test(v.name) ? 0 : 1;
+  const list = vs.filter(v => l(v).startsWith(lang)).sort((a, b) => q(b) - q(a));
+  return lang === "zh" ? list.sort((a, b) => (l(b) === "zh-cn") - (l(a) === "zh-cn")) : list;
+}
+function nativeVoice(lang) { return nativeVoices(lang)[0]; }
+// How to say something in this language with this gender: a phone voice, or a downloaded one
+function voicePlan(lang, g) {
+  // Russian, Georgian, English and Chinese always use the downloaded voices: phones often list a
+  // built-in voice for these that is not actually installed, and then nothing is heard.
+  if (g === "m" && MALE[lang]) return { id: MALE[lang], rate: 1 };
+  if (LANG[lang].tts) return { id: LANG[lang].tts, rate: 1 };
+  const vs = nativeVoices(lang);
+  if (g === "m") { const m = vs.find(isMale); if (m) return { nv: m, pitch: 1 }; return { nv: vs[0] || null, pitch: 0.85 }; }
+  const f = vs.find(v => !isMale(v)) || vs[0];
+  return { nv: f || null, pitch: f && isMale(f) ? 1.4 : 1 };
+}
+async function cachedFetch(url, onProgress) {
+  let cache = null;
+  try { cache = await caches.open("talk4-voices"); const hit = await cache.match(url); if (hit) return await hit.arrayBuffer(); } catch {}
+  const res = await fetch(url); if (!res.ok) throw new Error("download " + res.status);
+  const total = +(res.headers.get("Content-Length") || 0); const reader = res.body.getReader(); const parts = []; let got = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; if (total && onProgress) onProgress(got / total); }
+  const blob = new Blob(parts);
+  try { if (cache) await cache.put(url, new Response(blob)); } catch {}
+  return await blob.arrayBuffer();
+}
+async function loadVoice(id, onProgress) {
+  if (sessions[id]) return sessions[id];
+  ort ??= await import("onnxruntime-web");
+  ort.env.wasm.wasmPaths = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/";
+  ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+  const cfgBuf = await cachedFetch(HF + VPATH[id] + ".json");
+  configs[id] = JSON.parse(new TextDecoder().decode(cfgBuf));
+  const model = await cachedFetch(HF + VPATH[id], onProgress);
+  sessions[id] = await ort.InferenceSession.create(model);
+  return sessions[id];
+}
+async function phonemize(text, espeakVoice) {
+  phonMod ??= (await import("https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/dist/piper-DeOu3H9E.js")).createPiperPhonemize;
+  return new Promise(async (resolve, reject) => {
+    try {
+      (await phonMod({
+        print: l => resolve(JSON.parse(l).phoneme_ids),
+        printErr: () => {},
+        locateFile: f => f.endsWith(".wasm") ? PHON + ".wasm" : f.endsWith(".data") ? PHON + ".data" : f,
+      })).callMain(["-l", espeakVoice, "--input", JSON.stringify([{ text }]), "--espeak_data", "/espeak-ng-data"]);
+    } catch (e) { reject(e); }
+  });
+}
+async function synth(text, id) {
+  const sess = await loadVoice(id), cfg = configs[id];
+  const ids = await phonemize(text, cfg.espeak.voice);
+  const feeds = {
+    input: new ort.Tensor("int64", BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+    input_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(ids.length)])),
+    scales: new ort.Tensor("float32", Float32Array.from([cfg.inference.noise_scale, cfg.inference.length_scale, cfg.inference.noise_w])),
+  };
+  if (Object.keys(cfg.speaker_id_map || {}).length) feeds.sid = new ort.Tensor("int64", BigInt64Array.from([0n]));
+  const out = await sess.run(feeds);
+  return { pcm: out.output.data, rate: cfg.audio.sample_rate };
+}
+// Downloaded voices play through one shared <audio> element. Phones (iPhone especially) keep an
+// element working after the microphone has been used, where Web Audio often stays silent.
+const player = new Audio(); player.preload = "auto"; player.setAttribute("playsinline", "");
+player.stop = () => { try { player.pause(); player.currentTime = 0; } catch {} };
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+function unlockAudio() {
+  // Must run inside a tap: lets the phone play sound later, after translation finishes
+  if (!player.src || player.src === SILENT) { try { player.src = SILENT; player.play().catch(() => {}); } catch {} }
+  if (!unlocked) { unlocked = true; try { speechSynthesis.speak(new SpeechSynthesisUtterance("")); } catch {} }
+}
+function wavBlob(pcm, rate) {
+  const n = pcm.length, dv = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, pcm[i])); dv.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+  return new Blob([dv.buffer], { type: "audio/wav" });
+}
+let lastUrl = null;
+function playPCM(pcm, rate, speed = 1) {
+  try { speechSynthesis.cancel(); } catch {}
+  player.stop(); player.onended = null;
+  if (lastUrl) URL.revokeObjectURL(lastUrl);
+  lastUrl = URL.createObjectURL(wavBlob(pcm, rate));
+  player.src = lastUrl; player.playbackRate = speed; player.preservesPitch = false;
+  player.play().catch(e => st("🔇 " + (e?.message || e)));
+  playing = player;
+}
+
+
+/* ---------- Voice helpers ---------- */
+function say(text, lang, slow = false) {
+  text = text.replace(/＿＿|__/g, lang === "ja" ? "、" : ", ");
+  speechSynthesis?.cancel?.(); try { playing?.stop(); } catch {}
+  // Georgian: the downloaded voice sometimes reads only the punctuation ("period"); the AI voice reads it properly
+  if (lang === "ka") { speakAI(text, slow); return; }
+  const plan = voicePlan(lang, "f");
+  if (!plan.id) {
+    if (!plan.nv && speechSynthesis?.getVoices?.().length) { speakAI(text, slow); return; }   // no voice for this language here
+    const u = new SpeechSynthesisUtterance(text); u.lang = LANG[lang].sr; if (plan.nv) u.voice = plan.nv; u.rate = slow ? 0.6 : 0.95; u.volume = 1;
+    let started = false; u.onstart = () => { started = true; }; speechSynthesis.speak(u);
+    setTimeout(() => { if (!started && !speechSynthesis.speaking) { speechSynthesis.cancel(); speakAI(text, slow); } }, 1500);
+    return;
+  }
+  synth(text, plan.id).then(({ pcm, rate }) => playPCM(pcm, rate, slow ? 0.75 : 1)).catch(() => speakAI(text, slow));
+}
+// Last resort for every language: the AI reads it (no voice on this phone, or its voice stays silent)
+async function speakAI(text, slow) {
+  const proxy = (AIcfg || (await aiReady, AIcfg))?.proxy; if (!proxy) { st("🔇"); return; }
+  try {
+    st("🔊 …");
+    const j = await fetch(proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "f" }) }).then(r => r.json());
+    if (!j.audio) { st("🔇"); return; }
+    let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
+    if (bin.startsWith("RIFF")) { rate = bin.charCodeAt(24) | (bin.charCodeAt(25) << 8) | (bin.charCodeAt(26) << 16); bin = bin.slice(44); }
+    const n = bin.length >> 1, pcm = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = Math.tanh(1.6 * v / 32768); }
+    st(""); playPCM(pcm, rate, slow ? 0.75 : 1);
+  } catch { st("🔇"); }
+}
+async function warmFor(langs) {
+  for (const lang of langs) { const id = voicePlan(lang, "f").id; if (!id || sessions[id]) continue;
+    try { await loadVoice(id, p => st(`🔊 ${LANG[lang].name} ${Math.round(p * 100)}%`)); await synth("a", id); } catch { st(`⚠ ${LANG[lang].name}`); return; } }
+  st("");
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const kataToHira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const norm = (s, lang) => { s = s.toLowerCase().replace(/＿＿|__/g, ""); if (lang === "ja") s = kataToHira(s); return s.replace(/[\s、。，,.!?！？「」'"’\-—〜～・:;()（）]/g, ""); };
+function lcs(a, b) { const m = Array(b.length + 1).fill(0); for (const ca of a) { let prev = 0; for (let j = 1; j <= b.length; j++) { const tmp = m[j]; m[j] = ca === b[j - 1] ? prev + 1 : Math.max(m[j], m[j - 1]); prev = tmp; } } return m[b.length]; }
+function scoreOf(target, heard, lang) { const t = norm(target, lang), x = norm(heard, lang); if (!t || !x) return 0; const l = lcs(t, x); return /＿＿|__/.test(target) ? l / t.length : (2 * l) / (t.length + x.length); }
+const starsFor = s => s >= 0.8 ? 3 : s >= 0.55 ? 2 : s >= 0.3 ? 1 : 0;
+let rec = null, recDone = null;
+function listenOnce(lang, long = false) {
+  if (Ears.needAI(lang)) { try { speechSynthesis.cancel(); } catch {} try { playing?.stop(); } catch {} return Ears.aiOnce(lang, long); }
+  try { speechSynthesis.cancel(); } catch {} try { playing?.stop(); } catch {}
+  if (rec) { try { rec.abort(); } catch {} recDone?.({ alts: [], err: "aborted" }); }
+  return new Promise(resolve => {
+    if (!SR) return resolve({ alts: [], err: "nosr" });
+    let finished = false, best = [], err = null, timer = null;
+    const finish = () => { if (finished) return; finished = true; clearTimeout(timer); if (rec === r) { rec = null; recDone = null; }
+      if (!best.length && Ears.SERIOUS.includes(err)) { Ears.markAI(lang); return resolve(Ears.aiOnce(lang, long)); }
+      resolve({ alts: best, err }); };
+    const r = new SR(); rec = r; recDone = v => { best = v.alts.length ? v.alts : best; err = v.err; finish(); };
+    r.lang = LANG[lang].sr; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
+    r.onresult = e => { best = [...e.results[0]].map(x => x.transcript); };
+    r.onerror = e => { if (e.error !== "no-speech" && e.error !== "aborted") err = e.error; };
+    r.onend = finish;
+    timer = setTimeout(() => { try { r.stop(); } catch {} setTimeout(finish, 1200); }, long ? 25000 : 12000);
+    try { r.start(); } catch { err = "start"; finish(); }
+  });
+}
+function stopListening() { Ears.stopAI(); if (rec) { const r = rec; try { r.stop(); } catch {} setTimeout(() => { if (rec === r) recDone?.({ alts: [], err: null }); }, 1500); } }
+const RU = {"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"'","э":"e","ю":"yu","я":"ya"};
+const translit = (t, map) => [...t].map(c => { const lo = c.toLowerCase(), r = map[lo]; if (r == null) return c; return c !== lo && r ? r[0].toUpperCase() + r.slice(1) : r; }).join("");
+let AIcfg = null; const aiReady = import("./config.js").then(m => AIcfg = m.AI).catch(() => {});
+
+/* =====================================================================
+   Talk4 Game — "Omurice Land": serve customers in the language you learn.
+   Answer right → earn coins → buy new menus, decorations and a bigger shop.
+   Hooks: daily login bonus + streak, missions, combo, speed round, regulars who
+   become friends and order in their own language, review time (spaced repetition),
+   weekly sales ranking with friends (share codes). Paid plan: all languages,
+   AI customer conversation, unlimited review.
+   ===================================================================== */
+const { LESSONS } = await import("./lessons.js");
+
+// Payment: fill in when a provider is ready (hosted checkout link → Apple Pay / cards show there).
+// provider "flitt" or "stripe": link = the hosted payment page for the plan. Empty → the Talk4 plans page.
+const PAY = { provider: "", link: "", price: "₾120 / 月" };
+
+const ALL = ["en", "zh", "ru", "ko", "ja", "ka"];
+const FREE_LANGS = ["en", "ja"];
+const NAMES = { ja: "Japanese", en: "English", ka: "Georgian", ru: "Russian", ko: "Korean", zh: "Simplified Chinese" };
+const FLAG = { ja: "🇯🇵", en: "🇺🇸", ka: "🇬🇪", ru: "🇷🇺", ko: "🇰🇷", zh: "🇨🇳" };
+const LNAME = { ja: { ja: "日本語", en: "Japanese" }, en: { ja: "英語", en: "English" }, ka: { ja: "ジョージア語", en: "Georgian" }, ru: { ja: "ロシア語", en: "Russian" }, ko: { ja: "韓国語", en: "Korean" }, zh: { ja: "中国語", en: "Chinese" } };
+
+/* ---------- my own business lesson (for Kyohei's meetings & calls) ---------- */
+const BIZ = {
+  id: "biz", icon: "🤝", level: "basic",
+  title: { ja: "商談（オムライスランド）", en: "Business meeting", ru: "Деловая встреча", ka: "საქმიანი შეხვედრა", ko: "비즈니스 미팅", zh: "商务会谈" },
+  phrases: [
+    { ja: "はじめまして", jr: "Hajimemashite", en: "Nice to meet you.", ru: "Приятно познакомиться.", ka: "სასიამოვნოა თქვენი გაცნობა.", ko: "처음 뵙겠습니다.", kr: "cheoeum boepgetseumnida", zh: "很高兴认识您。", zr: "hěn gāoxìng rènshi nín", kana: { en: "ナイス・トゥ・ミーチュー" } },
+    { ja: "こちらこそ、はじめまして", jr: "Kochira koso, hajimemashite", en: "Nice to meet you too.", ru: "Мне тоже приятно.", ka: "მეც მიხარია.", ko: "저도 반갑습니다.", kr: "jeodo bangapseumnida", zh: "我也很高兴认识您。", zr: "wǒ yě hěn gāoxìng rènshi nín", kana: { en: "ナイス・トゥ・ミーチュー・トゥー" } },
+    { ja: "お名前は？", jr: "Onamae wa?", en: "What's your name?", ru: "Как вас зовут?", ka: "რა გქვიათ?", ko: "성함이 어떻게 되세요?", kr: "seonghami eotteoke doeseyo?", zh: "您贵姓？", zr: "nín guì xìng?", kana: { en: "ワッツ・ユア・ネーム？" } },
+    { ja: "三上恭平です", jr: "Mikami Kyōhei desu", en: "My name is Kyohei Mikami.", ru: "Меня зовут Кёхэй Миками.", ka: "მე მქვია კიოჰეი მიკამი.", ko: "저는 미카미 쿄헤이입니다.", kr: "jeoneun mikami kyoheiimnida", zh: "我叫三上恭平。", zr: "wǒ jiào Sānshàng Gōngpíng", kana: { en: "マイ・ネーム・イズ・キョウヘイ・ミカミ" } },
+    { ja: "お仕事は何ですか？", jr: "Oshigoto wa nan desu ka?", en: "What do you do?", ru: "Чем вы занимаетесь?", ka: "რას საქმიანობთ?", ko: "무슨 일을 하세요?", kr: "museun ireul haseyo?", zh: "您做什么工作？", zr: "nín zuò shénme gōngzuò?", kana: { en: "ワット・ドゥー・ユー・ドゥー？" } },
+    { ja: "オムライスランドという会社をやっています", jr: "Omuraisu Rando to iu kaisha o yatte imasu", en: "I run Omurice Land LLC.", ru: "Я руковожу компанией Omurice Land.", ka: "ჩემი კომპანიაა Omurice Land.", ko: "오므라이스 랜드라는 회사를 운영하고 있어요.", kr: "omeuraiseu laendeuraneun hoesareul unyeonghago isseoyo", zh: "我经营Omurice Land公司。", zr: "wǒ jīngyíng Omurice Land gōngsī", kana: { en: "アイ・ラン・オムライス・ランド・エルエルシー" } },
+    { ja: "いくらですか？", jr: "Ikura desu ka?", en: "How much does it cost?", ru: "Сколько это стоит?", ka: "რა ღირს?", ko: "얼마예요?", kr: "eolmayeyo?", zh: "多少钱？", zr: "duōshao qián?", kana: { en: "ハウ・マッチ・ダズ・イット・コスト？" } },
+    { ja: "先にご予算を教えてください", jr: "Saki ni goyosan o oshiete kudasai", en: "Please tell me your budget first.", ru: "Сначала скажите, пожалуйста, ваш бюджет.", ka: "ჯერ თქვენი ბიუჯეტი მითხარით, თუ შეიძლება.", ko: "먼저 예산을 알려 주세요.", kr: "meonjeo yesaneul allyeo juseyo", zh: "请先告诉我您的预算。", zr: "qǐng xiān gàosu wǒ nín de yùsuàn", kana: { en: "プリーズ・テル・ミー・ユア・バジェット・ファースト" } },
+    { ja: "契約できますか？", jr: "Keiyaku dekimasu ka?", en: "Can we sign a contract?", ru: "Мы можем подписать договор?", ka: "შეგვიძლია ხელშეკრულება გავაფორმოთ?", ko: "계약할 수 있을까요?", kr: "gyeyakal su isseulkkayo?", zh: "我们可以签合同吗？", zr: "wǒmen kěyǐ qiān hétong ma?", kana: { en: "キャン・ウィー・サイン・ア・コントラクト？" } },
+    { ja: "契約書はメールで送ります", jr: "Keiyakusho wa mēru de okurimasu", en: "I will send the contract by email.", ru: "Я пришлю договор по электронной почте.", ka: "ხელშეკრულებას ელფოსტით გამოგიგზავნით.", ko: "계약서는 이메일로 보내 드릴게요.", kr: "gyeyakseoneun imeillo bonae deurilgeyo", zh: "我会用邮件把合同发给您。", zr: "wǒ huì yòng yóujiàn bǎ hétong fā gěi nín", kana: { en: "アイ・ウィル・センド・ザ・コントラクト・バイ・イーメール" } },
+    { ja: "支払いはどうしますか？", jr: "Shiharai wa dō shimasu ka?", en: "How do we pay?", ru: "Как мы будем платить?", ka: "როგორ გადავიხადოთ?", ko: "결제는 어떻게 해요?", kr: "gyeoljeneun eotteoke haeyo?", zh: "怎么付款？", zr: "zěnme fùkuǎn?", kana: { en: "ハウ・ドゥー・ウィー・ペイ？" } },
+    { ja: "支払いはFiverrでお願いします", jr: "Shiharai wa Fiverr de onegai shimasu", en: "Payment through Fiverr, please.", ru: "Оплата через Fiverr, пожалуйста.", ka: "გადახდა Fiverr-ით, თუ შეიძლება.", ko: "결제는 Fiverr로 부탁드려요.", kr: "gyeoljeneun Fiverrro butakdeuryeoyo", zh: "请通过Fiverr付款。", zr: "qǐng tōngguò Fiverr fùkuǎn", kana: { en: "ペイメント・スルー・ファイバー・プリーズ" } },
+    { ja: "わかりますか？", jr: "Wakarimasu ka?", en: "Do you understand?", ru: "Вы понимаете?", ka: "გესმით?", ko: "이해하셨어요?", kr: "ihaehasyeosseoyo?", zh: "您明白吗？", zr: "nín míngbai ma?", kana: { en: "ドゥー・ユー・アンダースタンド？" } },
+    { ja: "すみません、もう一度お願いします", jr: "Sumimasen, mō ichido onegai shimasu", en: "Sorry, one more time please.", ru: "Извините, повторите, пожалуйста.", ka: "ბოდიში, კიდევ ერთხელ, თუ შეიძლება.", ko: "죄송한데, 한 번 더 말씀해 주세요.", kr: "joesonghande, han beon deo malsseumhae juseyo", zh: "不好意思，请再说一遍。", zr: "bù hǎoyìsi, qǐng zài shuō yí biàn", kana: { en: "ソーリー・ワン・モア・タイム・プリーズ" } },
+    { ja: "一緒にやりましょう！", jr: "Issho ni yarimashō!", en: "Let's work together!", ru: "Давайте работать вместе!", ka: "ვითანამშრომლოთ!", ko: "함께 해요!", kr: "hamkke haeyo!", zh: "我们一起合作吧！", zr: "wǒmen yìqǐ hézuò ba!", kana: { en: "レッツ・ワーク・トゥギャザー" } },
+    { ja: "来てくれてありがとうございます", jr: "Kite kurete arigatō gozaimasu", en: "Thank you for coming.", ru: "Спасибо, что пришли.", ka: "მადლობა, რომ მოხვედით.", ko: "와 주셔서 감사합니다.", kr: "wa jusyeoseo gamsahamnida", zh: "谢谢您来。", zr: "xièxie nín lái", kana: { en: "サンキュー・フォー・カミング" } },
+    { ja: "良い一日を！", jr: "Yoi ichinichi o!", en: "Have a nice day!", ru: "Хорошего дня!", ka: "კარგ დღეს გისურვებთ!", ko: "좋은 하루 보내세요!", kr: "joeun haru bonaeseyo!", zh: "祝您今天愉快！", zr: "zhù nín jīntiān yúkuài!", kana: { en: "ハブ・ア・ナイス・デイ" } },
+    { ja: "あなたも", jr: "Anata mo", en: "You too.", ru: "И вам тоже.", ka: "თქვენც.", ko: "감사합니다, 좋은 하루 보내세요.", kr: "gamsahamnida, joeun haru bonaeseyo", zh: "你也是！", zr: "nǐ yě shì!", kana: { en: "ユー・トゥー" } },
+    { ja: "いつ会えますか？", jr: "Itsu aemasu ka?", en: "When can we meet?", ru: "Когда мы можем встретиться?", ka: "როდის შეგვიძლია შეხვედრა?", ko: "언제 만날 수 있을까요?", kr: "eonje mannal su isseulkkayo?", zh: "我们什么时候可以见面？", zr: "wǒmen shénme shíhou kěyǐ jiànmiàn?", kana: { en: "ウェン・キャン・ウィー・ミート？" } },
+    { ja: "2時以降なら大丈夫です", jr: "Niji ikō nara daijōbu desu", en: "After two o'clock is good.", ru: "После двух часов удобно.", ka: "ორი საათის შემდეგ შეიძლება.", ko: "두 시 이후면 괜찮아요.", kr: "du si ihumyeon gwaenchanayo", zh: "两点以后可以。", zr: "liǎng diǎn yǐhòu kěyǐ", kana: { en: "アフター・トゥー・オクロック・イズ・グッド" } },
+  ],
+  pairs: [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11], [12, 13], [15, 14], [16, 17], [18, 19]],
+};
+const ALL_LESSONS = [BIZ, ...LESSONS];
+const FREE_MENU = ["biz", "greet", "restaurant"];
+const MENU_PRICE = { basic: 120, daily: 250, mid: 500, adv: 900 };
+const MENU_STAGE = { basic: 0, daily: 0, mid: 1, adv: 2 };
+
+const STAGES = [
+  { icon: "🛒", name: { ja: "屋台", en: "Street stall" }, price: 0, mult: 1, time: 25 },
+  { icon: "🏠", name: { ja: "小さなお店", en: "Small shop" }, price: 400, mult: 1.3, time: 22 },
+  { icon: "🏪", name: { ja: "トビリシのお店", en: "Tbilisi shop" }, price: 1500, mult: 1.6, time: 20, listen: true },
+  { icon: "🏬", name: { ja: "行列のできる人気店", en: "Famous restaurant" }, price: 4000, mult: 2, time: 18, listen: true },
+  { icon: "🏙", name: { ja: "2号店オープン", en: "Second branch" }, price: 9000, mult: 2.5, time: 15, listen: true },
+  { icon: "🌍", name: { ja: "世界のオムライスランド", en: "Omurice Land World" }, price: 20000, mult: 3, time: 12, listen: true },
+];
+const DECOR = [
+  { id: "plant", icon: "🪴", name: { ja: "観葉植物", en: "Plant" }, price: 150, pct: 5 },
+  { id: "lantern", icon: "🏮", name: { ja: "ちょうちん", en: "Lantern" }, price: 300, pct: 5 },
+  { id: "music", icon: "🎵", name: { ja: "BGM", en: "Music" }, price: 500, pct: 5 },
+  { id: "coffee", icon: "☕", name: { ja: "コーヒーマシン", en: "Coffee machine" }, price: 800, heart: 1 },
+  { id: "trophy", icon: "🏆", name: { ja: "オムライス優勝のトロフィー", en: "Omurice champion trophy" }, price: 1200, pct: 10 },
+  { id: "bike", icon: "🛵", name: { ja: "デリバリーのバイク", en: "Delivery bike" }, price: 2000, pct: 10 },
+  { id: "neon", icon: "✨", name: { ja: "光る看板", en: "Neon sign" }, price: 3500, pct: 15 },
+  { id: "chef", icon: "👨‍🍳", name: { ja: "コックさんを雇う", en: "Hire a chef" }, price: 6000, pct: 10, heart: 1 },
+];
+const REGULARS = [
+  { id: "ana", lang: "ka", face: "👩🏻", name: { ja: "アナ", en: "Ana" } },
+  { id: "john", lang: "en", face: "🧔🏼", name: { ja: "ジョン", en: "John" } },
+  { id: "mei", lang: "zh", face: "👩🏻‍🦱", name: { ja: "メイ", en: "Mei" } },
+  { id: "ivan", lang: "ru", face: "👨🏼‍🦰", name: { ja: "イワン", en: "Ivan" } },
+  { id: "minji", lang: "ko", face: "👩🏻‍🦰", name: { ja: "ミンジ", en: "Minji" } },
+  { id: "yuki", lang: "ja", face: "👨🏻", name: { ja: "ユキ", en: "Yuki" } },
+];
+const FRIEND_SPECIAL = 3, FRIEND_MAX = 10, FRIEND_GIFT = { 3: 100, 6: 300, 10: 800 };
+const GUESTS = ["👵", "🧔", "👩", "🧔‍♂️", "👧", "👨‍💼"].map((face, n) => ({ id: "g" + (n + 1), face }));
+function faceEl(o) { const w = h("span", { class: "g-faceIn" }), im = h("img", { src: `game/c-${o.id}.webp`, alt: "" }); im.onerror = () => im.replaceWith(o.face); w.append(im); return w; }
+const SRS_DAYS = [1, 3, 7, 14];
+const FREE_REVIEW = 10;
+const SHIFT_N = 8;
+
+/* ---------- state ---------- */
+const KEY = "t4g";
+const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const weekId = () => { const d = new Date(); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const jaPhone = (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c || ""));
+const fresh = () => ({ coins: 0, earned: 0, mine: jaPhone ? "ja" : "en", target: jaPhone ? "en" : "ja", owned: {}, decor: {}, stage: 0, streak: { last: "", n: 0, best: 0 },
+  daily: { day: "", shifts: 0, voice: 0, speed: 0, friend: 0, review: 0, claimed: [] }, speedBest: 0, mastery: {}, srs: {}, friends: {}, week: { id: "", sales: 0 },
+  board: [], name: "", kana: true, pick: [], played: 0 });
+let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { S = fresh(); }
+for (const id of FREE_MENU) S.owned[id] = true;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const paid = () => { try { return (localStorage.getItem("t4c-tier") || "none") !== "none" || localStorage.getItem("t4-ai-tier") === "paid"; } catch { return false; } };
+const T = (ja, en) => S.mine === "ja" ? ja : en;
+const nm = o => (o && (o[S.mine] || o.en || o.ja)) || "";
+if (!ALL.includes(S.target) || S.target === S.mine || (!paid() && !FREE_LANGS.includes(S.target))) S.target = S.mine === "en" ? "ja" : "en";
+const $ = id => document.getElementById(id);
+const st = t => { if (t) toast(t); };
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k.startsWith("on")) e[k] = v; else if (k === "html") e.innerHTML = v; else if (v !== false && v != null) e.setAttribute(k, v); } for (const c of kids.flat()) if (c != null && c !== "") e.append(c); return e; };
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const fmt = n => Math.round(n).toLocaleString("en-US");
+
+/* ---------- curriculum: each shop is one level, from first words to Eiken Grade 2 (CEFR B1–B2) ---------- */
+const LEVELS = [
+  { cefr: "A1",    ja: "入門",   en: "Starter",            goal: { en: "英検5級", zh: "HSK1", ru: "A1", ko: "TOPIK1", ja: "JLPT N5", ka: "A1" } },
+  { cefr: "A1+",   ja: "初級",   en: "Beginner",           goal: { en: "英検4級", zh: "HSK2", ru: "A1", ko: "TOPIK1", ja: "JLPT N5", ka: "A1" } },
+  { cefr: "A2",    ja: "初中級", en: "Elementary",         goal: { en: "英検3級", zh: "HSK2", ru: "A2", ko: "TOPIK2", ja: "JLPT N4", ka: "A2" } },
+  { cefr: "A2+",   ja: "中級",   en: "Pre-intermediate",   goal: { en: "英検準2級", zh: "HSK3", ru: "A2", ko: "TOPIK2", ja: "JLPT N4", ka: "A2" } },
+  { cefr: "B1",    ja: "中上級", en: "Intermediate",       goal: { en: "英検2級の手前", zh: "HSK3", ru: "B1", ko: "TOPIK3", ja: "JLPT N3", ka: "B1" } },
+  { cefr: "B1–B2", ja: "上級",   en: "Upper-intermediate", goal: { en: "英検2級", zh: "HSK4", ru: "B1–B2", ko: "TOPIK3–4", ja: "JLPT N3–N2", ka: "B1–B2" } },
+];
+// which shop (level) each lesson belongs to
+const LESSON_STAGE = {};
+{ const byLv = { basic: [], daily: [], mid: [], adv: [] };
+  for (const L of LESSONS) (byLv[L.level || "basic"] || byLv.basic).push(L.id);
+  byLv.basic.forEach(id => LESSON_STAGE[id] = 0); LESSON_STAGE.biz = 0;
+  byLv.daily.forEach((id, i) => LESSON_STAGE[id] = i < Math.ceil(byLv.daily.length / 2) ? 1 : 2);
+  byLv.mid.forEach(id => LESSON_STAGE[id] = 3);
+  byLv.adv.forEach(id => LESSON_STAGE[id] = 4); }
+const stageOf = L => LESSON_STAGE[L.id] ?? 0;
+const menuPrice = L => FREE_MENU.includes(L.id) ? 0 : [100, 200, 350, 600, 900, 1200][stageOf(L)];
+const EXAM_N = 10, EXAM_PASS = 8;
+S.passed = S.passed || {};      // exams passed per target language: { en: 2 } = passed up to shop 2
+S.aiPacks = S.aiPacks || {};    // AI customers made per level/language (cached)
+
+/* ---------- small helpers ---------- */
+function toast(t, ms = 1800) { const e = h("div", { class: "g-toast" }, t); document.body.append(e); setTimeout(() => e.classList.add("out"), ms); setTimeout(() => e.remove(), ms + 400); }
+let bctx = null;
+function beep(kind) { try { bctx = bctx || new (window.AudioContext || window.webkitAudioContext)(); const t = bctx.currentTime;
+  const tones = kind === "ok" ? [[880, 0], [1320, .09]] : kind === "coin" ? [[1568, 0], [2093, .06]] : kind === "up" ? [[523, 0], [659, .1], [784, .2], [1047, .3]] : [[220, 0], [180, .12]];
+  for (const [f, d] of tones) { const o = bctx.createOscillator(), g = bctx.createGain(); o.type = kind === "ng" ? "square" : "triangle"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.18, t + d + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d + .16); o.connect(g).connect(bctx.destination); o.start(t + d); o.stop(t + d + .2); } } catch {} }
+const vib = ms => { try { navigator.vibrate?.(ms); } catch {} };
+const okPhrase = p => p && ALL.every(l => p[l]) && !ALL.some(l => /__|＿＿/.test(p[l]));
+const keyOf = (p, lang) => lang + "|" + p[lang];
+const latin = (p, lang) => lang === "ja" ? p.jr || "" : lang === "ko" ? p.kr || "" : lang === "zh" ? p.zr || "" : lang === "ru" ? translit(p.ru, RU) : lang === "ka" ? kaRoman(p.ka) : "";
+const KANA = (() => { try { return JSON.parse(localStorage.getItem("t4g-kana") || "{}"); } catch { return {}; } })();
+function reading(p, lang) {
+  if (S.mine === "ja" && S.kana) { const k = p.kana?.[lang] || KANA[lang + "|" + p[lang]]; if (k) return k; if (lang === "ja") return ""; }
+  return latin(p, lang);
+}
+let kanaBusy = false;
+async function fetchKana(phrases, lang) {   // katakana readings for Japanese speakers, made by the AI once and kept
+  if (S.mine !== "ja" || !S.kana || lang === "ja" || kanaBusy) return;
+  const need = [...new Set(phrases.filter(p => !p.kana?.[lang] && !KANA[lang + "|" + p[lang]]).map(p => p[lang]))].slice(0, 40);
+  if (!need.length) return;
+  await aiReady; if (!AIcfg?.proxy) return; kanaBusy = true;
+  const prompt = `Write how each ${NAMES[lang]} sentence sounds, in Japanese katakana, for a Japanese beginner reading aloud (natural pronunciation, separate words with ・). Reply ONLY a JSON array of strings in the same order. Sentences: ${JSON.stringify(need)}`;
+  try { const r = await fetch(AIcfg.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ request: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.1 } } }) });
+    const j = await r.json(), raw = j.candidates?.[0]?.content?.parts?.map(x => x.text || "").join("") || "";
+    const arr = JSON.parse(raw.replace(/^```json|```$/g, "").trim());
+    if (Array.isArray(arr)) need.forEach((t, i) => { if (typeof arr[i] === "string" && arr[i]) KANA[lang + "|" + t] = arr[i]; });
+    try { localStorage.setItem("t4g-kana", JSON.stringify(KANA)); } catch {}
+  } catch {} finally { kanaBusy = false; }
+}
+
+/* ---------- items: what a customer says and what you answer ---------- */
+function lessonItems(L) {
+  const P = L.phrases || [], out = [];
+  const at = x => typeof x === "number" ? P[x] : x;
+  if (L.pairs) for (const [a, b] of L.pairs) if (okPhrase(P[a]) && okPhrase(P[b])) out.push({ k: "reply", q: P[a], a: P[b], L: L.id });
+  if (L.dialogue) for (let i = 1; i < L.dialogue.length; i++) { const [s0, x0] = L.dialogue[i - 1], [s1, x1] = L.dialogue[i]; const q = at(x0), a = at(x1);
+    const echo = i > 1 && at(L.dialogue[i - 2][1]) === q;   // "Nice to meet you" said back is an answer, not a new question
+    if (!echo && s0 !== s1 && okPhrase(q) && okPhrase(a) && q !== a && !out.some(o => o.q === q && o.a === a)) out.push({ k: "reply", q, a, L: L.id }); }
+  for (const p of P) if (okPhrase(p)) out.push({ k: "say", a: p, L: L.id });
+  return out;
+}
+const ITEMS = {}; for (const L of ALL_LESSONS) ITEMS[L.id] = lessonItems(L);
+const lessonById = id => ALL_LESSONS.find(L => L.id === id);
+const ownedLessons = () => ALL_LESSONS.filter(L => S.owned[L.id] && stageOf(L) <= S.stage);
+function pool(stageFocus) {   // mostly this shop's level, some earlier review
+  const own = ownedLessons(); if (!own.length) return ITEMS.biz;
+  const cur = own.filter(L => stageOf(L) === stageFocus), old = own.filter(L => stageOf(L) < stageFocus);
+  const fromCur = cur.flatMap(L => ITEMS[L.id]), fromOld = old.flatMap(L => ITEMS[L.id]);
+  return fromCur.length && fromOld.length ? (Math.random() < .7 ? fromCur : fromOld) : (fromCur.length ? fromCur : fromOld);
+}
+function distractors(item, lang, n = 2) {
+  const right = item.a[lang], seen = new Set([right]), out = [];
+  const tryFrom = list => { for (const it of shuffle(list)) { const t = it.a[lang]; if (!t || seen.has(t)) continue; seen.add(t); out.push(it.a); if (out.length >= n) return true; } return false; };
+  if (item.wrong) { for (const w of item.wrong) if (w && !seen.has(w[lang])) { seen.add(w[lang]); out.push(w); } if (out.length >= n) return out.slice(0, n); }
+  if (item.L && ITEMS[item.L] && tryFrom(ITEMS[item.L])) return out;
+  tryFrom(ownedLessons().flatMap(L => ITEMS[L.id])); if (out.length < n) tryFrom(ITEMS.biz.concat(ITEMS.greet || []));
+  return out.slice(0, n);
+}
+
+/* ---------- AI customers: new orders at your level (keeps the content going up to Eiken Grade 2) ---------- */
+async function aiItems(stage, lang, n = 8) {
+  const key = `${stage}|${S.mine}|${lang}`; const have = S.aiPacks[key] || [];
+  await aiReady; if (!AIcfg?.proxy) return have.length ? shuffle(have).slice(0, n) : null;
+  const lv = LEVELS[stage], seenQ = have.slice(-30).map(x => x.q?.[lang]).filter(Boolean);
+  const shape = `[{"q":{"${lang}":"","${S.mine}":""},"a":{"${lang}":"","${S.mine}":""},"wrong":[{"${lang}":"","${S.mine}":""},{"${lang}":"","${S.mine}":""}]}]`;
+  const prompt = `You write a language-learning game set in an omurice restaurant in Tbilisi, Georgia. Make ${n} short exchanges in ${NAMES[lang]} at CEFR ${lv.cefr} level (${lv.goal[lang]}). Each: a customer, guest, supplier or business partner says "q", the restaurant owner's best natural reply is "a", and "wrong" are two replies that sound plausible but don't fit (wrong meaning, wrong tense or wrong politeness). Vary topics (ordering, taste, allergies, paying, booking, complaints, small talk, work, travel, opinions, plans, past events, phone calls) and use vocabulary and grammar typical for this level, not easier. Natural everyday language with correct grammar. Also give the ${NAMES[S.mine]} meaning of each. Avoid repeating these: ${JSON.stringify(seenQ)}. Reply ONLY JSON: ${shape}`;
+  try { const r = await fetch(AIcfg.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ quality: "high", request: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.8 } } }) });
+    const j = await r.json(), raw = j.candidates?.[0]?.content?.parts?.map(x => x.text || "").join("") || "";
+    const arr = JSON.parse(raw.replace(/^```json|```$/g, "").trim());
+    const ok = o => o && o[lang] && o[S.mine];
+    const got = (Array.isArray(arr) ? arr : []).filter(x => ok(x.q) && ok(x.a) && Array.isArray(x.wrong) && x.wrong.filter(ok).length >= 2)
+      .map(x => ({ k: "reply", q: x.q, a: x.a, wrong: x.wrong.filter(ok).slice(0, 2), ai: 1, st: stage }));
+    if (got.length) { S.aiPacks[key] = have.concat(got).slice(-200); save(); return got; }
+  } catch {}
+  return have.length ? shuffle(have).slice(0, n) : null;
+}
+// hidden course: opens after passing the top shop's exam, up to Eiken Grade 1 (CEFR C1)
+LEVELS.push({ cefr: "C1", ja: "裏コース", en: "Secret course", goal: { en: "英検1級", zh: "HSK5–6", ru: "C1", ko: "TOPIK5–6", ja: "JLPT N1", ka: "C1" } });
+STAGES.push({ icon: "🌙", name: { ja: "裏メニューの隠れ家", en: "Secret hideout" }, price: 30000, mult: 4, time: 12, listen: true, secret: true });
+const lastMain = 5;
+const stageOpen = i => i <= lastMain || (S.passed[S.target] || -1) >= lastMain;
+S.stageBy = S.stageBy || {}; if (S.stage && !S.stageBy[S.target]) S.stageBy[S.target] = S.stage;
+const cur = () => Math.min(S.stageBy[S.target] || 0, STAGES.length - 1);
+const decorPct = () => DECOR.reduce((s, d) => s + (S.decor[d.id] ? d.pct || 0 : 0), 0);
+const hearts = () => 3 + DECOR.reduce((s, d) => s + (S.decor[d.id] ? d.heart || 0 : 0), 0);
+const addDays = (d, n) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+function earn(n, el) { n = Math.max(0, Math.round(n)); S.coins += n; S.earned += n; if (S.week.id !== weekId()) S.week = { id: weekId(), sales: 0 }; S.week.sales += n; save(); top();
+  if (el) { const r = el.getBoundingClientRect(), f = h("div", { class: "g-coinfly" }, "+" + n + " 🪙"); f.style.left = (r.left + r.width / 2) + "px"; f.style.top = r.top + "px"; document.body.append(f); setTimeout(() => f.remove(), 1000); } }
+function newDay() {
+  const d = today();
+  if (S.daily.day !== d) S.daily = { day: d, shifts: 0, voice: 0, speed: 0, friend: 0, review: 0, claimed: [] };
+  if (S.streak.last === d) return 0;
+  S.streak.n = S.streak.last === addDays(d, -1) ? S.streak.n + 1 : 1; S.streak.last = d; S.streak.best = Math.max(S.streak.best, S.streak.n);
+  const bonus = 50 + 25 * Math.min(S.streak.n - 1, 10); S.coins += bonus; save(); return bonus;
+}
+const MISSIONS = [
+  { id: "shifts", need: 2, coin: 80, t: { ja: "営業を2回する", en: "Run 2 shifts" } },
+  { id: "voice", need: 3, coin: 80, t: { ja: "🎤 声で3回正解", en: "3 right answers by voice" } },
+  { id: "speed", need: 1, coin: 50, t: { ja: "⚡ スピード勝負を1回", en: "1 speed round" } },
+  { id: "friend", need: 1, coin: 80, t: { ja: "常連さんと仲良く +1", en: "Get closer to a regular" } },
+];
+function mission(id, n = 1) { S.daily[id] = (S.daily[id] || 0) + n; const m = MISSIONS.find(x => x.id === id);
+  if (m && S.daily[id] >= m.need && !S.daily.claimed.includes(id)) { S.daily.claimed.push(id); S.coins += m.coin; toast(T(`🎯 ミッション達成！ +${m.coin}`, `🎯 Mission done! +${m.coin}`));
+    if (MISSIONS.every(x => S.daily.claimed.includes(x.id)) && !S.daily.claimed.includes("all")) { S.daily.claimed.push("all"); S.coins += 150; setTimeout(() => toast(T("🎁 全部クリア！ +150", "🎁 All done! +150")), 1900); } }
+  save(); }
+const dueList = () => Object.entries(S.srs).filter(([, v]) => v.due <= today()).map(([k, v]) => ({ key: k, ...v }));
+function miss(item, lang) { const k = keyOf(item.a, lang); S.srs[k] = { due: addDays(today(), 1), i: 0, item: { k: item.k, q: item.q || null, a: item.a, wrong: item.wrong, L: item.L }, lang }; S.mastery[k] = Math.max(0, (S.mastery[k] || 0) - 1); save(); }
+function hit(item, lang) { const k = keyOf(item.a, lang); S.mastery[k] = Math.min(5, (S.mastery[k] || 0) + 1); save(); }
+function top() { $("coins").textContent = "🪙 " + fmt(S.coins); $("streakPill").textContent = "🔥 " + (S.streak.n || 0); $("lvPill").textContent = STAGES[cur()].icon + " Lv" + (cur() + 1); }
+function screen(...kids) { const s = $("screen"); s.innerHTML = ""; s.append(...kids); window.scrollTo(0, 0); }
+const btn = (label, cls, fn) => h("button", { class: "g-btn " + (cls || ""), onclick: fn }, label);
+const langName = l => FLAG[l] + " " + LNAME[l][S.mine === "ja" ? "ja" : "en"];
+const imgFor = i => `game/shop${i}.webp`;
+function sceneEl(i = cur()) {
+  const sc = STAGES[i], wrap = h("div", { class: "g-scene" });
+  const im = h("img", { src: imgFor(i), alt: "" }); im.onerror = () => { im.remove(); wrap.classList.add("noimg"); }; wrap.append(im);
+  wrap.append(h("div", { class: "g-sceneEmoji" }, sc.icon));
+  const dec = h("div", { class: "g-decor" }, ...DECOR.filter(d => S.decor[d.id]).map(d => h("span", {}, d.icon)));
+  wrap.append(dec, h("div", { class: "g-sceneName" }, nm(sc.name) + " · " + LEVELS[i][S.mine === "ja" ? "ja" : "en"] + " (" + LEVELS[i].goal[S.target] + ")"));
+  return wrap;
+}
+
+/* ---------- home ---------- */
+function home() {
+  newDay(); top();
+  const i = cur(), due = dueList().filter(d => d.lang === S.target).length;
+  const langRow = h("div", { class: "g-card" },
+    h("div", { class: "g-h" }, T("学ぶ言葉", "Language to learn")),
+    h("div", { class: "g-row wrap" }, ...ALL.filter(l => l !== S.mine).map(l => { const lock = !paid() && !FREE_LANGS.includes(l);
+      return h("button", { class: "g-chip" + (l === S.target ? " on" : ""), onclick: () => { if (lock) return upgrade(T("この言葉は有料プランで学べます", "This language is in the paid plan")); S.target = l; save(); home(); } }, langName(l) + (lock ? " 🔒" : "")); })),
+    h("div", { class: "g-muted" }, T("自分の言葉：", "My language: ") + langName(S.mine) + "  ", h("a", { href: "#", onclick: e => { e.preventDefault(); settings(); } }, T("変える", "change"))));
+  const nextOk = i + 1 < STAGES.length && stageOpen(i + 1);
+  const passedHere = (S.passed[S.target] ?? -1) >= i;
+  const prog = h("div", { class: "g-card" },
+    h("div", { class: "g-h" }, T("道のり", "Your path") + `  ${i + 1} / ${lastMain + 1}` + (i > lastMain ? " 🌙" : "")),
+    h("div", { class: "g-path" }, ...STAGES.map((s, k) => (k > lastMain && !stageOpen(k)) ? null : h("span", { class: "g-step" + (k < i ? " done" : k === i ? " now" : "") }, s.icon))),
+    h("div", { class: "g-muted" }, T(`今の目標：${LEVELS[i].goal[S.target]}（${LEVELS[i].cefr}）`, `Now: ${LEVELS[i].goal[S.target]} (CEFR ${LEVELS[i].cefr})`)),
+    passedHere ? (nextOk ? btn(T(`${STAGES[i + 1].icon} 次のお店へ引っ越す（🪙${fmt(STAGES[i + 1].price)}）`, `${STAGES[i + 1].icon} Move to the next shop (🪙${fmt(STAGES[i + 1].price)})`), "egg", () => shop("move")) : h("div", { class: "g-muted" }, i >= lastMain && !stageOpen(lastMain + 1) ? "" : T("🎉 最後のお店です", "🎉 This is the last shop")))
+      : btn(T("📝 昇格テストを受ける（10問中8問で合格）", "📝 Take the level test (8 of 10 to pass)"), "small", exam));
+  const missions = h("div", { class: "g-card" }, h("div", { class: "g-h" }, T("今日のミッション", "Today's missions")),
+    ...MISSIONS.map(m => { const n = Math.min(S.daily[m.id] || 0, m.need), done = S.daily.claimed.includes(m.id);
+      return h("div", { class: "g-mis" + (done ? " done" : "") }, h("span", {}, (done ? "✅ " : "⬜ ") + nm(m.t)), h("span", {}, `${n}/${m.need}  🪙${m.coin}`)); }),
+    h("div", { class: "g-muted" }, T("全部クリアで 🎁 +150", "Clear all for 🎁 +150")));
+  const regs = h("div", { class: "g-card" }, h("div", { class: "g-h" }, T("常連さん", "Regulars")),
+    h("div", { class: "g-row wrap" }, ...REGULARS.filter(r => r.lang !== S.mine).map(r => { const f = S.friends[r.id] || 0;
+      return h("div", { class: "g-reg" }, h("div", { class: "g-regface" }, faceEl(r)), h("div", {}, nm(r.name) + " " + FLAG[r.lang]), h("div", { class: "g-hearts" }, "💛".repeat(Math.min(5, Math.ceil(f / 2))) + "🤍".repeat(5 - Math.min(5, Math.ceil(f / 2))))); })),
+    h("div", { class: "g-muted" }, T("仲良くなると、その人の国の言葉で特別注文（×3）が来ます", "Become friends and they place special orders in their own language (×3)")));
+  screen(
+    sceneEl(i),
+    btn(T(`🍳 営業スタート（お客さん${SHIFT_N}人）`, `🍳 Open the shop (${SHIFT_N} customers)`), "main big", () => shift()),
+    h("div", { class: "g-grid" },
+      btn(T("⚡ スピード勝負", "⚡ Speed round"), "", speed),
+      h("button", { class: "g-btn", onclick: review }, T("🔁 復習タイム", "🔁 Review time"), due ? h("span", { class: "g-badge" }, due) : null),
+      btn(T("🛍 ショップ", "🛍 Shop"), "", () => shop("menu")),
+      btn(T("📒 フレーズ帳", "📒 Phrase book"), "", book),
+      btn(T("🏆 ランキング", "🏆 Ranking"), "", ranking),
+      btn(T("💬 AIのお客さん", "💬 AI customer") + (paid() ? "" : " 👑"), "", aiChat)),
+    langRow, prog, missions, regs,
+    paid() ? null : h("div", { class: "g-card up" }, h("div", { class: "g-h" }, T("👑 有料プラン", "👑 Paid plan")),
+      h("div", { class: "g-muted" }, T("6つの言葉ぜんぶ・AIのお客さんと自由に会話・復習し放題", "All 6 languages · free talk with AI customers · unlimited review")),
+      btn(T("くわしく見る", "See the plan"), "small", () => upgrade())));
+}
+
+/* ---------- a shift: serve customers ---------- */
+let G = null;   // the running round
+function stopTimer() { if (G?.tick) { clearInterval(G.tick); G.tick = null; } }
+async function shift(opts = {}) {
+  stopTimer(); unlockAudio();
+  const i = cur(), lang = S.target, sc = STAGES[i];
+  let items = [];
+  if (opts.items) items = opts.items;
+  else {
+    const useAI = i > lastMain || (i >= 4 && Math.random() < .5);   // top shops: new AI-made customers keep the level rising
+    if (useAI) { toast(T("お客さんを呼んでいます…", "Calling customers…")); const ai = await aiItems(i, lang, SHIFT_N); if (ai) items = ai.slice(0, SHIFT_N); }
+    while (items.length < SHIFT_N) { const p = pool(Math.min(i, 4)); if (!p.length) break; const it = pick(p); if (!items.some(x => x.a === it.a && x.k === it.k)) items.push(it); else if (p.length < 4) items.push(it); }
+  }
+  // regulars: two visits per shift, friends order in their own language
+  const regs = shuffle(REGULARS.filter(r => r.lang !== S.mine)).slice(0, opts.items ? 0 : 2);
+  const slots = shuffle([...Array(items.length).keys()]).slice(0, regs.length);
+  const plan = items.map((it, n) => { const ri = slots.indexOf(n); if (ri < 0) return { it, lang, face: pick(GUESTS) };
+    const r = regs[ri], special = (S.friends[r.id] || 0) >= FRIEND_SPECIAL && r.lang !== lang && !it.ai;
+    return { it, lang: special ? r.lang : lang, face: r, reg: r, special }; });
+  fetchKana(plan.flatMap(x => [x.it.a, x.it.q].filter(Boolean)), lang);
+  G = { mode: opts.mode || "shift", plan, n: 0, ok: 0, coins: 0, combo: 0, best: 0, hearts: (opts.mode === "exam" || opts.mode === "review") ? 99 : hearts(), stage: i, sc, results: [], onEnd: opts.onEnd };
+  next();
+}
+function next() {
+  stopTimer();
+  if (G.n >= G.plan.length || G.hearts <= 0) return result();
+  const { it, lang, face, reg, special } = G.plan[G.n], sc = G.sc;
+  const listen = sc.listen && G.mode !== "review";
+  const opts = shuffle([it.a, ...distractors(it, lang)]);
+  let hinted = false, peeked = !listen, voiced = false, done = false, left = sc.time;
+  const bar = h("div", { class: "g-bar" }, h("i", {}));
+  const said = it.k === "reply" ? it.q : null;
+  const bub = h("div", { class: "g-bub" + (listen ? " hide" : "") });
+  const tag = special ? T(`⭐ 特別注文（${LNAME[lang].ja}）×3`, `⭐ Special order (${LNAME[lang].en}) ×3`) : reg ? T(`常連の${nm(reg.name)}さん`, `Regular: ${nm(reg.name)}`) : "";
+  if (said) bub.append(h("div", { class: "tag" }, tag || T("お客さん", "Customer")), h("div", { class: "tx" }, said[lang]), h("div", { class: "rd" }, reading(said, lang)), h("div", { class: "mn" }, said[S.mine]));
+  else bub.append(h("div", { class: "tag" }, tag || T("お客さんに伝えたい", "You want to tell the customer")), h("div", { class: "tx" }, "「" + it.a[S.mine] + "」"), h("div", { class: "mn" }, T(`${LNAME[lang].ja}で何と言う？`, `How do you say it in ${LNAME[lang].en}?`)));
+  const speak = (slow) => { unlockAudio(); if (said) say(said[lang], lang, slow); else say(it.a[lang], lang, slow); };
+  const play = h("button", { class: "g-btn small", onclick: () => speak(false) }, "🔊"), slowB = h("button", { class: "g-btn small", onclick: () => speak(true) }, "🐢");
+  const peek = h("button", { class: "g-btn small", onclick: () => { if (peeked) return; peeked = true; bub.classList.remove("hide"); peek.disabled = true; } }, T("👀 文字を見る（×½）", "👀 Show text (×½)"));
+  if (!listen) peek.style.display = "none";
+  if (!said) play.style.display = slowB.style.display = "none";   // "say" items: you speak first
+  const choices = h("div", { class: "g-ch" });
+  const fb = h("div", { class: "g-fbline" });
+  const finish = (right, el, how) => {
+    if (done) return; done = true; stopTimer(); Ears.stopAI?.();
+    [...choices.children].forEach((b, k) => { b.disabled = true; if (opts[k] === it.a) b.classList.add("ok"); else if (b === el && !right) b.classList.add("ng"); });
+    if (right) {
+      G.ok++; G.combo++; G.best = Math.max(G.best, G.combo);
+      let c = (10 + Math.max(0, left) + G.combo * 2) * (voiced ? 2 : 1) * (hinted ? .5 : 1) * (peeked && listen ? .5 : 1) * sc.mult * (1 + decorPct() / 100) * (special ? 3 : 1);
+      if (G.mode === "review") c = c / 2;
+      c = Math.round(c); G.coins += c; earn(c, el); beep("ok"); vib(20); hit(it, lang);
+      if (voiced) mission("voice");
+      if (reg) { const f0 = S.friends[reg.id] || 0; if (f0 < FRIEND_MAX) { S.friends[reg.id] = f0 + 1; mission("friend"); const g = FRIEND_GIFT[f0 + 1]; if (g) { S.coins += g; setTimeout(() => toast(T(`🎁 ${nm(reg.name)}さんからお礼 +${g}`, `🎁 A gift from ${nm(reg.name)} +${g}`)), 600); } if (f0 + 1 === FRIEND_SPECIAL) setTimeout(() => toast(T(`💛 ${nm(reg.name)}さんと友だちに！次から${LNAME[reg.lang].ja}で特別注文`, `💛 You're friends with ${nm(reg.name)}! Special orders in ${LNAME[reg.lang].en} from now on`)), 2600); save(); } }
+      fb.innerHTML = ""; fb.append(h("b", {}, pick(T(["いいね！", "完璧！", "お客さん大満足！", "その調子！"], ["Nice!", "Perfect!", "Happy customer!", "Keep going!"])) + `  +${c} 🪙` + (G.combo > 1 ? `  🔥${G.combo}` : "")));
+    } else {
+      G.combo = 0; G.hearts--; beep("ng"); vib([40, 40, 40]); miss(it, lang);
+      fb.innerHTML = ""; fb.append(h("b", { class: "ng" }, how === "time" ? T("⏰ 時間切れ…", "⏰ Time's up…") : T("おしい！正解は：", "Close! The answer:")), h("div", { class: "tx" }, it.a[lang]), h("div", { class: "rd" }, reading(it.a, lang)), h("div", { class: "mn" }, it.a[S.mine]));
+    }
+    G.results.push({ it, lang, right });
+    bub.classList.remove("hide");
+    setTimeout(() => { unlockAudio(); say(it.a[lang], lang); }, right ? 150 : 400);
+    hud(); acts.innerHTML = ""; acts.append(btn(G.n + 1 >= G.plan.length || G.hearts <= 0 ? T("結果を見る", "See results") : T("次のお客さん ▶", "Next customer ▶"), "main", () => { G.n++; next(); }));
+  };
+  opts.forEach(p => { const b = h("button", { class: "g-opt" }, h("div", { class: "tx" }, p[lang]), h("div", { class: "rd" }, peeked || !listen ? reading(p, lang) : ""));
+    b.onclick = () => finish(p === it.a, b); b.oncontextmenu = e => { e.preventDefault(); unlockAudio(); say(p[lang], lang); }; choices.append(b); });
+  const mic = h("button", { class: "g-btn coral" }, T("🎤 声で答える ×2", "🎤 Answer by voice ×2"));
+  mic.onclick = async () => {
+    if (done) return; if (Ears.busy?.()) { stopListening(); return; }
+    unlockAudio(); stopTimer(); mic.textContent = T("👂 聞いています…（もう一度押すと止まる）", "👂 Listening… (tap to stop)");
+    const res = await listenOnce(lang); mic.textContent = T("🎤 声で答える ×2", "🎤 Answer by voice ×2");
+    if (done) return;
+    if (!res.alts?.length) { toast(res.err === "nosr" ? T("この端末は声の入力に未対応です。ボタンで答えてください", "No voice input on this phone. Tap an answer instead") : T("聞こえませんでした。もう一度どうぞ", "Didn't catch that. Try again")); startTimer(); return; }
+    const sc0 = p => Math.max(0, ...res.alts.map(x => scoreOf(p[lang], x, lang)));
+    const scores = opts.map(sc0), right = sc0(it.a), bestOther = Math.max(0, ...opts.filter(p => p !== it.a).map(sc0));
+    if (right >= .6 && right >= bestOther) { voiced = true; finish(true, mic); }
+    else if (bestOther >= .6 && bestOther > right) finish(false, mic);
+    else { toast(T(`「${res.alts[0]}」と聞こえました。もう一度どうぞ`, `I heard "${res.alts[0]}". Try again`), 2600); startTimer(); }
+  };
+  const hint = h("button", { class: "g-btn small", onclick: () => { if (hinted || done) return; hinted = true; hint.disabled = true;
+    const wrong = [...choices.children].filter((b, k) => opts[k] !== it.a); if (wrong[0]) { wrong[0].disabled = true; wrong[0].classList.add("gone"); } } }, T("💡 ヒント（×½）", "💡 Hint (×½)"));
+  const acts = h("div", { class: "g-acts" }, mic, h("div", { class: "g-row" }, hint, peek, play, slowB));
+  const custFace = h("div", { class: "g-face" + (special ? " special" : "") }, faceEl(face));
+  const hudEl = h("div", { class: "g-hud" });
+  function hud() { hudEl.innerHTML = ""; hudEl.append(h("span", {}, `${G.n + 1}/${G.plan.length}`), h("span", {}, G.hearts > 20 ? (G.mode === "exam" ? T("📝 昇格テスト", "📝 Level test") : T("🔁 復習", "🔁 Review")) : "❤️".repeat(Math.max(0, G.hearts)) + "🤍".repeat(Math.max(0, hearts() - G.hearts))), h("span", {}, G.combo > 1 ? `🔥${G.combo}` : ""), h("span", {}, `🪙 ${fmt(G.coins)}`)); }
+  function startTimer() { stopTimer(); if (G.mode === "review") { bar.style.display = "none"; return; }
+    G.tick = setInterval(() => { left -= .1; bar.firstChild.style.width = Math.max(0, left / sc.time * 100) + "%"; bar.classList.toggle("low", left < sc.time / 4); if (left <= 0) finish(false, null, "time"); }, 100); }
+  hud();
+  screen(hudEl, h("div", { class: "g-cust" }, custFace, bub), bar, choices, fb, acts);
+  setTimeout(() => { if (said) speak(false); }, 250);
+  startTimer();
+}
+function result() {
+  stopTimer();
+  const mode = G.mode, n = G.plan.length, ok = G.ok;
+  if (mode === "shift") { mission("shifts"); S.played++; save(); }
+  if (mode === "exam") return examResult();
+  if (mode === "review") { mission("review"); if (ok === n && n >= 3) { earn(50); toast(T("🌿 復習ぜんぶ正解！ボーナス +50", "🌿 Perfect review! Bonus +50")); } }
+  beep("up");
+  const stars = ok >= n ? 3 : ok >= n * .7 ? 2 : ok >= n * .4 ? 1 : 0;
+  screen(h("div", { class: "g-card center" },
+    h("div", { class: "g-big" }, "⭐".repeat(stars) + "☆".repeat(3 - stars)),
+    h("div", { class: "g-h" }, G.hearts <= 0 ? T("今日は店じまい…", "Closing early today…") : T("営業おつかれさま！", "Great shift!")),
+    h("div", {}, T(`${n}人中 ${ok}人 満足`, `${ok} of ${n} customers happy`)),
+    h("div", { class: "g-big coin" }, `+${fmt(G.coins)} 🪙`),
+    G.best > 1 ? h("div", { class: "g-muted" }, T(`最高コンボ 🔥${G.best}`, `Best combo 🔥${G.best}`)) : null,
+    G.results.some(r => !r.right) ? h("div", { class: "g-muted" }, T("まちがえた言葉は「復習タイム」に入りました", "Missed phrases went to Review time")) : null),
+    btn(T("🍳 もう一回営業する", "🍳 Another shift"), "main big", () => shift()),
+    btn(T("🛍 ショップで使う", "🛍 Spend in the shop"), "egg", () => shop("menu")),
+    btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+}
+
+/* ---------- level test: pass to move to the next shop ---------- */
+async function exam() {
+  const i = cur(), lang = S.target;
+  let items = [];
+  if (i > lastMain || i >= 4) { const ai = await aiItems(i, lang, EXAM_N); if (ai) items = ai.slice(0, EXAM_N); }
+  const mine = ownedLessons().filter(L => stageOf(L) === Math.min(i, 4)), all = ALL_LESSONS.filter(L => stageOf(L) === Math.min(i, 4));
+  const src = (all.length ? all : ALL_LESSONS.filter(L => stageOf(L) === 0)).flatMap(L => ITEMS[L.id]);
+  for (const it of shuffle(src)) { if (items.length >= EXAM_N) break; if (!items.includes(it)) items.push(it); }
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "📝"), h("div", { class: "g-h" }, T(`昇格テスト：${LEVELS[i].goal[lang]}レベル`, `Level test: ${LEVELS[i].goal[lang]}`)),
+    h("div", {}, T(`${EXAM_N}問中${EXAM_PASS}問正解で合格。合格すると次のお店に引っ越せます。`, `Get ${EXAM_PASS} of ${EXAM_N} right to pass and unlock the next shop.`)),
+    mine.length < all.length ? h("div", { class: "g-muted" }, T("まだ買っていないメニューからも出ます", "Menus you haven't bought yet are included too")) : null),
+    btn(T("はじめる", "Start"), "main big", () => shift({ items, mode: "exam" })), btn(T("やめる", "Back"), "", home));
+}
+function examResult() {
+  const i = G.stage, ok = G.ok, pass = ok >= EXAM_PASS && G.n >= G.plan.length - 1;
+  if (pass) { S.passed[S.target] = Math.max(S.passed[S.target] ?? -1, i); save(); beep("up"); }
+  const nextOpen = i + 1 < STAGES.length && stageOpen(i + 1);
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, pass ? "🎉" : "💪"),
+    h("div", { class: "g-h" }, pass ? T("合格！", "Passed!") : T("あと少し！", "Almost!")),
+    h("div", {}, T(`${G.plan.length}問中 ${ok}問 正解`, `${ok} of ${G.plan.length} right`)),
+    pass && i === lastMain ? h("div", { class: "g-h" }, T(`🏆 ${LEVELS[i].goal[S.target]}レベル達成！ 🌙 裏コースが開きました`, `🏆 You reached ${LEVELS[i].goal[S.target]}! 🌙 The secret course is open`)) : null,
+    !pass ? h("div", { class: "g-muted" }, T("まちがえた言葉は復習タイムで練習できます", "Practice the missed ones in Review time")) : null),
+    pass && nextOpen ? btn(T(`${STAGES[i + 1].icon} 次のお店を見に行く`, `${STAGES[i + 1].icon} See the next shop`), "main big", () => shop("move")) : btn(T("もう一回受ける", "Try again"), "main", exam),
+    btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+}
+
+/* ---------- speed round: 60 seconds ---------- */
+function speed() {
+  stopTimer(); unlockAudio();
+  const lang = S.target, items = shuffle(pool(Math.min(cur(), 4)).concat(ITEMS.biz)).slice(0, 80);
+  fetchKana(items.map(x => x.a), lang);
+  let left = 60, score = 0, k = 0, over = false;
+  const bar = h("div", { class: "g-bar" }, h("i", {})), sc = h("div", { class: "g-big" }, "0"), box = h("div", {});
+  const end = () => { if (over) return; over = true; stopTimer(); const best = score > S.speedBest; if (best) S.speedBest = score; const c = score * 5; earn(c); mission("speed"); beep("up");
+    screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "⚡ " + score), h("div", { class: "g-h" }, best ? T("自己ベスト更新！", "New personal best!") : T(`自己ベスト ${S.speedBest}`, `Best ${S.speedBest}`)), h("div", { class: "g-big coin" }, `+${c} 🪙`)),
+      btn(T("もう一回", "Again"), "main big", speed), btn(T("🏠 ホームへ", "🏠 Home"), "", home)); };
+  const q = () => { if (over) return; const it = items[k++ % items.length], opts = shuffle([it.a, ...distractors(it, lang)]); box.innerHTML = "";
+    box.append(h("div", { class: "g-bub" }, h("div", { class: "tx" }, it.k === "reply" ? it.q[lang] : "「" + it.a[S.mine] + "」"), h("div", { class: "mn" }, it.k === "reply" ? it.q[S.mine] : T("何と言う？", "How do you say it?"))),
+      h("div", { class: "g-ch" }, ...opts.map(p => h("button", { class: "g-opt", onclick: e => { if (p === it.a) { score++; sc.textContent = score; beep("ok"); hit(it, lang); } else { left -= 3; beep("ng"); vib(60); miss(it, lang); } q(); } }, h("div", { class: "tx" }, p[lang]))))); };
+  G = { tick: null };
+  screen(h("div", { class: "g-hud" }, h("span", {}, T("⚡ スピード勝負", "⚡ Speed round")), h("span", {}, T("まちがえると −3秒", "Wrong = −3 s"))), sc, bar, box, btn(T("やめる", "Quit"), "small", () => { over = true; stopTimer(); home(); }));
+  q(); G.tick = setInterval(() => { left -= .1; bar.firstChild.style.width = Math.max(0, left / 60 * 100) + "%"; bar.classList.toggle("low", left < 15); if (left <= 0) end(); }, 100);
+}
+
+/* ---------- review time: only the ones you missed (spaced repetition) ---------- */
+function review() {
+  const lang = S.target, due = dueList().filter(d => d.lang === lang);
+  if (!due.length) return screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🌿"), h("div", { class: "g-h" }, T("今日の復習はありません", "Nothing to review today")), h("div", { class: "g-muted" }, T("まちがえた言葉は1日後・3日後・7日後・14日後に戻ってきます", "Missed phrases come back after 1, 3, 7 and 14 days"))), btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+  const limit = paid() ? 999 : Math.max(0, FREE_REVIEW - (S.daily.reviewed || 0));
+  if (!limit) return upgrade(T(`無料プランの復習は1日${FREE_REVIEW}問までです`, `The free plan reviews up to ${FREE_REVIEW} a day`));
+  const take = due.slice(0, Math.min(limit, 10)), items = take.map(d => d.item);
+  shift({ items, mode: "review", onEnd: null });
+  G.reviewKeys = take.map(d => d.key);
+}
+const _hit = hit, _miss = miss;
+hit = function (item, lang) { _hit(item, lang); if (G?.mode === "review") { const k = keyOf(item.a, lang), s = S.srs[k]; if (s) { S.daily.reviewed = (S.daily.reviewed || 0) + 1; s.i++; if (s.i >= SRS_DAYS.length) { delete S.srs[k]; earn(20); } else s.due = addDays(today(), SRS_DAYS[s.i]); save(); } } };
+miss = function (item, lang) { if (G?.mode === "review") { const k = keyOf(item.a, lang); S.daily.reviewed = (S.daily.reviewed || 0) + 1; if (S.srs[k]) { S.srs[k].i = 0; S.srs[k].due = addDays(today(), 1); save(); return; } } _miss(item, lang); };
+
+/* ---------- shop: menus, decorations, moving to a bigger shop ---------- */
+function shop(tab = "menu") {
+  stopTimer(); top();
+  const tabs = h("div", { class: "g-tabs" }, ...[["menu", T("🍳 メニュー", "🍳 Menus")], ["decor", T("🪴 飾り", "🪴 Decor")], ["move", T("🏠 お店", "🏠 Shops")]]
+    .map(([id, l]) => h("button", { class: tab === id ? "on" : "", onclick: () => shop(id) }, l)));
+  const list = h("div", {});
+  const buy = (price, fn) => { if (S.coins < price) { beep("ng"); toast(T(`🪙があと ${fmt(price - S.coins)} 足りません`, `You need ${fmt(price - S.coins)} more 🪙`)); return; } S.coins -= price; fn(); save(); beep("coin"); top(); shop(tab); };
+  if (tab === "menu") {
+    list.append(h("div", { class: "g-muted" }, T("メニューを増やすと、そのテーマのお客さんが来るようになります", "New menus bring customers who talk about that topic")));
+    for (let s = 0; s <= Math.min(4, STAGES.length - 1); s++) {
+      const ls = ALL_LESSONS.filter(L => stageOf(L) === s); if (!ls.length) continue;
+      list.append(h("div", { class: "g-h sub" }, `${STAGES[s].icon} ${nm(STAGES[s].name)} · ${LEVELS[s].goal[S.target]}`));
+      for (const L of ls) { const own = S.owned[L.id], locked = s > cur(), price = menuPrice(L);
+        const n = ITEMS[L.id].length, m = ITEMS[L.id].filter(it => (S.mastery[keyOf(it.a, S.target)] || 0) >= 3).length;
+        list.append(h("div", { class: "g-item" + (own ? " own" : "") }, h("div", { class: "ic" }, L.icon || "🍽"),
+          h("div", { class: "nm" }, nm(L.title), h("div", { class: "g-muted" }, own ? T(`覚えた ${m}/${n}`, `Learned ${m}/${n}`) : T(`${n}フレーズ`, `${n} phrases`))),
+          own ? h("span", { class: "g-muted" }, "✅") : locked ? h("span", { class: "g-muted" }, "🔒 " + STAGES[s].icon) : btn(`🪙${fmt(price)}`, "small egg", () => buy(price, () => { S.owned[L.id] = true; toast(T(`${L.icon} 新メニュー追加！`, `${L.icon} New menu!`)); }))));
+      }
+    }
+  } else if (tab === "decor") {
+    list.append(h("div", { class: "g-muted" }, T("飾りを置くと、もらえるお金が増えます", "Decorations raise what you earn")));
+    for (const d of DECOR) list.append(h("div", { class: "g-item" + (S.decor[d.id] ? " own" : "") }, h("div", { class: "ic" }, d.icon),
+      h("div", { class: "nm" }, nm(d.name), h("div", { class: "g-muted" }, [d.pct ? T(`売上 +${d.pct}%`, `Sales +${d.pct}%`) : "", d.heart ? T("ハート +1", "Heart +1") : ""].filter(Boolean).join(" · "))),
+      S.decor[d.id] ? h("span", { class: "g-muted" }, "✅") : btn(`🪙${fmt(d.price)}`, "small egg", () => buy(d.price, () => { S.decor[d.id] = true; }))));
+  } else {
+    list.append(h("div", { class: "g-muted" }, T("お店を引っ越すには、今のお店の昇格テストに合格して、お金を払います。大きいお店ほど、お客さんの言葉が難しくなり、もらえるお金も増えます", "To move, pass the current shop's level test and pay. Bigger shops bring harder language and bigger sales")));
+    STAGES.forEach((sc, k) => { if (sc.secret && !stageOpen(k)) return;
+      const here = k === cur(), past = k < cur(), canGo = k === cur() + 1 && (S.passed[S.target] ?? -1) >= cur();
+      const card = h("div", { class: "g-item big" + (here ? " own" : "") }, h("div", { class: "thumb" }, (() => { const im = h("img", { src: imgFor(k), alt: "" }); im.onerror = () => im.replaceWith(h("span", {}, sc.icon)); return im; })()),
+        h("div", { class: "nm" }, `${sc.icon} ${nm(sc.name)}`, h("div", { class: "g-muted" }, `${LEVELS[k].goal[S.target]} · CEFR ${LEVELS[k].cefr} · ×${sc.mult} · ${sc.time}${T("秒", "s")}${sc.listen ? T(" · 聞き取り", " · listening") : ""}`)),
+        here ? h("span", { class: "g-muted" }, T("いまここ", "You're here")) : past ? h("span", { class: "g-muted" }, "✅")
+          : canGo ? btn(`🪙${fmt(sc.price)}`, "small egg", () => buy(sc.price, () => { S.stageBy[S.target] = k; beep("up"); toast(T(`${sc.icon} ${nm(sc.name)}に引っ越しました！`, `${sc.icon} Moved to ${nm(sc.name)}!`), 2600); }))
+          : h("span", { class: "g-muted" }, "🔒"));
+      list.append(card); });
+  }
+  screen(h("div", { class: "g-row between" }, h("div", { class: "g-h" }, T("🛍 ショップ", "🛍 Shop")), h("div", { class: "g-pill" }, "🪙 " + fmt(S.coins))), tabs, list, btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+}
+
+/* ---------- phrase book ---------- */
+function book() {
+  const lang = S.target, list = h("div", {});
+  for (const L of ownedLessons()) {
+    list.append(h("div", { class: "g-h sub" }, `${L.icon || ""} ${nm(L.title)}`));
+    for (const p of (L.phrases || []).filter(okPhrase)) { const m = S.mastery[keyOf(p, lang)] || 0;
+      list.append(h("div", { class: "g-item" }, h("div", { class: "nm" }, h("div", { class: "tx" }, p[lang]), h("div", { class: "rd" }, reading(p, lang)), h("div", { class: "g-muted" }, p[S.mine])),
+        h("span", { class: "g-stars" }, "★".repeat(Math.min(3, Math.ceil(m * 3 / 5))) + "☆".repeat(3 - Math.min(3, Math.ceil(m * 3 / 5)))),
+        h("button", { class: "g-btn small", onclick: () => { unlockAudio(); say(p[lang], lang); } }, "🔊"))); }
+  }
+  fetchKana(ownedLessons().flatMap(L => (L.phrases || []).filter(okPhrase)), lang);
+  screen(h("div", { class: "g-h" }, T(`📒 フレーズ帳（${LNAME[lang].ja}）`, `📒 Phrase book (${LNAME[lang].en})`)), h("div", { class: "g-muted" }, T("★は覚えた度合い。ゲームで正解すると増えます", "Stars show how well you know it")), list, btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+}
+
+/* ---------- ranking with friends (share codes, no server) ---------- */
+const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64 = s => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
+function myCode() { if (S.week.id !== weekId()) S.week = { id: weekId(), sales: 0 }; return "T4G-" + b64(JSON.stringify({ n: S.name || "?", s: S.week.sales, w: S.week.id, b: S.speedBest, l: cur() })); }
+function ranking() {
+  const wk = weekId(); if (S.week.id !== wk) S.week = { id: wk, sales: 0 };
+  const rows = [{ n: (S.name || T("あなた", "You")) + T("（自分）", " (you)"), s: S.week.sales, b: S.speedBest, l: cur(), me: true }, ...S.board.filter(r => r.w === wk)].sort((a, b) => b.s - a.s);
+  const input = h("input", { class: "g-in", placeholder: "T4G-…", autocomplete: "off" });
+  const name = h("input", { class: "g-in", placeholder: T("ニックネーム", "Nickname"), value: S.name || "", maxlength: "16" });
+  name.onchange = () => { S.name = name.value.trim().slice(0, 16); save(); ranking(); };
+  screen(h("div", { class: "g-h" }, T("🏆 今週の売上ランキング", "🏆 This week's sales ranking")),
+    h("div", { class: "g-card" }, ...rows.map((r, k) => h("div", { class: "g-rank" + (r.me ? " me" : "") }, h("span", {}, ["🥇", "🥈", "🥉"][k] || (k + 1) + "."), h("span", { class: "nm" }, r.n + " " + (STAGES[r.l || 0]?.icon || "")), h("span", {}, "🪙 " + fmt(r.s))))),
+    h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("自分のコードを友だちに送る", "Send your code to friends")), name,
+      h("div", { class: "g-code" }, myCode()),
+      h("div", { class: "g-row" }, btn(T("📋 コピー", "📋 Copy"), "small", async () => { try { await navigator.clipboard.writeText(myCode()); toast(T("コピーしました", "Copied")); } catch { toast(T("長押しでコピーしてください", "Long-press to copy")); } }),
+        navigator.share ? btn(T("📤 送る", "📤 Share"), "small", () => navigator.share({ text: T("トーク4のゲームで勝負しよう！ 私のコード: ", "Play the Talk4 game with me! My code: ") + myCode() + "\n" + location.origin + location.pathname }).catch(() => {})) : null)),
+    h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("友だちのコードを入れる", "Add a friend's code")), input,
+      btn(T("追加", "Add"), "small", () => { const m = input.value.match(/T4G-([A-Za-z0-9_-]+)/); if (!m) return toast(T("コードが読めません", "Can't read that code"));
+        try { const o = JSON.parse(unb64(m[1])); if (typeof o.s !== "number" || !o.w) throw 0; S.board = S.board.filter(r => r.n !== o.n).concat([{ n: String(o.n).slice(0, 16), s: Math.max(0, Math.min(o.s, 1e7)), w: o.w, b: o.b || 0, l: Math.min(o.l || 0, STAGES.length - 1) }]).slice(-30); save(); ranking(); } catch { toast(T("コードが読めません", "Can't read that code")); } }),
+      h("div", { class: "g-muted" }, T("ランキングは毎週月曜にリセット。友だちが新しいコードを送ってくれたら入れ直してください", "Resets every Monday. Paste a friend's new code to update"))),
+    btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+}
+
+/* ---------- AI customer: free conversation (paid; 3 messages a day to try) ---------- */
+const FREE_CHAT = 3;
+function aiChat() {
+  stopTimer();
+  const lang = S.target, i = cur(), used = S.daily.chat || 0;
+  if (!paid() && used >= FREE_CHAT) return upgrade(T(`AIのお客さんとの会話は、無料だと1日${FREE_CHAT}回までです`, `Free plan: ${FREE_CHAT} messages a day with the AI customer`));
+  const who = pick(REGULARS.filter(r => r.lang !== S.mine)), hist = [];
+  const log = h("div", { class: "g-chat" }), input = h("input", { class: "g-in", placeholder: T(`${LNAME[lang].ja}で返事を書く`, `Reply in ${LNAME[lang].en}`), autocomplete: "off" });
+  const add = (cls, ...kids) => { const m = h("div", { class: "g-msg " + cls }, ...kids); log.append(m); m.scrollIntoView({ behavior: "smooth", block: "end" }); return m; };
+  async function ask(userText) {
+    await aiReady; if (!AIcfg?.proxy) { add("them", T("（いまAIにつながりません）", "(Can't reach the AI right now)")); return; }
+    const wait = add("them", "…");
+    const prompt = `You are ${nm(who.name)}, a friendly customer at the "Omurice Land" omurice restaurant in Tbilisi. Talk ONLY in ${NAMES[lang]} at CEFR ${LEVELS[i].cefr} level (short, natural sentences). The restaurant owner is learning ${NAMES[lang]}; their own language is ${NAMES[S.mine]}. Conversation so far: ${JSON.stringify(hist)}. ${userText ? `The owner just said: "${userText}". If it has mistakes, give the corrected natural sentence in "fix" (else ""), and a one-line tip in ${NAMES[S.mine]} in "tip" (else "").` : "Start the conversation: greet and order something, or ask a question."} Then continue as the customer. Reply ONLY JSON {"reply":"","meaning":"${NAMES[S.mine]} translation of reply","fix":"","tip":""}`;
+    try { const r = await fetch(AIcfg.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ request: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.7 } } }) });
+      const j = await r.json(), raw = j.candidates?.[0]?.content?.parts?.map(x => x.text || "").join("") || "", o = JSON.parse(raw.replace(/^```json|```$/g, "").trim());
+      wait.remove();
+      if (o.fix) add("fix", T("✏️ もっと自然に：", "✏️ More natural: "), h("b", {}, o.fix), o.tip ? h("div", { class: "g-muted" }, o.tip) : null);
+      hist.push(["customer", o.reply]); add("them", h("div", { class: "tx" }, o.reply), h("div", { class: "mn" }, o.meaning || ""), h("button", { class: "g-btn small", onclick: () => { unlockAudio(); say(o.reply, lang); } }, "🔊"));
+      unlockAudio(); say(o.reply, lang);
+    } catch { wait.textContent = T("（うまく返事できませんでした。もう一度どうぞ）", "(Something went wrong. Try again)"); }
+  }
+  const send = () => { const t = input.value.trim(); if (!t) return; if (!paid() && (S.daily.chat || 0) >= FREE_CHAT) return upgrade(); S.daily.chat = (S.daily.chat || 0) + 1; save();
+    input.value = ""; hist.push(["owner", t]); add("me", t); ask(t); };
+  input.onkeydown = e => { if (e.key === "Enter") send(); };
+  const mic = btn("🎤", "coral small", async () => { if (Ears.busy?.()) { stopListening(); return; } unlockAudio(); mic.textContent = "👂"; const res = await listenOnce(lang); mic.textContent = "🎤"; if (res.alts?.[0]) { input.value = res.alts[0]; send(); } else toast(T("聞こえませんでした", "Didn't catch that")); });
+  screen(h("div", { class: "g-row between" }, h("div", { class: "g-h g-row" }, h("span", { class: "g-regface" }, faceEl(who)), `${nm(who.name)} · ${LNAME[lang][S.mine === "ja" ? "ja" : "en"]}`), paid() ? null : h("span", { class: "g-pill" }, T(`無料 残り${Math.max(0, FREE_CHAT - used)}回`, `${Math.max(0, FREE_CHAT - used)} free left`))),
+    log, h("div", { class: "g-row" }, input, mic, btn(T("送る", "Send"), "main small", send)), btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+  ask("");
+}
+
+/* ---------- paid plan ---------- */
+function upgrade(why) {
+  stopTimer();
+  const go = () => { if (PAY.link) location.href = PAY.link; else location.href = "plans.html"; };
+  screen(h("div", { class: "g-card center up" }, h("div", { class: "g-big" }, "👑"), why ? h("div", { class: "g-h" }, why) : null,
+    h("div", { class: "g-h" }, T("有料プランでできること", "With the paid plan")),
+    h("div", { class: "g-list" }, ...[T("🌍 6つの言葉ぜんぶ（英語・中国語・ロシア語・韓国語・日本語・ジョージア語）", "🌍 All 6 languages (English, Chinese, Russian, Korean, Japanese, Georgian)"),
+      T("💬 AIのお客さんと自由に会話（まちがいも直してくれる）", "💬 Free talk with AI customers (with corrections)"), T("🔁 復習タイムが無制限", "🔁 Unlimited review time"), T("🎓 トーク4の他の有料機能もぜんぶ", "🎓 Everything else in Talk4's paid plan")].map(t => h("div", {}, t))),
+    h("div", { class: "g-big coin" }, PAY.price),
+    btn(PAY.link ? T("💳 支払いへ進む（Apple Payも使えます）", "💳 Go to payment (Apple Pay available)") : T("💳 料金プランを見る", "💳 See plans"), "main big", go),
+    h("div", { class: "g-muted" }, PAY.link ? T("支払い後、解除リンクが届きます", "After paying you'll get an unlock link") : T("オンライン決済は準備中です。料金ページからお申し込みください", "Online payment is coming soon. Please apply from the plans page"))),
+    btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+}
+
+/* ---------- settings ---------- */
+function settings() {
+  stopTimer();
+  const mineSel = h("select", { class: "g-in" }, ...ALL.map(l => h("option", { value: l, selected: l === S.mine ? "selected" : false }, langName(l))));
+  mineSel.onchange = () => { S.mine = mineSel.value; if (S.target === S.mine || (!paid() && !FREE_LANGS.includes(S.target))) S.target = S.mine === "en" ? "ja" : "en"; save(); settings(); };
+  const kana = h("input", { type: "checkbox" }); kana.checked = !!S.kana; kana.onchange = () => { S.kana = kana.checked; save(); };
+  const motion = h("input", { type: "checkbox" }); motion.checked = S.motion !== false; motion.onchange = () => { S.motion = motion.checked; save(); document.body.classList.toggle("still", !S.motion); };
+  screen(h("div", { class: "g-h" }, T("⚙ 設定", "⚙ Settings")),
+    h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("自分の言葉（説明の言葉）", "My language (for explanations)")), mineSel,
+      S.mine === "ja" ? h("label", { class: "g-row" }, kana, T(" 読み方をカタカナで出す", " Show readings in katakana")) : null,
+      h("label", { class: "g-row" }, motion, T(" 絵を少し動かす", " Gentle animation"))),
+    h("div", { class: "g-card" }, h("div", { class: "g-muted" }, T(`お店のお金 🪙${fmt(S.coins)} · 遊んだ回数 ${S.played} · 連続 ${S.streak.n}日（最高 ${S.streak.best}日）`, `Coins 🪙${fmt(S.coins)} · shifts ${S.played} · streak ${S.streak.n} days (best ${S.streak.best})`))),
+    btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+}
+
+/* ---------- start ---------- */
+document.body.classList.toggle("still", S.motion === false);
+$("setBtn").onclick = settings;
+$("coins").onclick = () => shop("menu");
+top();
+const bonus = newDay();
+home();
+if (bonus) { beep("coin"); const pop = h("div", { class: "g-pop" }, h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🎁"),
+    h("div", { class: "g-h" }, T(`ログインボーナス +${bonus} 🪙`, `Daily bonus +${bonus} 🪙`)), h("div", {}, T(`🔥 ${S.streak.n}日連続`, `🔥 ${S.streak.n}-day streak`)),
+    h("div", { class: "g-muted" }, T("毎日来るとボーナスが増えます（最大 +300）", "Come back daily for bigger bonuses (up to +300)")), btn(T("受け取る", "Collect"), "main", () => { pop.remove(); top(); })));
+  document.body.append(pop); }
+window.__t4g = { S, ITEMS, LEVELS, STAGES, LESSON_STAGE };   // for testing
+</script>
+<script src="nav.js?v=15"></script>
+</body>
+</html>
