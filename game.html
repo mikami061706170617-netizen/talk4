@@ -215,6 +215,38 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 .g-kpop{position:fixed;transform:translate(-50%,-50%);font-size:72px;pointer-events:none;z-index:70;animation:gPop 1.2s ease-out forwards}
 @keyframes gPop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-90%) scale(1.3);opacity:1}100%{transform:translate(-50%,-220%) scale(1);opacity:0}}
 body.still .g-pic.hint,body.still .g-kbaby.happy,body.still .g-zom,body.still .g-kpop{animation:none}
+/* word mahjong + picture memory */
+.g-mjgoal{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.g-mjgoal:last-of-type{border-bottom:0}
+.g-mjgoal .m{flex:1;min-width:0}
+.g-mjgoal .mn{font-weight:800;font-size:15px}
+.g-mjgoal .tx{color:var(--tealD);font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.g-mjgoal .dots{font-size:13px;color:var(--muted);letter-spacing:2px}
+.g-mjgoal .b{display:flex;gap:4px;flex:none}
+.g-mjgoal.reach .dots{color:var(--coral);font-weight:800}
+.g-mjgoal.win{background:var(--mint);border-radius:12px;padding:8px}
+.g-mjhand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.g-tile{min-width:64px;padding:14px 10px 12px;border-radius:10px;border:2px solid #D9C7A6;background:linear-gradient(180deg,#FFFDF6 0%,#F4EAD5 100%);box-shadow:0 5px 0 #2E8A6E,0 6px 0 #1F6B55;font-size:17px;font-weight:800;color:var(--ink)}
+.g-tile.sel{transform:translateY(-10px);border-color:var(--coral)}
+.g-tile.new{outline:3px dashed var(--egg);outline-offset:2px}
+.g-tile.used{opacity:.25}
+.g-tile.on{display:inline-block;min-width:auto;padding:8px 10px;box-shadow:0 3px 0 #2E8A6E}
+.g-tile.shake{animation:gShake .35s}
+.g-mjline{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:52px;padding:8px;border:2px dashed var(--line);border-radius:14px;background:#fffdf6}
+.g-mjriv{display:inline-block;width:70px;height:8px;background:#0000000f;border-radius:99px;overflow:hidden}
+.g-mjriv i{display:block;height:100%;background:var(--coral)}
+.g-regface.sm{width:30px;height:30px;font-size:20px}
+.g-regface.big{width:90px;height:90px;font-size:60px}
+.g-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g-mc{position:relative;aspect-ratio:1/1;border-radius:16px;border:3px solid var(--line);background:var(--card);padding:0;overflow:hidden;box-shadow:0 4px 0 var(--line)}
+.g-mc .back{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;background:linear-gradient(135deg,#FFE7A3,#FFC94A);transition:opacity .2s}
+.g-mc .front{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;padding:6px;text-align:center}
+.g-mc .front.pic{font-size:40px}
+.g-mc .front b{display:block;font-size:16px;overflow-wrap:anywhere}
+.g-mc .front small{display:block;color:var(--tealD);font-weight:700;font-size:12px}
+.g-mc.up .back{opacity:0}.g-mc.up .front{opacity:1}
+.g-mc.ok{border-color:var(--teal);background:var(--mint)}
+.g-world.w-memory{background:#FFF8E1;grid-column:1/-1}
 [hidden]{display:none!important}
 @keyframes coin{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
 .g-coinfly{position:fixed;z-index:55;font-size:22px;font-weight:900;color:#B88400;animation:coin 1s forwards;pointer-events:none}
@@ -714,6 +746,7 @@ function home() {
   screen(
     sceneEl(i),
     btn(T(`🍳 営業スタート（${SHIFT_N}人・約1分）`, `🍳 Open the shop (${SHIFT_N} customers, ~1 min)`), "main big", () => shift()),
+    btn(T("🀄 ことば麻雀（文をそろえてあがる）", "🀄 Word mahjong (finish a sentence to win)"), "egg big", mahjong),
     btn(T("👶 こどもモード（ようちえんから）", "👶 Kids mode (from age 4)"), "egg", () => { S.kids = true; save(); home(); }),
     S.daily.shifts ? null : h("div", { class: "g-muted center" }, T("☀️ 今日の1回目の営業はコイン×2", "☀️ Today's first shift pays ×2 coins")),
     S.rareNext ? h("div", { class: "g-muted center" }, T("✨ 次の営業にはレアなお客さんが来ます", "✨ A rare customer is coming next shift")) : null,
@@ -1156,6 +1189,7 @@ const BABY = ["👶", "🧒", "👦", "🧑", "🦸"], BABY_NEED = 8;
 const QPATH = ["🏠", "🌲", "🌲", "🌉", "🍄", "🏔", "🏰", "🐲"];
 const ZFAR = 6;
 const WORLDS = [
+  { id: "memory", icon: "🃏", name: { ja: "えあわせ", en: "Picture match" }, sub: { ja: "えと ことばを そろえよう", en: "Match pictures and words" }, run: () => kidsMemory() },
   { id: "baby", icon: "🍼", name: { ja: "こそだて", en: "Raise a baby" }, sub: { ja: "いわれた ものを あげて そだてよう", en: "Give what the baby asks for" }, cats: ["food", "thing"],
     stage(G) { const b = kz().baby, lv = Math.min(BABY.length - 1, Math.floor(b.xp / BABY_NEED)), cur = b.xp % BABY_NEED;
       return h("div", { class: "g-kstage baby" }, h("div", { class: "g-kbaby" + (G.happy ? " happy" : "") }, BABY[lv]), h("div", {}, h("b", {}, T(`あかちゃん Lv${lv + 1}`, `Baby Lv${lv + 1}`)), h("div", { class: "g-fbar" }, h("i", { style: `width:${cur / BABY_NEED * 100}%` })), h("div", { class: "g-muted" }, lv >= BABY.length - 1 ? T("ヒーローに そだった！", "Grew into a hero!") : T(`あと ${BABY_NEED - cur}かいで おおきくなるよ`, `${BABY_NEED - cur} more to grow`)))); },
@@ -1198,6 +1232,7 @@ const WORLDS = [
 function kidsRound(id = "shop") {
   stopTimer(); unlockAudio(); kz();
   const world = WORLDS.find(x => x.id === id) || WORLDS[0], lang = S.target; S.kw = S.kw || {};
+  if (world.run) return world.run();
   const src = world.cats ? KW.filter(w => world.cats.includes(w.c)) : KW;
   const words = src.map(w => [w, (S.kw[keyOf(w, lang)] || 0) + Math.random() * 2]).sort((a, b) => a[1] - b[1]).slice(0, KN).map(x => x[0]);
   fetchKana(words, lang);
@@ -1302,6 +1337,141 @@ function kidsWords() {
     btn(T("🌍 あそびに いく", "🌍 Go play"), "main", home));
 }
 
+
+/* =====================================================================
+   Word mahjong (grown-ups): draw and discard word tiles, collect every word of one sentence,
+   then lay them in the right order to win. Picture memory (kids): match a picture with its word.
+   ===================================================================== */
+const SEG = {};
+function toks(text, lang) {
+  const t = String(text || "").replace(/[.,!?;:"“”。、，！？「」…()（）]/g, " ").trim();
+  if (lang === "ja" || lang === "zh") { try { SEG[lang] = SEG[lang] || new Intl.Segmenter(lang, { granularity: "word" }); const w = [...SEG[lang].segment(t)].filter(s => s.isWordLike).map(s => s.segment.trim()).filter(Boolean); if (w.length) return w; } catch {} return [...t.replace(/\s/g, "")]; }
+  return t.split(/\s+/).filter(Boolean);
+}
+const MJ_HAND = 7, MJ_TURNS = 14;
+function mjPhrases(lang) {
+  const seen = new Set();
+  return ownedLessons().flatMap(L => (L.phrases || []).filter(okPhrase)).filter(p => { const n = toks(p[lang], lang).length; if (n < 3 || n > 6 || seen.has(p[lang])) return false; seen.add(p[lang]); return true; });
+}
+const tally = a => a.reduce((m, x) => (m[x] = (m[x] || 0) + 1, m), {});
+function mjMissing(g, hand) { const have = tally(hand), out = []; for (const t of g.t) { if (have[t]) have[t]--; else out.push(t); } return out; }
+let M = null;
+function mahjong() {
+  stopTimer(); unlockAudio(); top();
+  const lang = S.target, ps = mjPhrases(lang);
+  if (ps.length < 4) return toast(T("メニューを増やすと遊べます", "Buy more menus to play"));
+  const goals = shuffle(ps).slice(0, 3).map(p => ({ p, t: toks(p[lang], lang), peek: false }));
+  const decoys = shuffle(ps.filter(p => !goals.some(g => g.p === p))).slice(0, 5).flatMap(p => toks(p[lang], lang));
+  const need = goals.flatMap(g => g.t);
+  const rival = pick(REGULARS.filter(r => r.lang !== S.mine));
+  M = { lang, goals, decoys, need, hand: [], turn: 0, sel: -1, rival, rivalAt: 9 + Math.floor(Math.random() * 5), mistakes: 0, last: null };
+  for (let k = 0; k < MJ_HAND; k++) M.hand.push(Math.random() < .55 ? pick(need) : pick(decoys.length ? decoys : need));
+  fetchKana(goals.map(g => g.p), lang);
+  mjTurn();
+}
+function mjDraw() {   // the wall leans a little toward what you are building, so a round finishes in a few minutes
+  const best = M.goals.map(g => mjMissing(g, M.hand)).sort((a, b) => a.length - b.length)[0];
+  if (best.length && Math.random() < .5) return pick(best);
+  return Math.random() < .6 ? pick(M.need) : pick(M.decoys.length ? M.decoys : M.need);
+}
+function mjTurn() {
+  M.turn++;
+  if (M.turn > M.rivalAt || M.turn > MJ_TURNS) return mjLose();
+  const t = mjDraw(); M.hand.push(t); M.last = M.hand.length - 1; M.sel = -1;
+  mjRender();
+}
+function mjRender() {
+  const lang = M.lang;
+  const rivalPct = Math.min(100, Math.round((M.turn - 1) / M.rivalAt * 100));
+  const hud = h("div", { class: "g-hud" }, h("span", {}, T(`🀄 ${M.turn}巡目`, `🀄 Turn ${M.turn}`)), h("span", { class: "g-row" }, h("span", { class: "g-regface sm" }, faceEl(M.rival)), h("span", { class: "g-mjriv" }, h("i", { style: `width:${rivalPct}%` }))), h("button", { class: "g-btn small", onclick: home }, "🏠"));
+  const goals = h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("あがりの形（どれか1つの文をそろえる）", "Winning hands (complete any one sentence)")),
+    ...M.goals.map((g, gi) => { const miss = mjMissing(g, M.hand), have = g.t.length - miss.length;
+      return h("div", { class: "g-mjgoal" + (miss.length === 0 ? " win" : miss.length === 1 ? " reach" : "") },
+        h("div", { class: "m" }, h("div", { class: "mn" }, g.p[S.mine]), g.peek ? h("div", { class: "tx" }, g.p[lang]) : null,
+          h("div", { class: "dots" }, "●".repeat(have) + "○".repeat(miss.length) + (miss.length === 1 ? T("  リーチ！", "  One away!") : ""))),
+        h("div", { class: "b" }, h("button", { class: "g-btn small", onclick: () => { unlockAudio(); say(g.p[lang], lang); } }, "🔊"),
+          g.peek ? null : h("button", { class: "g-btn small", onclick: () => { g.peek = true; mjRender(); } }, T("👀", "👀")),
+          miss.length === 0 ? btn(T("あがり！", "Win!"), "small coral", () => mjArrange(gi)) : null)); }),
+    h("div", { class: "g-muted" }, T("🔊は文の音。👀で文字を見ると点数が半分", "🔊 plays the sentence. 👀 shows the text for half points")));
+  const hand = h("div", { class: "g-mjhand" }, ...M.hand.map((t, k) => h("button", { class: "g-tile" + (k === M.sel ? " sel" : "") + (k === M.last ? " new" : ""), onclick: () => {
+      unlockAudio(); say(t, lang);
+      if (M.sel === k) { M.hand.splice(k, 1); beep("coin"); return mjTurn(); }
+      M.sel = k; mjRender(); } }, t)));
+  screen(hud, goals, h("div", { class: "g-h sub" }, T("手牌（タッチで音・同じ牌をもう1回で捨てる）", "Your tiles (tap to hear, tap again to discard)")), hand,
+    h("div", { class: "g-muted" }, T(`${nm(M.rival.name)}さんより先にあがろう。${MJ_TURNS}巡で流局`, `Win before ${nm(M.rival.name)}. Draw game after ${MJ_TURNS} turns`)));
+}
+function mjArrange(gi) {
+  const g = M.goals[gi], lang = M.lang, order = shuffle(g.t.map((t, k) => ({ t, k })));
+  let pos = 0;
+  const line = h("div", { class: "g-mjline" }), fb = h("div", { class: "g-fbline" });
+  const tiles = h("div", { class: "g-mjhand" }, ...order.map(o => { const b = h("button", { class: "g-tile" }, o.t);
+    b.onclick = () => { unlockAudio(); say(o.t, lang);
+      if (o.t !== g.t[pos]) { M.mistakes++; beep("ng"); vib(40); b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 400); fb.innerHTML = ""; fb.append(h("b", { class: "ng" }, T("その牌はまだ。文の順番で並べよう", "Not yet. Put them in sentence order"))); return; }
+      pos++; b.disabled = true; b.classList.add("used"); line.append(h("span", { class: "g-tile on" }, o.t)); beep("ok"); fb.innerHTML = "";
+      if (pos >= g.t.length) mjWin(g); };
+    return b; }));
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🀄"), h("div", { class: "g-h" }, T("あがりの形！ 文の順番に並べて完成させよう", "A winning hand! Put the words in order")),
+      h("div", { class: "g-muted" }, g.p[S.mine]), h("button", { class: "g-btn small", onclick: () => { unlockAudio(); say(g.p[lang], lang, true); } }, T("🔊 ゆっくり聞く", "🔊 Hear it slowly"))),
+    line, tiles, fb);
+}
+function mjWin(g) {
+  const lang = M.lang, n = g.t.length;
+  let c = (20 + 10 * n + 5 * Math.max(0, MJ_TURNS - M.turn)) * (g.peek ? .5 : 1) - 5 * M.mistakes;
+  c = Math.max(10, Math.round(c)); earn(c); beep("up"); vib(30);
+  const k = keyOf(g.p, lang); S.mastery[k] = Math.min(5, (S.mastery[k] || 0) + 2); S.mj = S.mj || { win: 0, lose: 0 }; S.mj.win++; save();
+  setTimeout(() => { unlockAudio(); say(g.p[lang], lang); }, 300);
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🎉"), h("div", { class: "g-h" }, T("ツモ！ あがり！", "You win!")),
+      h("div", { class: "g-bub" }, h("div", { class: "tx" }, g.p[lang]), h("div", { class: "rd" }, reading(g.p, lang)), h("div", { class: "mn" }, g.p[S.mine])),
+      h("div", { class: "g-big coin" }, `+${fmt(c)} 🪙`),
+      h("div", { class: "g-muted" }, T(`${M.turn}巡目であがり${g.peek ? "・文字を見た" : ""}${M.mistakes ? `・並べまちがい${M.mistakes}回` : ""}　通算 ${S.mj.win}勝${S.mj.lose}敗`, `Won on turn ${M.turn}${g.peek ? " · peeked" : ""}${M.mistakes ? ` · ${M.mistakes} order mistakes` : ""}   Record ${S.mj.win}-${S.mj.lose}`))),
+    luckyBox(), btn(T("🀄 もう一局", "🀄 Play again"), "main big", mahjong), btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+}
+function mjLose() {
+  const lang = M.lang, timeUp = M.turn > MJ_TURNS && M.turn <= M.rivalAt, g = pick(M.goals);
+  S.mj = S.mj || { win: 0, lose: 0 }; S.mj.lose++;
+  if (!timeUp) for (const x of M.goals) miss({ k: "say", a: x.p }, lang);   // the sentences you were building go to Review time
+  earn(10); save(); beep("ng");
+  setTimeout(() => { unlockAudio(); say(g.p[lang], lang); }, 300);
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-regface big" }, faceEl(M.rival)), h("div", { class: "g-h" }, timeUp ? T("流局…", "Draw game…") : T(`${nm(M.rival.name)}さんのあがり！`, `${nm(M.rival.name)} wins!`)),
+      h("div", { class: "g-muted" }, T("あがったのはこの文：", "The winning sentence:")),
+      h("div", { class: "g-bub" }, h("div", { class: "tx" }, g.p[lang]), h("div", { class: "rd" }, reading(g.p, lang)), h("div", { class: "mn" }, g.p[S.mine])),
+      h("div", {}, T("参加賞 +10 🪙", "+10 🪙 for playing")), timeUp ? null : h("div", { class: "g-muted" }, T("作っていた3つの文は「復習タイム」に入りました", "The 3 sentences went to Review time"))),
+    btn(T("🀄 もう一局", "🀄 Play again"), "main big", mahjong), btn(T("🏠 ホームへ", "🏠 Home"), "", home));
+}
+
+/* ---------- kids: picture memory. Both cards say the word out loud, so a child who can't read matches by sound ---------- */
+function kidsMemory() {
+  stopTimer(); unlockAudio(); kz();
+  const lang = S.target; S.kw = S.kw || {};
+  const words = KW.map(w => [w, (S.kw[keyOf(w, lang)] || 0) + Math.random() * 2]).sort((a, b) => a[1] - b[1]).slice(0, 6).map(x => x[0]);
+  fetchKana(words, lang);
+  const cards = shuffle(words.flatMap(w => [{ w, pic: true }, { w, pic: false }]));
+  const firstToday = !S.daily.kids;
+  let open = [], matched = 0, flips = 0, busy = false, coins = 0;
+  const grid = h("div", { class: "g-mem" });
+  const info = h("div", { class: "g-hud" });
+  const draw = () => { info.innerHTML = ""; info.append(h("span", {}, T(`そろった ${matched}/6`, `Pairs ${matched}/6`)), h("span", {}, T(`めくった ${flips}かい`, `${flips} flips`)), h("span", {}, `🪙 ${coins}`), h("button", { class: "g-btn small", onclick: home }, "🏠")); };
+  cards.forEach(c => { const b = h("button", { class: "g-mc" }, h("span", { class: "back" }, "❓"), h("span", { class: "front" + (c.pic ? " pic" : "") }, c.pic ? c.w.e : h("span", {}, h("b", {}, c.w[lang]), h("small", {}, reading(c.w, lang)))));
+    c.el = b;
+    b.onclick = () => { if (busy || c.done || open.includes(c)) return; unlockAudio(); b.classList.add("up"); open.push(c); flips++; say(c.w[lang], lang);
+      if (open.length === 2) { const [a, d] = open;
+        if (a.w === d.w) { a.done = d.done = true; matched++; open = []; const k = keyOf(a.w, lang); S.kw[k] = (S.kw[k] || 0) + 1; const got = 10 * (firstToday ? 2 : 1); coins += got;
+          setTimeout(() => { a.el.classList.add("ok"); d.el.classList.add("ok"); beep("ok"); earn(got, d.el); popFx(a.w.e, d.el); if (matched === 6) setTimeout(end, 900); }, 350); }
+        else { busy = true; setTimeout(() => { beep("ng"); a.el.classList.remove("up"); d.el.classList.remove("up"); open = []; busy = false; }, 1100); } }
+      save(); draw(); };
+    grid.append(b); });
+  function end() {
+    S.daily.kids = (S.daily.kids || 0) + 1; save(); beep("up");
+    const stars = flips <= 16 ? 3 : flips <= 22 ? 2 : 1;
+    screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "⭐".repeat(stars) + "☆".repeat(3 - stars)), h("div", { class: "g-h" }, T("ぜんぶ そろった！", "All pairs found!")),
+        h("div", {}, T(`${flips}かい めくって クリア`, `Cleared in ${flips} flips`)), h("div", { class: "g-big coin" }, `+${coins} 🪙`),
+        h("div", { class: "g-kwgrid" }, ...words.map(w => h("button", { class: "g-kwT got", onclick: () => { unlockAudio(); say(w[lang], lang); } }, h("div", { class: "e" }, w.e), h("div", { class: "tx" }, w[lang]))))),
+      stars >= 2 ? luckyBox() : null, btn(T("🃏 もういっかい", "🃏 Play again"), "main big", kidsMemory), btn(T("🌍 せかいを えらぶ", "🌍 Pick a world"), "", home));
+  }
+  draw();
+  screen(info, h("div", { class: "g-muted center" }, T("えと ことばを そろえよう。めくると こえが でるよ", "Match each picture with its word. Every card talks!")), grid);
+}
+
 /* ---------- start ---------- */
 document.body.classList.toggle("still", S.motion === false);
 $("setBtn").onclick = settings;
@@ -1313,7 +1483,7 @@ if (bonus) { beep("coin"); const pop = h("div", { class: "g-pop" }, h("div", { c
     h("div", { class: "g-h" }, T(`ログインボーナス +${bonus} 🪙`, `Daily bonus +${bonus} 🪙`)), h("div", {}, T(`🔥 ${S.streak.n}日連続`, `🔥 ${S.streak.n}-day streak`)),
     h("div", { class: "g-muted" }, T("毎日来るとボーナスが増えます（最大 +300）", "Come back daily for bigger bonuses (up to +300)")), btn(T("受け取る", "Collect"), "main", () => { pop.remove(); top(); })));
   document.body.append(pop); }
-window.__t4g = { KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; } };   // for testing
+window.__t4g = { toks, mjPhrases, get M() { return M; }, KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; } };   // for testing
 </script>
 <script src="nav.js?v=15"></script>
 </body>
