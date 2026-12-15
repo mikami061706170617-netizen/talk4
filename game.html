@@ -1668,6 +1668,7 @@ const AVI = {
   cap: { s: "hat", p: 40, en: "cap", k: "キャップ", ja: "キャップ", jr: "kyappu", ru: "кепка", g: 1, ka: "კეპი", ko: "모자", kr: "moja", zh: "棒球帽", zr: "bàngqiúmào" },
   beanie: { s: "hat", p: 40, en: "beanie", k: "ビーニー", ja: "ニットぼう", jr: "nitto bou", ru: "шапка", g: 1, ka: "ქუდი", ko: "비니", kr: "bini", zh: "毛线帽", zr: "máoxiànmào" },
   bow: { s: "hat", p: 40, en: "bow", k: "ボウ", ja: "リボン", jr: "ribon", ru: "бантик", g: 0, ka: "ბაფთა", ko: "리본", kr: "ribon", zh: "蝴蝶结", zr: "húdiéjié" },
+  kimono: { s: "top", p: 80, en: "kimono", k: "キモノ", ja: "きもの", jr: "kimono", ru: "кимоно", g: 2, ka: "კიმონო", ko: "기모노", kr: "gimono", zh: "和服", zr: "héfú" },
   crown: { s: "hat", p: 200, nocolor: 1, en: "crown", k: "クラウン", ja: "おうかん", jr: "oukan", ru: "корона", g: 1, ka: "გვირგვინი", ko: "왕관", kr: "wanggwan", zh: "皇冠", zr: "huángguān" },
 };
 // hair styles (all free: it's who you are)
@@ -1678,120 +1679,189 @@ const AVS = {
   ponytail: { en: "ponytail", k: "ポニーテール", ja: "ポニーテール", jr: "poniiteeru", ru: "хвостик", ka: "ცხენის კუდი", ko: "포니테일", kr: "poniteil", zh: "马尾辫", zr: "mǎwěibiàn" },
   pigtails: { en: "pigtails", k: "ピッグテイルズ", ja: "ツインテール", jr: "tsuinteeru", ru: "два хвостика", ka: "ორი კუდი", ko: "양갈래 머리", kr: "yanggallae meori", zh: "双马尾", zr: "shuāng mǎwěi" },
   curly: { en: "curly hair", k: "カーリー ヘア", ja: "くるくるの かみ", jr: "kurukuru no kami", ru: "кудрявые волосы", ka: "ხვეული თმა", ko: "곱슬머리", kr: "gopseulmeori", zh: "卷发", zr: "juǎnfà" },
+  spiky: { en: "spiky hair", k: "スパイキー ヘア", ja: "ツンツンの かみ", jr: "tsuntsun no kami", ru: "волосы ёжиком", ka: "აჩეჩილი თმა", ko: "뾰족 머리", kr: "ppyojok meori", zh: "刺猬头", zr: "cìwei tóu" },
+  bun: { en: "bun", k: "バン", ja: "おだんごヘア", jr: "odango hea", ru: "пучок", ka: "თმის კვანძი", ko: "똥머리", kr: "ttongmeori", zh: "丸子头", zr: "wánzi tóu" },
   afro: { en: "afro", k: "アフロ", ja: "アフロ", jr: "afuro", ru: "афро", ka: "აფრო", ko: "아프로", kr: "apeuro", zh: "爆炸头", zr: "bàozhàtóu" },
 };
 const AVN = { hair: { en: "hair", k: "ヘア", ja: "かみ", jr: "kami", ru: "волосы", g: 3, ka: "თმა", ko: "머리", kr: "meori", zh: "头发", zr: "tóufa" },
   eyes: { en: "eyes", k: "アイズ", ja: "め", jr: "me", ru: "глаза", g: 3, ka: "თვალები", ko: "눈", kr: "nun", zh: "眼睛", zr: "yǎnjing" } };
+// animals you can be (p = price)
+const AVA = {
+  human: { p: 0 },
+  cat: { p: 0, fur: "blonde", en: "cat", k: "キャット", ja: "ねこ", jr: "neko", ru: "кошка", g: 1, ka: "კატა", ko: "고양이", kr: "goyangi", zh: "猫", zr: "māo" },
+  dog: { p: 0, fur: "brown", en: "dog", k: "ドッグ", ja: "いぬ", jr: "inu", ru: "собака", g: 1, ka: "ძაღლი", ko: "강아지", kr: "gangaji", zh: "狗", zr: "gǒu" },
+  rabbit: { p: 60, fur: "silver", en: "rabbit", k: "ラビット", ja: "うさぎ", jr: "usagi", ru: "кролик", g: 0, ka: "კურდღელი", ko: "토끼", kr: "tokki", zh: "兔子", zr: "tùzi" },
+  bear: { p: 60, fur: "brown", en: "bear", k: "ベア", ja: "くま", jr: "kuma", ru: "медведь", g: 0, ka: "დათვი", ko: "곰", kr: "gom", zh: "熊", zr: "xióng" },
+  panda: { p: 120, nocolor: 1, en: "panda", k: "パンダ", ja: "パンダ", jr: "panda", ru: "панда", g: 1, ka: "პანდა", ko: "판다", kr: "panda", zh: "熊猫", zr: "xióngmāo" },
+  fox: { p: 120, fur: "red", en: "fox", k: "フォックス", ja: "きつね", jr: "kitsune", ru: "лиса", g: 1, ka: "მელა", ko: "여우", kr: "yeou", zh: "狐狸", zr: "húli" },
+};
+// kimono patterns (ruPost: Russian puts it after the noun)
+const AVP = {
+  plain: { p: 0 },
+  check: { p: 0, en: "checkered", k: "チェッカード", ja: "いちまつもようの", jr: "ichimatsu moyou no", ruPost: "в клетку", ka: "უჯრედიანი", ko: "체크무늬", kr: "chekeumunui", zh: "格子", zr: "gézi" },
+  wave: { p: 0, en: "wave", k: "ウェイヴ", ja: "なみもようの", jr: "nami moyou no", ruPost: "с волнами", ka: "ტალღებიანი", ko: "물결무늬", kr: "mulgyeolmunui", zh: "波浪", zr: "bōlàng" },
+  star: { p: 30, en: "star", k: "スター", ja: "ほしもようの", jr: "hoshi moyou no", ruPost: "со звёздами", ka: "ვარსკვლავებიანი", ko: "별무늬", kr: "byeolmunui", zh: "星星", zr: "xīngxing" },
+  dot: { p: 30, en: "polka-dot", k: "ポルカドット", ja: "みずたまの", jr: "mizutama no", ruPost: "в горошек", ka: "წერტილებიანი", ko: "물방울무늬", kr: "mulbangulmunui", zh: "波点", zr: "bōdiǎn" },
+  stripe: { p: 30, en: "striped", k: "ストライプト", ja: "しまもようの", jr: "shima moyou no", ruPost: "в полоску", ka: "ზოლიანი", ko: "줄무늬", kr: "julmunui", zh: "条纹", zr: "tiáowén" },
+};
 const AV_EYES = ["round", "sparkle", "smile", "wink"], AV_MOUTH = ["smile", "open", "small"];
-const AV_LIST = { top: ["tee", "sweater", "hoodie", "jacket", "dress"], bot: ["pants", "shorts", "skirt"], shoe: ["sneakers", "boots", "sandals"], glasses: ["", "glasses", "sunglasses"], hat: ["", "cap", "beanie", "bow", "crown"] };
+const AV_LIST = { top: ["tee", "sweater", "hoodie", "jacket", "dress", "kimono"], bot: ["pants", "shorts", "skirt"], shoe: ["sneakers", "boots", "sandals"], glasses: ["", "glasses", "sunglasses"], hat: ["", "cap", "beanie", "bow", "crown"] };
 const AV_COLS = Object.keys(AVC);
 // one phrase in all languages: color word + thing
 function avPhrase(c, i) {
   const o = { kana: {} }; if (!c) { for (const l of ["en", "ja", "jr", "ru", "ka", "ko", "kr", "zh", "zr"]) o[l] = i[l]; o.kana.en = i.k; return o; }
   o.en = c.en + " " + i.en; o.kana.en = c.k + " " + i.k; o.ja = c.ja + " " + i.ja; o.jr = c.jr + " " + i.jr;
-  o.ru = c.ru[i.g ?? 0] + " " + i.ru;
+  o.ru = c.ruPost ? i.ru + " " + c.ruPost : c.ru[i.g ?? 0] + " " + i.ru;
   o.ka = c.ka + " " + i.ka; o.ko = c.ko + " " + i.ko; o.kr = c.kr + " " + i.kr; o.zh = c.zh + i.zh; o.zr = c.zr + " " + i.zr; return o;
 }
 // the phrase for one part of a character, as it is now
 function avSay(a, slot) {
+  if (slot === "top" && a.top === "kimono" && AVP[a.pat]?.en) return avPhrase(AVP[a.pat], AVI.kimono);
   if (slot === "top" || slot === "bot" || slot === "shoe") { const it = AVI[a[slot]]; return avPhrase(AVC[a[slot + "C"]], it); }
   if (slot === "hat") { if (!a.hat) return null; const it = AVI[a.hat]; return avPhrase(it.nocolor ? null : AVC[a.hatC], it); }
   if (slot === "glasses") return a.glasses ? avPhrase(null, AVI[a.glasses]) : null;
-  if (slot === "hairC") return avPhrase(AVH[a.hairC], AVN.hair);
+  if (slot === "kind") return AVA[a.kind] && a.kind !== "human" ? avPhrase(AVA[a.kind].nocolor ? null : AVH[a.hairC], AVA[a.kind]) : null;
+  if (slot === "pat") return a.top === "kimono" ? avPhrase(AVP[a.pat]?.en ? AVP[a.pat] : AVC[a.topC], AVI.kimono) : null;
+  if (slot === "hairC") return a.kind && a.kind !== "human" ? avSay(a, "kind") : avPhrase(AVH[a.hairC], AVN.hair);
   if (slot === "hair") return avPhrase(null, AVS[a.hair]);
   if (slot === "eyeC") return avPhrase(AVE[a.eyeC], AVN.eyes);
   return null;
 }
-const AV_DEF = { skin: 1, eye: "round", eyeC: "brown", mouth: "smile", hair: "short", hairC: "black", glasses: "", hat: "", hatC: "red", top: "tee", topC: "blue", bot: "pants", botC: "blue", shoe: "sneakers", shoeC: "red" };
+const AV_DEF = { kind: "human", pat: "check", skin: 1, eye: "round", eyeC: "brown", mouth: "smile", hair: "short", hairC: "black", glasses: "", hat: "", hatC: "red", top: "tee", topC: "blue", bot: "pants", botC: "blue", shoe: "sneakers", shoeC: "red" };
 function myAv() { const z = kz(); if (!z.av) { z.av = { ...AV_DEF }; if (z.kid === "g") Object.assign(z.av, { hair: "ponytail", top: "dress", topC: "pink", shoeC: "white" }); }
   z.avOwn = z.avOwn || {}; z.avHeard = z.avHeard || {}; for (const k in AV_DEF) if (z.av[k] == null) z.av[k] = AV_DEF[k]; return z.av; }
 
-/* drawing */
+/* drawing: chibi style (big head, big shiny eyes), humans and animals */
 const avMix = (hex, t) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const to = t > 0 ? 255 : 0, f = Math.abs(t);
   r = Math.round(r + (to - r) * f); g = Math.round(g + (to - g) * f); b = Math.round(b + (to - b) * f); return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); };
 let avN = 0;
-const AV_VIEW = { full: "0 0 200 420", head: "26 2 148 148", face: "48 66 104 76", top: "34 136 132 150", dress: "30 136 140 206", bot: "44 232 112 168", shoe: "58 334 84 76" };
+const AV_VIEW = { full: "0 -34 200 318", head: "10 -34 180 186", face: "44 66 112 80", top: "36 136 128 100", dress: "30 136 140 124", bot: "50 186 100 92", shoe: "64 240 72 42" };
 function avSVG(a, view = "full", cls = "") {
   const id = "av" + (++avN), defs = [], gr = {};
-  const G = hex => { if (!gr[hex]) { const k = id + "g" + Object.keys(gr).length; gr[hex] = k; defs.push(`<linearGradient id="${k}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${avMix(hex, .16)}"/><stop offset="1" stop-color="${avMix(hex, -.14)}"/></linearGradient>`); } return `url(#${gr[hex]})`; };
-  const ol = `stroke="#0000001f" stroke-width="1.2"`;
-  const sk = AVSKIN[a.skin] || AVSKIN[1], skD = avMix(sk, -.16), hc = (AVH[a.hairC] || AVH.black).hex, hcD = avMix(hc, -.25);
+  const G = hex => { if (!gr[hex]) { const k = id + "g" + Object.keys(gr).length; gr[hex] = k; defs.push(`<linearGradient id="${k}" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="${avMix(hex, .2)}"/><stop offset="1" stop-color="${avMix(hex, -.12)}"/></linearGradient>`); } return `url(#${gr[hex]})`; };
+  const F = (hex, fill) => `fill="${fill || G(hex)}" stroke="${avMix(hex, -.45)}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+  const kind = AVA[a.kind] ? a.kind : "human", ani = kind !== "human";
+  const hc = (AVH[a.hairC] || AVH.black).hex;
+  const fur = kind === "panda" ? "#F6F5F2" : hc, limb = kind === "panda" ? "#2B2A2E" : fur;
+  const sk = ani ? fur : (AVSKIN[a.skin] || AVSKIN[1]), skL = ani ? limb : sk, skD = avMix(sk, -.15);
   const tc = (AVC[a.topC] || AVC.blue).hex, bc = (AVC[a.botC] || AVC.blue).hex, shc = (AVC[a.shoeC] || AVC.red).hex, hatc = (AVC[a.hatC] || AVC.red).hex;
-  const dress = a.top === "dress", longS = ["sweater", "hoodie", "jacket"].includes(a.top);
+  const dress = a.top === "dress", kimono = a.top === "kimono", longS = ["sweater", "hoodie", "jacket"].includes(a.top);
   const p = [];
-  // hair behind the head
-  const HB = { long: `<path d="M50,90 C38,140 40,212 56,238 Q100,252 144,238 C160,212 162,140 150,90 Z" fill="${G(hc)}" ${ol}/>`,
-    bob: `<path d="M48,88 C38,122 42,154 58,162 Q100,170 142,162 C158,154 162,122 152,88 Z" fill="${G(hc)}" ${ol}/>`,
-    ponytail: `<path d="M138,58 C178,66 186,140 162,196 C156,156 152,116 130,84 Z" fill="${G(hc)}" ${ol}/>`,
-    pigtails: `<ellipse cx="38" cy="136" rx="16" ry="40" fill="${G(hc)}" ${ol}/><ellipse cx="162" cy="136" rx="16" ry="40" fill="${G(hc)}" ${ol}/><circle cx="44" cy="96" r="5" fill="${hatc}"/><circle cx="156" cy="96" r="5" fill="${hatc}"/>`,
-    curly: `<circle cx="52" cy="112" r="16" fill="${G(hc)}"/><circle cx="148" cy="112" r="16" fill="${G(hc)}"/><circle cx="56" cy="136" r="12" fill="${G(hc)}"/><circle cx="144" cy="136" r="12" fill="${G(hc)}"/>`,
-    afro: `<circle cx="100" cy="80" r="70" fill="${G(hc)}" ${ol}/>` };
-  p.push(HB[a.hair] || "");
-  if (a.top === "hoodie") p.push(`<ellipse cx="100" cy="162" rx="38" ry="14" fill="${avMix(tc, -.22)}"/>`);
-  // legs, feet
-  p.push(`<rect x="80" y="250" width="19" height="140" rx="9" fill="${G(sk)}" ${ol}/><rect x="101" y="250" width="19" height="140" rx="9" fill="${G(sk)}" ${ol}/>`);
-  if (a.shoe === "sandals") p.push(`<ellipse cx="88" cy="396" rx="13" ry="7" fill="${sk}" ${ol}/><ellipse cx="112" cy="396" rx="13" ry="7" fill="${sk}" ${ol}/>`);
+  // tails (behind everything)
+  const TAIL = { cat: `<path d="M126,214 C160,214 168,180 158,160" fill="none" stroke="${avMix(fur, -.45)}" stroke-width="13" stroke-linecap="round"/><path d="M126,214 C160,214 168,180 158,160" fill="none" stroke="${fur}" stroke-width="8.5" stroke-linecap="round"/>`,
+    fox: `<path d="M124,214 C170,222 182,178 160,156 C164,188 146,204 124,204 Z" ${F(fur)}/><path d="M160,156 C170,166 172,178 168,186 C160,176 158,166 160,156 Z" fill="#fff"/>`,
+    dog: `<path d="M126,206 Q146,196 150,178" fill="none" stroke="${avMix(fur, -.45)}" stroke-width="12" stroke-linecap="round"/><path d="M126,206 Q146,196 150,178" fill="none" stroke="${fur}" stroke-width="7.5" stroke-linecap="round"/>`,
+    rabbit: `<circle cx="130" cy="214" r="11" ${F("#ffffff")}/>`, bear: `<circle cx="128" cy="214" r="8" ${F(fur)}/>`, panda: `<circle cx="128" cy="214" r="8" ${F("#2B2A2E")}/>` };
+  if (ani) p.push(TAIL[kind] || "");
+  // hair behind the head (humans only)
+  const HB = { long: `<path d="M40,92 C26,150 32,198 50,212 Q100,224 150,212 C168,198 174,150 160,92 Z" ${F(hc)}/>`,
+    bob: `<path d="M38,90 C30,126 34,152 48,160 Q100,170 152,160 C166,152 170,126 162,90 Z" ${F(hc)}/>`,
+    ponytail: `<path d="M146,50 C190,62 196,150 172,196 C166,150 160,110 136,80 Z" ${F(hc)}/>`,
+    pigtails: `<ellipse cx="30" cy="132" rx="17" ry="38" ${F(hc)}/><ellipse cx="170" cy="132" rx="17" ry="38" ${F(hc)}/><circle cx="36" cy="94" r="6" ${F(hatc)}/><circle cx="164" cy="94" r="6" ${F(hatc)}/>`,
+    curly: [[40, 110, 17], [160, 110, 17], [44, 136, 13], [156, 136, 13]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${F(hc)}/>`).join(""),
+    afro: `<circle cx="100" cy="78" r="76" ${F(hc)}/>`, bun: `<circle cx="100" cy="22" r="20" ${F(hc)}/>` };
+  if (!ani) p.push(HB[a.hair] || "");
+  if (a.top === "hoodie") p.push(`<ellipse cx="100" cy="150" rx="40" ry="13" ${F(avMix(tc, -.15))}/>`);
+  // legs
+  p.push(`<rect x="84" y="200" width="15" height="62" rx="7" ${F(skL)}/><rect x="101" y="200" width="15" height="62" rx="7" ${F(skL)}/>`);
   // bottoms
-  if (!dress) { const B = { pants: "M74,246 L126,246 L124,384 L103,384 L100,292 L97,384 L76,384 Z", shorts: "M74,246 L126,246 L128,306 L103,306 L100,282 L97,306 L72,306 Z", skirt: "M76,246 L124,246 L142,318 Q100,332 58,318 Z" };
-    p.push(`<path d="${B[a.bot] || B.pants}" fill="${G(bc)}" ${ol}/>`); if (a.bot === "pants" || a.bot === "shorts") p.push(`<path d="M100,250 L100,282" stroke="${avMix(bc, -.3)}" stroke-width="1.5"/>`); }
+  if (!dress) { const B = { pants: "M78,196 L122,196 L121,258 L102,258 L100,222 L98,258 L79,258 Z", shorts: "M78,196 L122,196 L124,232 L102,232 L100,218 L98,232 L76,232 Z", skirt: "M80,194 L120,194 L136,238 Q100,250 64,238 Z" };
+    p.push(`<path d="${B[a.bot] || B.pants}" ${F(bc)}/>`); }
   // shoes
   const foot = (x, m) => { const f = v => x + v * m;
-    if (a.shoe === "sandals") return `<path d="M${f(-14)},402 L${f(15)},402" stroke="${avMix(shc, -.2)}" stroke-width="5" stroke-linecap="round"/><path d="M${f(-11)},391 L${f(11)},391 M${f(-12)},397 L${f(13)},397" stroke="${shc}" stroke-width="4" stroke-linecap="round"/>`;
-    const top = a.shoe === "boots" ? 340 : 378;
-    return `<path d="M${f(-11)},${top} L${f(11)},${top} L${f(12)},392 Q${f(20)},394 ${f(20)},402 L${f(-13)},402 Q${f(-15)},392 ${f(-11)},388 Z" fill="${G(shc)}" ${ol}/><path d="M${f(-13)},402 L${f(20)},402" stroke="${a.shoe === "boots" ? avMix(shc, -.35) : "#fff"}" stroke-width="4" stroke-linecap="round"/>` + (a.shoe === "sneakers" ? `<path d="M${f(-5)},384 L${f(6)},388 M${f(-5)},390 L${f(7)},393" stroke="#fff" stroke-width="2"/>` : ""); };
-  p.push(foot(89, -1), foot(111, 1));
-  // arms (skin) then sleeves
-  p.push(`<path d="M66,176 L51,280" stroke="${skD}" stroke-width="18" stroke-linecap="round"/><path d="M134,176 L149,280" stroke="${skD}" stroke-width="18" stroke-linecap="round"/><path d="M66,176 L51,280" stroke="${sk}" stroke-width="15" stroke-linecap="round"/><path d="M134,176 L149,280" stroke="${sk}" stroke-width="15" stroke-linecap="round"/>`);
-  if (longS) { const sc = a.top === "jacket" ? tc : tc; p.push(`<path d="M66,176 L52,270" stroke="${avMix(sc, -.18)}" stroke-width="23" stroke-linecap="round"/><path d="M134,176 L148,270" stroke="${avMix(sc, -.18)}" stroke-width="23" stroke-linecap="round"/><path d="M66,176 L52,270" stroke="${sc}" stroke-width="20" stroke-linecap="round"/><path d="M134,176 L148,270" stroke="${sc}" stroke-width="20" stroke-linecap="round"/><path d="M47,266 L58,270 M142,270 L153,266" stroke="${avMix(sc, -.3)}" stroke-width="6" stroke-linecap="round"/>`); }
+    if (a.shoe === "sandals") return `<path d="M${f(-10)},${271} L${f(13)},${271}" stroke="${avMix(shc, -.3)}" stroke-width="5" stroke-linecap="round"/><path d="M${f(-8)},262 L${f(9)},262 M${f(-9)},267 L${f(11)},267" stroke="${shc}" stroke-width="4" stroke-linecap="round"/>`;
+    const top = a.shoe === "boots" ? 230 : 254;
+    return `<path d="M${f(-9)},${top} L${f(9)},${top} L${f(10)},262 Q${f(18)},263 ${f(18)},272 L${f(-11)},272 Q${f(-13)},264 ${f(-9)},258 Z" ${F(shc)}/>` + (a.shoe === "sneakers" ? `<path d="M${f(-12)},272 L${f(18)},272" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M${f(-4)},259 L${f(5)},262" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>` : `<path d="M${f(-12)},272 L${f(18)},272" stroke="${avMix(shc, -.4)}" stroke-width="3.4" stroke-linecap="round"/>`); };
+  p.push(foot(91, -1), foot(109, 1));
+  // arms
+  const arm = (x1, x2, col, w) => `<path d="M${x1},160 L${x2},202" stroke="${avMix(col, -.45)}" stroke-width="${w + 5}" stroke-linecap="round"/><path d="M${x1},160 L${x2},202" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  p.push(arm(74, 60, skL, 12), arm(126, 140, skL, 12));
+  if (longS) p.push(arm(74, 61, tc, 17), arm(126, 139, tc, 17));
   // neck
-  p.push(`<rect x="90" y="128" width="20" height="42" rx="6" fill="${skD}"/>`);
+  if (!ani) p.push(`<rect x="91" y="134" width="18" height="22" rx="6" fill="${skD}"/>`);
   // top
-  if (dress) p.push(`<path d="M72,234 L128,234 L150,322 Q100,338 50,322 Z" fill="${G(tc)}" ${ol}/><path d="M66,168 Q100,160 134,168 L128,240 L72,240 Z" fill="${G(tc)}" ${ol}/><circle cx="64" cy="181" r="12" fill="${G(tc)}" ${ol}/><circle cx="136" cy="181" r="12" fill="${G(tc)}" ${ol}/><path d="M72,240 L128,240" stroke="${avMix(tc, -.25)}" stroke-width="3"/>`);
-  else if (a.top === "tee") p.push(`<path d="M64,168 Q100,160 136,168 L146,206 L131,212 L128,262 L72,262 L69,212 L54,206 Z" fill="${G(tc)}" ${ol}/>`);
-  else p.push(`<path d="M64,168 Q100,160 136,168 L130,264 L70,264 Z" fill="${G(tc)}" ${ol}/>`);
-  if (a.top === "hoodie") p.push(`<rect x="80" y="224" width="40" height="26" rx="9" fill="${avMix(tc, -.12)}" ${ol}/><path d="M94,170 L92,198 M106,170 L108,198" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`);
-  if (a.top === "sweater") p.push(`<path d="M70,256 L130,256" stroke="${avMix(tc, -.25)}" stroke-width="6"/><path d="M76,200 L124,200 M76,212 L124,212" stroke="${avMix(tc, .25)}" stroke-width="3" stroke-dasharray="4 4"/>`);
-  if (a.top === "jacket") p.push(`<path d="M92,166 L108,166 L106,264 L94,264 Z" fill="#fafafa" ${ol}/><path d="M92,166 L84,196 L95,200 M108,166 L116,196 L105,200" fill="none" stroke="${avMix(tc, -.3)}" stroke-width="2.5"/><circle cx="90" cy="226" r="2.4" fill="${avMix(tc, -.4)}"/><circle cx="90" cy="246" r="2.4" fill="${avMix(tc, -.4)}"/>`);
-  if (a.top === "tee" || dress) p.push(`<path d="M88,165 Q100,182 112,165 Z" fill="${skD}"/>`);
-  else if (a.top !== "jacket") p.push(`<path d="M88,165 Q100,178 112,165" fill="none" stroke="${avMix(tc, -.28)}" stroke-width="4"/>`);
+  const pat = () => { const pc = avMix(tc, -.5), lc = avMix(tc, .55), k = id + "p";
+    const P = { check: `<rect width="12" height="12" fill="${tc}"/><rect width="6" height="6" fill="${pc}"/><rect x="6" y="6" width="6" height="6" fill="${pc}"/>`,
+      wave: `<rect width="16" height="10" fill="${tc}"/><path d="M0,10 A8,8 0 0 1 16,10 M3,10 A5,5 0 0 1 13,10" fill="none" stroke="${lc}" stroke-width="1.6"/>`,
+      star: `<rect width="18" height="18" fill="${tc}"/><path d="M9,3 L10.6,7.4 L15,7.6 L11.5,10.4 L12.8,14.6 L9,12.1 L5.2,14.6 L6.5,10.4 L3,7.6 L7.4,7.4 Z" fill="${avMix(tc, .65)}"/>`,
+      dot: `<rect width="12" height="12" fill="${tc}"/><circle cx="6" cy="6" r="2.6" fill="${lc}"/>`,
+      stripe: `<rect width="10" height="10" fill="${tc}"/><rect width="4" height="10" fill="${pc}"/>` }[a.pat];
+    if (!P) return G(tc); const [w, hh] = { check: [12, 12], wave: [16, 10], star: [18, 18], dot: [12, 12], stripe: [10, 10] }[a.pat];
+    defs.push(`<pattern id="${k}" width="${w}" height="${hh}" patternUnits="userSpaceOnUse">${P}</pattern>`); return `url(#${k})`; };
+  if (dress) p.push(`<path d="M74,192 L126,192 L146,246 Q100,260 54,246 Z" ${F(tc)}/><path d="M70,152 Q100,144 130,152 L126,198 L74,198 Z" ${F(tc)}/><circle cx="70" cy="162" r="10" ${F(tc)}/><circle cx="130" cy="162" r="10" ${F(tc)}/><path d="M74,198 L126,198" stroke="${avMix(tc, -.3)}" stroke-width="4"/>`);
+  else if (kimono) { const ic = a.topC === "black" ? "#f2f2f2" : "#2B2A2E";
+    p.push(`<path d="M72,152 Q100,146 128,152 L126,210 L74,210 Z" ${F(ic)}/>`,
+      `<path d="M70,152 L92,150 L90,212 L66,212 L50,196 L48,170 Z" ${F(tc, pat())}/><path d="M130,152 L108,150 L110,212 L134,212 L150,196 L152,170 Z" ${F(tc, pat())}/>`,
+      `<path d="M92,150 L88,212 M108,150 L112,212" stroke="${avMix(tc, -.5)}" stroke-width="3"/>`); }
+  else if (a.top === "tee") p.push(`<path d="M70,152 Q100,145 130,152 L144,174 L132,182 L128,210 L72,210 L68,182 L56,174 Z" ${F(tc)}/>`);
+  else p.push(`<path d="M70,152 Q100,145 130,152 L128,212 L72,212 Z" ${F(tc)}/>`);
+  if (a.top === "hoodie") p.push(`<rect x="82" y="184" width="36" height="20" rx="8" ${F(avMix(tc, -.1))}/><path d="M94,154 L92,176 M106,154 L108,176" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`);
+  if (a.top === "sweater") p.push(`<path d="M74,206 L126,206" stroke="${avMix(tc, -.3)}" stroke-width="5"/><path d="M78,172 L122,172 M78,182 L122,182" stroke="${avMix(tc, .35)}" stroke-width="3" stroke-dasharray="4 4"/>`);
+  if (a.top === "jacket") p.push(`<path d="M93,150 L107,150 L106,212 L94,212 Z" fill="#fafafa" stroke="#0002" stroke-width="1.5"/><path d="M93,150 L86,174 L95,178 M107,150 L114,174 L105,178" fill="none" stroke="${avMix(tc, -.4)}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="90" cy="190" r="2.4" fill="${avMix(tc, -.45)}"/><circle cx="90" cy="202" r="2.4" fill="${avMix(tc, -.45)}"/>`);
+  if (a.top === "tee" || dress) p.push(`<path d="M89,149 Q100,162 111,149 Z" fill="${ani ? avMix(fur, -.1) : skD}"/>`);
+  // kimono sleeves hang wide over the arms
+  if (kimono) p.push(`<path d="M70,154 L48,170 L44,206 L66,208 L74,180 Z" ${F(tc, pat())}/><path d="M130,154 L152,170 L156,206 L134,208 L126,180 Z" ${F(tc, pat())}/>`);
   // hands
-  p.push(`<circle cx="${longS ? 52 : 51}" cy="${longS ? 280 : 284}" r="9.5" fill="${sk}" ${ol}/><circle cx="${longS ? 148 : 149}" cy="${longS ? 280 : 284}" r="9.5" fill="${sk}" ${ol}/>`);
-  // head
-  p.push(`<circle cx="52" cy="100" r="9" fill="${skD}"/><circle cx="148" cy="100" r="9" fill="${skD}"/><ellipse cx="100" cy="94" rx="48" ry="52" fill="${G(sk)}" ${ol}/>`);
-  p.push(`<ellipse cx="73" cy="118" rx="8" ry="5" fill="#ff6f87" opacity=".26"/><ellipse cx="127" cy="118" rx="8" ry="5" fill="#ff6f87" opacity=".26"/>`);
-  const ec = (AVE[a.eyeC] || AVE.brown).hex;
-  const eyeO = (x, big) => `<ellipse cx="${x}" cy="102" rx="${big ? 9.5 : 8.5}" ry="${big ? 11 : 10}" fill="#fff" ${ol}/><circle cx="${x}" cy="103" r="${big ? 7.4 : 6.2}" fill="${ec}"/><circle cx="${x}" cy="103.5" r="${big ? 3.6 : 3}" fill="#151515"/><circle cx="${x + 2.4}" cy="99.5" r="${big ? 2.6 : 2}" fill="#fff"/>` + (big ? `<circle cx="${x - 2.6}" cy="106.5" r="1.3" fill="#fff"/>` : "") + `<path d="M${x - 9},${big ? 95 : 96} Q${x},${big ? 88 : 90} ${x + 9},${big ? 95 : 96}" fill="none" stroke="#3a2a22" stroke-width="2.4" stroke-linecap="round"/>`;
-  const eyeC = x => `<path d="M${x - 8},104 Q${x},95 ${x + 8},104" fill="none" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>`;
-  p.push(a.eye === "smile" ? eyeC(82) + eyeC(118) : a.eye === "wink" ? eyeO(82) + eyeC(118) : eyeO(82, a.eye === "sparkle") + eyeO(118, a.eye === "sparkle"));
-  p.push(`<path d="M73,86 Q82,80 91,85 M109,85 Q118,80 127,86" fill="none" stroke="${a.hairC === "silver" || a.hairC === "blonde" ? avMix(hc, -.35) : hcD}" stroke-width="3.2" stroke-linecap="round"/><path d="M97,113 Q100,117 103,113" fill="none" stroke="${avMix(sk, -.3)}" stroke-width="2.2" stroke-linecap="round"/>`);
-  p.push(a.mouth === "open" ? `<path d="M87,124 Q100,142 113,124 Z" fill="#9b2d3a"/><ellipse cx="100" cy="134" rx="6" ry="3.5" fill="#ff8a9a"/><path d="M89,125 L111,125" stroke="#fff" stroke-width="3"/>`
-    : a.mouth === "small" ? `<path d="M94,126 Q100,131 106,126" fill="none" stroke="#9b3b3b" stroke-width="2.8" stroke-linecap="round"/>`
-      : `<path d="M86,123 Q100,136 114,123" fill="none" stroke="#9b3b3b" stroke-width="3" stroke-linecap="round"/>`);
-  // hair in front
-  const bang = `<path d="M50,102 C42,46 74,34 100,34 C126,34 158,46 150,102 C147,84 142,74 134,70 C126,80 112,82 100,72 C88,82 74,80 66,72 C58,78 53,88 50,102 Z" fill="${G(hc)}" ${ol}/>`;
-  const HF = { short: `<path d="M49,100 C42,46 70,30 100,30 C130,30 158,46 151,100 C147,80 140,70 132,66 C122,76 104,78 92,66 C84,76 66,80 56,82 C53,88 51,94 49,100 Z" fill="${G(hc)}" ${ol}/>`,
-    long: bang + `<path d="M52,92 C46,120 48,150 54,170 L62,168 C58,140 58,116 60,96 Z M148,92 C154,120 152,150 146,170 L138,168 C142,140 142,116 140,96 Z" fill="${G(hc)}"/>`,
-    bob: bang, ponytail: bang + `<circle cx="140" cy="62" r="7" fill="${hatc}"/>`, pigtails: bang,
-    curly: `<ellipse cx="100" cy="62" rx="48" ry="28" fill="${G(hc)}"/>` + [[56, 80, 14], [68, 58, 16], [88, 44, 17], [112, 44, 17], [132, 56, 16], [145, 78, 14], [100, 50, 15]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${G(hc)}"/>`).join(""),
-    afro: `<path d="M52,94 C46,52 70,32 100,32 C130,32 154,52 148,94 C140,74 124,66 100,66 C76,66 60,74 52,94 Z" fill="${G(hc)}"/>` };
-  p.push(HF[a.hair] || HF.short);
+  p.push(`<circle cx="${kimono ? 56 : 60}" cy="206" r="8.5" ${F(skL)}/><circle cx="${kimono ? 144 : 140}" cy="206" r="8.5" ${F(skL)}/>`);
+  // ears and head
+  const inner = "#F7A9B8";
+  const EAR = { cat: `<path d="M46,64 L40,6 L88,38 Z" ${F(fur)}/><path d="M50,54 L47,20 L76,40 Z" fill="${inner}"/><path d="M154,64 L160,6 L112,38 Z" ${F(fur)}/><path d="M150,54 L153,20 L124,40 Z" fill="${inner}"/>`,
+    fox: `<path d="M42,70 L34,0 L92,40 Z" ${F(fur)}/><path d="M48,58 L44,16 L80,42 Z" fill="#fff"/><path d="M158,70 L166,0 L108,40 Z" ${F(fur)}/><path d="M152,58 L156,16 L120,42 Z" fill="#fff"/>`,
+    rabbit: `<ellipse cx="76" cy="10" rx="14" ry="40" transform="rotate(-10 76 10)" ${F(fur)}/><ellipse cx="76" cy="14" rx="7" ry="29" transform="rotate(-10 76 14)" fill="${inner}"/><ellipse cx="124" cy="10" rx="14" ry="40" transform="rotate(10 124 10)" ${F(fur)}/><ellipse cx="124" cy="14" rx="7" ry="29" transform="rotate(10 124 14)" fill="${inner}"/>`,
+    bear: `<circle cx="50" cy="44" r="21" ${F(fur)}/><circle cx="50" cy="44" r="11" fill="${avMix(fur, .35)}"/><circle cx="150" cy="44" r="21" ${F(fur)}/><circle cx="150" cy="44" r="11" fill="${avMix(fur, .35)}"/>`,
+    panda: `<circle cx="50" cy="44" r="21" ${F("#2B2A2E")}/><circle cx="150" cy="44" r="21" ${F("#2B2A2E")}/>`, dog: "" };
+  if (ani) p.push(EAR[kind]); else p.push(`<circle cx="42" cy="100" r="10" ${F(sk)}/><circle cx="158" cy="100" r="10" ${F(sk)}/>`);
+  p.push(`<ellipse cx="100" cy="92" rx="60" ry="56" ${F(sk)}/>`);
+  if (kind === "dog") p.push(`<path d="M46,52 C22,58 22,112 38,128 C48,118 52,90 58,62 Z" ${F(avMix(fur, -.25))}/><path d="M154,52 C178,58 178,112 162,128 C152,118 148,90 142,62 Z" ${F(avMix(fur, -.25))}/>`);
+  if (kind === "fox") p.push(`<path d="M44,104 Q70,140 100,128 Q130,140 156,104 Q150,146 100,148 Q50,146 44,104 Z" fill="#fff"/>`);
+  if (kind === "panda") p.push(`<ellipse cx="76" cy="102" rx="17" ry="20" transform="rotate(20 76 102)" fill="#2B2A2E"/><ellipse cx="124" cy="102" rx="17" ry="20" transform="rotate(-20 124 102)" fill="#2B2A2E"/>`);
+  if (ani) p.push(`<ellipse cx="100" cy="124" rx="24" ry="16" fill="${kind === "panda" ? "#fff" : avMix(fur, .55)}"/>`);
+  p.push(`<ellipse cx="64" cy="120" rx="10" ry="6" fill="#ff6f87" opacity=".32"/><ellipse cx="136" cy="120" rx="10" ry="6" fill="#ff6f87" opacity=".32"/>`);
+  // eyes: big, shiny
+  const ec = (AVE[a.eyeC] || AVE.brown).hex, ey = 100, eg = id + "e";
+  defs.push(`<linearGradient id="${eg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${avMix(ec, -.45)}"/><stop offset=".55" stop-color="${ec}"/><stop offset="1" stop-color="${avMix(ec, .45)}"/></linearGradient>`);
+  const lash = "#2a1d18";
+  const eyeO = (x, sp, s = x < 100 ? -1 : 1) => `<ellipse cx="${x}" cy="${ey}" rx="12.5" ry="15.5" fill="#fff"/><ellipse cx="${x}" cy="${ey + 2}" rx="10.5" ry="13.5" fill="url(#${eg})"/><ellipse cx="${x}" cy="${ey + 3}" rx="5" ry="7" fill="#161212"/>`
+    + `<circle cx="${x + 3.5}" cy="${ey - 4}" r="${sp ? 5 : 4.2}" fill="#fff"/><circle cx="${x - 4}" cy="${ey + 8}" r="2.2" fill="#fff"/>` + (sp ? `<path d="M${x - 5},${ey - 9} l1.4,3 3,1.4 -3,1.4 -1.4,3 -1.4,-3 -3,-1.4 3,-1.4 Z" fill="#fff"/>` : "")
+    + `<path d="M${x - 13},${ey - 5} Q${x},${ey - 20} ${x + 13},${ey - 5}" fill="none" stroke="${lash}" stroke-width="4.2" stroke-linecap="round"/><path d="M${x + 12 * s},${ey - 6} l${5 * s},-4" stroke="${lash}" stroke-width="3" stroke-linecap="round"/>`;
+  const eyeC = x => `<path d="M${x - 11},${ey + 3} Q${x},${ey - 10} ${x + 11},${ey + 3}" fill="none" stroke="${lash}" stroke-width="4" stroke-linecap="round"/>`;
+  p.push(a.eye === "smile" ? eyeC(76) + eyeC(124) : a.eye === "wink" ? eyeO(76) + eyeC(124) : eyeO(76, a.eye === "sparkle") + eyeO(124, a.eye === "sparkle"));
+  if (!ani) p.push(`<path d="M68,76 Q76,72 84,74 M116,74 Q124,72 132,76" fill="none" stroke="${a.hairC === "silver" || a.hairC === "blonde" ? avMix(hc, -.4) : avMix(hc, -.1)}" stroke-width="3" stroke-linecap="round"/>`);
+  // nose and mouth
+  if (ani) { p.push(`<ellipse cx="100" cy="116" rx="7" ry="5" fill="#2a1d18"/>`);
+    p.push(a.mouth === "open" ? `<path d="M90,123 Q100,142 110,123 Z" fill="#9b2d3a"/><ellipse cx="100" cy="133" rx="5" ry="3" fill="#ff8a9a"/>` : `<path d="M100,121 L100,125 M90,124 Q95,131 100,125 Q105,131 110,124" fill="none" stroke="#2a1d18" stroke-width="2.6" stroke-linecap="round"/>`);
+    if (kind === "cat" || kind === "fox") p.push(`<path d="M74,118 L52,114 M74,124 L52,128 M126,118 L148,114 M126,124 L148,128" stroke="${avMix(fur, -.5)}" stroke-width="1.8" stroke-linecap="round"/>`); }
+  else { p.push(`<path d="M98,114 Q100,116 102,114" fill="none" stroke="${avMix(sk, -.35)}" stroke-width="2" stroke-linecap="round"/>`);
+    p.push(a.mouth === "open" ? `<path d="M88,122 Q100,140 112,122 Z" fill="#9b2d3a"/><ellipse cx="100" cy="132" rx="6" ry="3.4" fill="#ff8a9a"/><path d="M90,123 L110,123" stroke="#fff" stroke-width="2.6"/>`
+      : a.mouth === "small" ? `<path d="M95,124 Q100,128 105,124" fill="none" stroke="#9b3b3b" stroke-width="2.6" stroke-linecap="round"/>`
+        : `<path d="M88,121 Q100,133 112,121" fill="none" stroke="#9b3b3b" stroke-width="3" stroke-linecap="round"/>`); }
+  // hair in front (humans)
+  const bang = `<path d="M38,100 C30,30 70,22 100,22 C130,22 170,30 162,100 C158,78 150,64 140,58 C128,72 110,74 100,62 C90,74 72,72 60,58 C50,64 42,78 38,100 Z" ${F(hc)}/>`;
+  const HF = { short: `<path d="M38,98 C30,30 68,20 100,20 C132,20 170,30 162,98 C158,76 150,62 142,56 C130,68 112,70 98,58 C88,70 70,72 56,72 C48,80 42,88 38,98 Z" ${F(hc)}/>`,
+    long: bang + `<path d="M42,90 C36,120 38,150 44,168 L54,166 C50,140 50,114 52,94 Z M158,90 C164,120 162,150 156,168 L146,166 C150,140 150,114 148,94 Z" fill="${G(hc)}"/>`,
+    bob: bang, ponytail: bang + `<circle cx="146" cy="52" r="7" ${F(hatc)}/>`, pigtails: bang, bun: bang + `<rect x="88" y="34" width="24" height="7" rx="3" fill="${hatc}"/>`,
+    spiky: `<path d="M38,100 L30,70 L44,72 L36,40 L56,50 L56,16 L76,36 L88,4 L100,30 L114,4 L124,36 L144,16 L144,50 L164,40 L156,72 L170,70 L162,100 C156,80 146,68 138,62 L128,76 L116,62 L100,78 L86,62 L72,76 L62,62 C54,68 44,80 38,100 Z" ${F(hc)}/>`,
+    curly: `<ellipse cx="100" cy="52" rx="58" ry="30" ${F(hc)}/>` + [[44, 76, 15], [56, 50, 18], [80, 34, 19], [120, 34, 19], [144, 50, 18], [156, 76, 15], [100, 40, 17]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${G(hc)}"/>`).join(""),
+    afro: `<path d="M42,94 C36,48 64,26 100,26 C136,26 164,48 158,94 C150,70 128,62 100,62 C72,62 50,70 42,94 Z" fill="${G(hc)}"/>` };
+  if (!ani) p.push(HF[a.hair] || HF.short);
   // glasses
-  if (a.glasses === "glasses") p.push(`<circle cx="82" cy="102" r="13.5" fill="#ffffff22" stroke="#2b2b2b" stroke-width="3.4"/><circle cx="118" cy="102" r="13.5" fill="#ffffff22" stroke="#2b2b2b" stroke-width="3.4"/><path d="M95.5,100 Q100,96 104.5,100 M68.5,100 L54,96 M131.5,100 L146,96" fill="none" stroke="#2b2b2b" stroke-width="3"/>`);
-  if (a.glasses === "sunglasses") p.push(`<rect x="66" y="92" width="31" height="22" rx="9" fill="#1d1d22" stroke="#111" stroke-width="2.5"/><rect x="103" y="92" width="31" height="22" rx="9" fill="#1d1d22" stroke="#111" stroke-width="2.5"/><path d="M71,97 L80,97 M108,97 L117,97" stroke="#ffffff66" stroke-width="2.5" stroke-linecap="round"/><path d="M97,100 L103,100 M66,98 L54,95 M134,98 L146,95" stroke="#111" stroke-width="3"/>`);
-  // hats
-  if (a.hat === "cap") p.push(`<path d="M52,76 C52,28 148,28 148,76 Z" fill="${G(hatc)}" ${ol}/><path d="M48,76 Q100,66 152,76 Q154,88 100,86 Q46,88 48,76 Z" fill="${avMix(hatc, -.22)}" ${ol}/><circle cx="100" cy="36" r="4" fill="${avMix(hatc, -.3)}"/>`);
-  if (a.hat === "beanie") p.push(`<path d="M50,82 C48,22 152,22 150,82 Z" fill="${G(hatc)}" ${ol}/><rect x="47" y="68" width="106" height="18" rx="9" fill="${avMix(hatc, -.18)}" ${ol}/><circle cx="100" cy="22" r="11" fill="${avMix(hatc, .35)}" ${ol}/>`);
-  if (a.hat === "bow") p.push(`<path d="M128,50 L108,36 L110,62 Z M128,50 L148,36 L146,62 Z" fill="${G(hatc)}" ${ol}/><circle cx="128" cy="50" r="6" fill="${avMix(hatc, -.2)}"/>`);
-  if (a.hat === "crown") p.push(`<path d="M62,64 L60,26 L80,44 L100,18 L120,44 L140,26 L138,64 Z" fill="${G("#F2C230")}" stroke="#b8860b" stroke-width="1.6"/><circle cx="100" cy="50" r="5" fill="#e53935"/><circle cx="78" cy="54" r="3.6" fill="#1e6fe0"/><circle cx="122" cy="54" r="3.6" fill="#43a047"/>`);
+  if (a.glasses === "glasses") p.push(`<circle cx="76" cy="100" r="18" fill="#ffffff22" stroke="#2b2b2b" stroke-width="3.6"/><circle cx="124" cy="100" r="18" fill="#ffffff22" stroke="#2b2b2b" stroke-width="3.6"/><path d="M94,98 Q100,94 106,98 M58,98 L42,94 M142,98 L158,94" fill="none" stroke="#2b2b2b" stroke-width="3.2"/>`);
+  if (a.glasses === "sunglasses") p.push(`<rect x="56" y="88" width="38" height="26" rx="11" fill="#1d1d22" stroke="#111" stroke-width="2.6"/><rect x="106" y="88" width="38" height="26" rx="11" fill="#1d1d22" stroke="#111" stroke-width="2.6"/><path d="M62,94 L74,94 M112,94 L124,94" stroke="#ffffff77" stroke-width="3" stroke-linecap="round"/><path d="M94,98 L106,98 M56,96 L42,92 M144,96 L158,92" stroke="#111" stroke-width="3.2"/>`);
+  // hats (sit higher on animals with ears)
+  const hy = ani && kind !== "dog" ? -6 : 0, T = s => `<g transform="translate(0 ${hy})">${s}</g>`;
+  if (a.hat === "cap") p.push(T(`<path d="M42,70 C42,6 158,6 158,70 Z" ${F(hatc)}/><path d="M38,70 Q100,58 162,70 Q164,84 100,82 Q36,84 38,70 Z" ${F(avMix(hatc, -.2))}/><circle cx="100" cy="14" r="5" fill="${avMix(hatc, -.35)}"/>`));
+  if (a.hat === "beanie") p.push(T(`<path d="M40,78 C38,2 162,2 160,78 Z" ${F(hatc)}/><rect x="36" y="62" width="128" height="20" rx="10" ${F(avMix(hatc, -.15))}/><circle cx="100" cy="2" r="13" ${F(avMix(hatc, .35))}/>`));
+  if (a.hat === "bow") p.push(T(`<path d="M138,40 L114,24 L116,56 Z M138,40 L162,24 L160,56 Z" ${F(hatc)}/><circle cx="138" cy="40" r="7" ${F(avMix(hatc, -.2))}/>`));
+  if (a.hat === "crown") p.push(T(`<path d="M58,50 L56,6 L80,28 L100,-2 L120,28 L144,6 L142,50 Z" ${F("#F2C230")}/><circle cx="100" cy="36" r="6" fill="#e53935"/><circle cx="76" cy="40" r="4.2" fill="#1e6fe0"/><circle cx="124" cy="40" r="4.2" fill="#43a047"/>`));
   const vb = AV_VIEW[view] || view, [, , w, hh] = vb.split(" ").map(Number);
   return `<svg class="g-avsvg ${cls}" viewBox="${vb}" style="aspect-ratio:${w}/${hh}" xmlns="http://www.w3.org/2000/svg"><defs>${defs.join("")}</defs>${p.join("")}</svg>`;
 }
 const avEl = (a, view, cls) => { const s = h("span", { class: "g-avwrap " + (cls || "") }); s.innerHTML = avSVG(a, view); return s; };
 
 /* ---------- dress-up room: every choice says its word ---------- */
-const AV_TABS = [["face", "🙂", "かお", "Face"], ["hair", "💇", "かみ", "Hair"], ["top", "👕", "ふく", "Tops"], ["bot", "👖", "ズボン・スカート", "Bottoms"], ["shoe", "👟", "くつ", "Shoes"], ["acc", "👓", "めがね・ぼうし", "Glasses & hats"]];
+const AV_TABS = [["kind", "🐱", "キャラ", "Character"], ["face", "🙂", "かお", "Face"], ["hair", "💇", "かみ", "Hair"], ["top", "👕", "ふく", "Tops"], ["bot", "👖", "ズボン・スカート", "Bottoms"], ["shoe", "👟", "くつ", "Shoes"], ["acc", "👓", "めがね・ぼうし", "Glasses & hats"]];
 function avKey(kind, id) { return kind + ":" + id; }
-function avPrice(kind, id) { if (kind === "hairC") return AVH[id]?.p || 0; if (kind === "item") return AVI[id]?.p || 0; return 0; }
+function avPrice(kind, id) { if (kind === "hairC") return AVH[id]?.p || 0; if (kind === "item") return AVI[id]?.p || 0; if (kind === "kind") return AVA[id]?.p || 0; if (kind === "pat") return AVP[id]?.p || 0; return 0; }
 function avOwned(kind, id) { const z = kz(); return !avPrice(kind, id) || z.avOwn[avKey(kind, id)]; }
 function avWordBar(ph, lang) {
   const bar = h("div", { class: "g-avword" });
@@ -1799,7 +1869,7 @@ function avWordBar(ph, lang) {
   bar.append(h("button", { class: "g-btn small", onclick: () => { unlockAudio(); say(ph[lang], lang); } }, "🔊"), h("div", {}, h("div", { class: "g-kword" }, ph[lang]), h("div", { class: "rd" }, reading(ph, lang)), S.mine !== lang ? h("div", { class: "g-muted" }, ph[S.mine] || "") : null));
   return bar;
 }
-function wardrobe(tab = "face", last = null) {
+function wardrobe(tab = "kind", last = null) {
   stopTimer(); top(); unlockAudio(); const z = kz(), a = myAv(), lang = S.target;
   const heard = ph => { if (!ph) return; const k = lang + "|" + ph[lang]; fetchKana([ph], lang); say(ph[lang], lang); if (!z.avHeard[k]) { z.avHeard[k] = 1; earn(2); } };
   const set = (patch, slot, kind, id, el) => {
@@ -1813,17 +1883,22 @@ function wardrobe(tab = "face", last = null) {
   const thumb = (patch, view) => avEl({ ...a, ...patch }, view);
   const sw = (hex, on, onclick, price) => h("button", { class: "g-sw" + (on ? " on" : "") + (price ? " lock" : ""), style: `--c:${hex}`, onclick }, price ? h("span", {}, "🪙") : null);
   const grid = (...k) => h("div", { class: "g-avgrid" }, ...k), row = (...k) => h("div", { class: "g-swrow" }, ...k), sub = t => h("div", { class: "g-h sub" }, t);
-  const W = id => (AVI[id] || AVS[id] || {})[lang] || "";
+  const W = id => (AVI[id] || AVS[id] || {})[lang] || "", W2 = o => o[lang] || o.en || "";
   const panel = h("div", { class: "g-card" });
-  if (tab === "face") panel.append(sub(T("はだの いろ", "Skin")), row(...AVSKIN.map((hex, i) => sw(hex, a.skin === i, () => set({ skin: i })))),
+  const ani = a.kind && a.kind !== "human";
+  if (tab === "kind") panel.append(sub(T("だれに なる？", "Who are you?")), grid(...Object.keys(AVA).map(k => tile(k === "human" ? T("ひと", "person") : W2(AVA[k]), thumb({ kind: k, hat: "", ...(k !== "human" && AVA[k].fur && !ani ? { hairC: AVA[k].fur } : {}) }, "head"), a.kind === k,
+      () => set({ kind: k, ...(k !== "human" && AVA[k].fur && !ani ? { hairC: AVA[k].fur } : {}) }, k === "human" ? null : "kind", "kind", k), avOwned("kind", k) ? 0 : AVA[k].p))),
+    ani && !AVA[a.kind].nocolor ? sub(T("けの いろ", "Fur color")) : null, ani && !AVA[a.kind].nocolor ? row(...Object.keys(AVH).map(c => sw(AVH[c].hex, a.hairC === c, () => set({ hairC: c }, "kind", "hairC", c), avOwned("hairC", c) ? 0 : AVH[c].p))) : null);
+  if (tab === "face") panel.append(ani ? null : sub(T("はだの いろ", "Skin")), ani ? null : row(...AVSKIN.map((hex, i) => sw(hex, a.skin === i, () => set({ skin: i })))),
     sub(T("め", "Eyes")), grid(...AV_EYES.map(e => tile("", thumb({ eye: e }, "face"), a.eye === e, () => set({ eye: e })))),
     sub(T("めの いろ", "Eye color")), row(...Object.keys(AVE).map(c => sw(AVE[c].hex, a.eyeC === c, () => set({ eyeC: c }, "eyeC")))),
     sub(T("くち", "Mouth")), grid(...AV_MOUTH.map(m => tile("", thumb({ mouth: m }, "face"), a.mouth === m, () => set({ mouth: m })))));
-  if (tab === "hair") panel.append(sub(T("かみがた", "Hairstyle")), grid(...Object.keys(AVS).map(s => tile(AVS[s][lang], thumb({ hair: s, hat: "" }, "head"), a.hair === s, () => set({ hair: s }, "hair")))),
+  if (tab === "hair" && ani) panel.append(h("div", { class: "g-muted" }, T("どうぶつの ときは 「キャラ」で けの いろを かえられるよ", "Animals change fur color in the Character tab")));
+  if (tab === "hair" && !ani) panel.append(sub(T("かみがた", "Hairstyle")), grid(...Object.keys(AVS).map(s => tile(AVS[s][lang], thumb({ hair: s, hat: "" }, "head"), a.hair === s, () => set({ hair: s }, "hair")))),
     sub(T("かみの いろ（そめる）", "Hair color (dye it!)")), row(...Object.keys(AVH).map(c => sw(AVH[c].hex, a.hairC === c, () => set({ hairC: c }, "hairC", "hairC", c), avOwned("hairC", c) ? 0 : AVH[c].p))));
   const itemTab = (slot, view) => { panel.append(sub(T("しゅるい", "Kind")), grid(...AV_LIST[slot].map(id => tile(W(id), thumb({ [slot]: id }, id === "dress" ? "dress" : view), a[slot] === id, () => set({ [slot]: id }, slot, "item", id), avOwned("item", id) ? 0 : AVI[id].p))),
     sub(T("いろ", "Color")), row(...AV_COLS.map(c => sw(AVC[c].hex, a[slot + "C"] === c, () => set({ [slot + "C"]: c }, slot))))); };
-  if (tab === "top") itemTab("top", "top");
+  if (tab === "top") { itemTab("top", "top"); if (a.top === "kimono") panel.append(sub(T("もよう", "Pattern")), grid(...Object.keys(AVP).map(pt => tile(pt === "plain" ? T("むじ", "plain") : W2(AVP[pt]), thumb({ pat: pt }, "top"), a.pat === pt, () => set({ pat: pt }, "pat", "pat", pt), avOwned("pat", pt) ? 0 : AVP[pt].p)))); }
   if (tab === "bot") { if (a.top === "dress") panel.append(h("div", { class: "g-muted" }, T("ワンピースの ときは いらないよ。ふくを かえると えらべるよ", "Not needed with a dress"))); else itemTab("bot", "bot"); }
   if (tab === "shoe") itemTab("shoe", "shoe");
   if (tab === "acc") { panel.append(sub(T("めがね", "Glasses")), grid(...AV_LIST.glasses.map(id => tile(id ? W(id) : T("なし", "none"), thumb({ glasses: id, hat: "" }, "head"), a.glasses === id, () => set({ glasses: id }, id ? "glasses" : null, id ? "item" : null, id), id && !avOwned("item", id) ? AVI[id].p : 0))),
@@ -1839,17 +1914,18 @@ function wardrobe(tab = "face", last = null) {
 /* ---------- the clothes shop: hear the order, dress the customer ---------- */
 const AV_SHOP_N = 5;
 function avRandom() { const r = { ...AV_DEF, skin: Math.floor(Math.random() * AVSKIN.length), eye: pick(AV_EYES.slice(0, 3)), eyeC: pick(Object.keys(AVE)), mouth: pick(AV_MOUTH), hair: pick(Object.keys(AVS)), hairC: pick(["black", "brown", "blonde", "red", "black", "brown"]),
-  top: pick(["tee", "tee", "sweater", "hoodie", "dress"]), topC: pick(AV_COLS), bot: pick(AV_LIST.bot), botC: pick(AV_COLS), shoe: "sneakers", shoeC: pick(AV_COLS) }; return r; }
+  top: pick(["tee", "tee", "sweater", "hoodie", "dress"]), topC: pick(AV_COLS), bot: pick(AV_LIST.bot), botC: pick(AV_COLS), shoe: "sneakers", shoeC: pick(AV_COLS) };
+  r.kind = pick(["human", "human", "human", "cat", "dog", "rabbit", "bear", "panda", "fox"]); if (r.kind !== "human" && AVA[r.kind].fur) r.hairC = AVA[r.kind].fur; return r; }
 // what a customer can ask for at each level (lv = orders done)
 function avRequest(c, lv, used) {
   const kinds = lv < 4 ? ["topC"] : lv < 8 ? ["topC", "shoeC", "botC", "top"] : lv < 16 ? ["topC", "shoeC", "botC", "top", "shoe", "hairC", "glasses"] : ["topC", "shoeC", "botC", "top", "shoe", "bot", "hairC", "glasses", "hat", "hatC"];
-  const ok = kinds.filter(k => !used.includes(k.replace(/C$/, "")) && !(k === "hairC" && used.includes("hair")) && !(c.top === "dress" && k.startsWith("bot")) && !(k === "hatC" && (!c.hat || AVI[c.hat].nocolor)));
+  const ok = kinds.filter(k => !used.includes(k.replace(/C$/, "")) && !(k === "hairC" && used.includes("hair")) && !(c.top === "dress" && k.startsWith("bot")) && !(k === "hatC" && (!c.hat || AVI[c.hat].nocolor)) && !(k === "hairC" && c.kind === "panda"));
   const k = pick(ok); let vals, slot = k.replace(/C$/, "");
   if (k === "topC" || k === "botC" || k === "shoeC" || k === "hatC") vals = AV_COLS;
   else if (k === "hairC") { vals = ["black", "brown", "blonde", "red", "pink", "blue", "purple", "green", "silver"]; slot = "hairC"; }
   else if (k === "glasses") { vals = ["glasses", "sunglasses"]; }
   else if (k === "hat") vals = ["cap", "beanie", "bow", "crown"];
-  else vals = AV_LIST[k].filter(v => !(k === "top" && v === "dress"));
+  else vals = AV_LIST[k].filter(v => !(k === "top" && (v === "dress" || v === "kimono")));
   const cur = c[k], want = pick(vals.filter(v => v !== cur));
   return { k, slot: k.replace(/C$/, ""), want, opts: shuffle([want, ...shuffle(vals.filter(v => v !== want)).slice(0, 2)]) };
 }
