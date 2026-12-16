@@ -379,6 +379,33 @@ body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{a
 .g-big.spin{display:inline-block;animation:gSpin 1.4s linear infinite}
 @keyframes gSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.g-fmbig,.g-fmshut .g-fmav,.g-fmshut .g-fmg,.g-onwait,.g-big.spin,.g-fmstars i.on,.g-fmsay{animation:none}}
+ .g-w3{position:fixed;inset:0;z-index:60;background:#9FD8FF;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.g-w3cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g-w3top{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.g-w3pill{pointer-events:auto;background:rgba(255,255,255,.94);border-radius:999px;padding:10px 14px;font-weight:900;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.15);white-space:nowrap}
+.g-w3pill.pop{animation:gW3pop .35s}
+@keyframes gW3pop{50%{transform:scale(1.25)}}
+.g-w3q{flex:1;min-width:0;pointer-events:auto;background:#fff;border-radius:18px;padding:7px 9px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.15);border:3px solid #FFD54F;line-height:1.25}
+.g-w3q .w{font-size:24px;font-weight:900;color:#E65100}
+.g-w3q .rd{font-size:13px;color:#777}
+.g-w3q .tip{font-size:13px;font-weight:800;color:#4A3B33}
+.g-w3b{pointer-events:auto;flex:none;border:0;border-radius:50%;width:46px;height:46px;font-size:21px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.g-w3q .g-w3b{background:#FFF3C4;box-shadow:0 3px 0 #E0B53A}
+.g-w3jump{position:absolute;right:22px;bottom:calc(34px + env(safe-area-inset-bottom,0px));width:98px;height:98px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#FFF59D,#FFB300);box-shadow:0 7px 0 #C67C00,0 10px 20px rgba(0,0,0,.25);font-size:19px;font-weight:900;color:#5D3A00;touch-action:none}
+.g-w3jump.on{transform:translateY(5px);box-shadow:0 2px 0 #C67C00}
+.g-w3act{position:absolute;right:14px;bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width:62vw;border:3px solid #fff;border-radius:999px;padding:13px 18px;font-size:17px;font-weight:900;background:#FF7043;color:#fff;box-shadow:0 5px 0 #BF360C;display:none}
+.g-w3act.on{display:block;animation:gOnPop .3s}
+.g-w3stick{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.3);border:3px solid rgba(255,255,255,.85);pointer-events:none;transform:translate(-50%,-50%)}
+.g-w3knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.g-w3hint{position:absolute;left:14px;right:140px;bottom:calc(22px + env(safe-area-inset-bottom,0px));color:#fff;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.5);pointer-events:none;font-size:13px}
+.g-w3fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.g-w3fade.on{opacity:1}
+.g-w3big{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-size:38px;font-weight:900;color:#fff;-webkit-text-stroke:2px #E65100;text-shadow:0 4px 0 #E65100;pointer-events:none;white-space:nowrap;animation:gW3big 1.5s forwards}
+@keyframes gW3big{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.15);opacity:1}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.g-w3sheet{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-height:82vh;overflow:auto;animation:gOnPop .25s}
+.g-w3load{height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.g-w3load .g-big{animation:gSpin 2s linear infinite}
+@media (prefers-reduced-motion:reduce){.g-w3big,.g-w3pill.pop,.g-w3load .g-big{animation:none}}
 </style>
 </head>
 <body>
@@ -849,7 +876,7 @@ function sceneEl(i = cur()) {
 /* ---------- home ---------- */
 function home() {
   if (ON) onLeave();
-  if (S.kids) return kidsTown();
+  if (S.kids) return window.__forceTown ? kidsTown() : kidsWorld();
   newDay(); top();
   const i = cur(), due = dueList().filter(d => d.lang === S.target).length;
   const langRow = h("div", { class: "g-card" },
@@ -1960,6 +1987,19 @@ const TDECOR = (() => { let s = 7; const r = () => (s = (s * 9301 + 49297) % 233
   for (let k = 0; k < 46; k++) { const x = 30 + r() * (TOWN_W - 60), y = 30 + r() * (TOWN_H - 60);
     if (PLACES.some(p => Math.hypot(p.x - x, p.y - y) < 130) || Math.abs(x - 500) < 60) continue;
     out.push({ x, y, e: ["🌳", "🌲", "🌷", "🌻", "🍄", "🪨", "🌼"][Math.floor(r() * 7)] }); } return out; })();
+let W3 = null, w3tok = 0;
+async function kidsWorld() {   // the 3D island: walk, jump, word obstacle course, gates to every other game
+  newDay(); top(); stopTimer(); unlockAudio(); kz(); fetchKana(KW, S.target);
+  const tok = ++w3tok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, "🏝"), h("b", {}, T("しまへ いくよ…", "Going to the island…")));
+  screen(load);
+  try { W3 = W3 || await import("./world3d.js?v=1"); } catch (e) { return document.body.contains(load) ? kidsTown() : null; }
+  if (tok !== w3tok || !document.body.contains(load)) return;
+  const enter = id => { if (id === "dress") return wardrobe(); if (id === "boutique") return avShop(); if (id === "words") return kidsWords(); kidsRound(id); };
+  const ok = W3.startWorld({ h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, puu, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
+    AVSKIN, AVC, AVH, AVE, AVP, avMix, places: PLACES, enter, restart: kidsWorld, town: kidsTown, words: kidsWords, wardrobe: () => wardrobe(),
+    grown: () => { S.kids = false; save(); home(); } });
+  if (ok === false) kidsTown();
+}
 let TW = null;
 function townSpots(n) {   // free spots for word things, away from buildings and from each other
   const out = []; let tries = 0;
