@@ -1835,8 +1835,39 @@ function kidsFamily() {
    Everyone who finds it gets a star; the first one also gets a crown. Nobody loses.
    No names, no chat: players are shown by their character only, and can send 6 stamps.
    ===================================================================== */
-const ROOMS_URL = (() => { try { return localStorage.getItem("t4-rooms") || "wss://talk4-rooms.ancient-pine-270e.workers.dev"; } catch { return "wss://talk4-rooms.ancient-pine-270e.workers.dev"; } })();
-const ROOMS_ON = false || (() => { try { return !!localStorage.getItem("t4-rooms"); } catch { return false; } })();   // turned on once the room server is live
+const ROOMS_URL = (() => { try { return localStorage.getItem("t4-rooms") || "https://talk4-rooms.ancient-pine-270e.workers.dev"; } catch { return "https://talk4-rooms.ancient-pine-270e.workers.dev"; } })();
+// Room link over plain HTTPS: acts like a WebSocket (send / onmessage / onclose / close) but asks the server every 0.7s.
+class RoomLink {
+  constructor(code, create) {
+    this.url = `${ROOMS_URL}/r/${code}`; this.readyState = 0; this.after = 0; this.fails = 0; this.busy = false; this.q = [];
+    this.onmessage = null; this.onclose = null; this.onopen = null;
+    this.post({ op: "join", create: !!create }).then(r => {
+      if (this.readyState === 3) { if (r && r.tok) this.post({ op: "bye", p: r.p, tok: r.tok }).catch(() => {}); return; }
+      if (!r || r.err) { this.emit({ t: "err", e: (r && r.err) || "net" }); return this.end(); }
+      this.p = r.p; this.tok = r.tok; this.readyState = 1; this.onopen?.(); this.take(r);
+      this.timer = setInterval(() => this.poll(), 700);
+    }).catch(() => this.end());
+  }
+  post(body) { return fetch(this.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body), cache: "no-store" }).then(r => r.json()); }
+  emit(m) { try { this.onmessage?.({ data: JSON.stringify(m) }); } catch {} }
+  take(r) {
+    if (this.readyState !== 1 || !r) return;
+    if (r.gone) return this.end();
+    for (const e of r.ev || []) if (e.s > this.after) { this.after = e.s; this.emit(e.m); if (this.readyState !== 1) return; }
+    if (r.after > this.after) this.after = r.after;
+  }
+  call(body) {
+    this.busy = true;
+    return this.post({ ...body, p: this.p, tok: this.tok, after: this.after })
+      .then(r => { this.fails = 0; this.take(r); }, () => { if (++this.fails >= 9) this.end(); })
+      .finally(() => { this.busy = false; const m = this.q.shift(); if (m && this.readyState === 1) this.call({ op: "send", m }); });
+  }
+  poll() { if (this.readyState === 1 && !this.busy) this.call({ op: "poll" }); }
+  send(str) { if (this.readyState !== 1) return; let m; try { m = JSON.parse(str); } catch { return; } if (this.busy) this.q.push(m); else this.call({ op: "send", m }); }
+  end() { if (this.readyState === 3) return; this.readyState = 3; clearInterval(this.timer); this.onclose?.(); }
+  close() { if (this.readyState === 3) return; const was = this.readyState; this.readyState = 3; clearInterval(this.timer); if (was === 1) this.post({ op: "bye", p: this.p, tok: this.tok }).catch(() => {}); }
+}
+const ROOMS_ON = true;   // room server talk4-rooms is live (D1)
 const ON_STAMPS = ["👍", "🎉", "😆", "😮", "❤️", "💪"];
 const ON_COL = ["#ff7a59", "#3b82d6", "#3e9e62", "#a35bd6"];
 let ON = null;
@@ -1871,7 +1902,7 @@ function onConnect(code, tries = 0) {
   onLeave();
   const create = !code; if (create) code = String(1000 + Math.floor(Math.random() * 9000));
   screen(h("div", { class: "g-card center" }, h("div", { class: "g-big spin" }, "🌐"), h("div", { class: "g-h" }, T("つないでいるよ…", "Connecting…"))), btn(T("◀ やめる", "◀ Cancel"), "", () => { onLeave(); kidsOnline(); }));
-  let ws; try { ws = new WebSocket(`${ROOMS_URL}/room/${code}${create ? "?create=1" : ""}`); } catch { return onFail("net"); }
+  let ws; try { ws = new RoomLink(code, create); } catch { return onFail("net"); }
   const me = ON = { ws, code, p: -1, host: -1, pl: [], st: "lobby", sc: [], coins: 0, q: null, gotR: -1, firstToday: !S.daily.kids, bye: false };
   const tmo = setTimeout(() => { if (ON === me && me.p < 0) { onLeave(); onFail("net"); } }, 9000);
   ws.onmessage = e => { if (ON !== me) return; let m; try { m = JSON.parse(e.data); } catch { return; }
