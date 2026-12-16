@@ -310,6 +310,33 @@ body.still .g-thing,body.still .g-me.go .g-ava{animation:none}
 [hidden]{display:none!important}
 @keyframes coin{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
 .g-coinfly{position:fixed;z-index:55;font-size:22px;font-weight:900;color:#B88400;animation:coin 1s forwards;pointer-events:none}
+.g-tstage{position:relative;border-radius:22px;padding:30px 8px 10px;background:radial-gradient(ellipse at 50% 0%,#fff7c2 0,#ffe08a 35%,transparent 70%),linear-gradient(#8fd3ff,#c9ecff 55%,#ffd59e 56%,#f5b86b);overflow:hidden;box-shadow:inset 0 -10px 0 #d99a4e}
+.g-tlights{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:16px;letter-spacing:14px;animation:gTw 1.2s steps(2) infinite}
+@keyframes gTw{50%{opacity:.55}}
+.g-tbub{position:relative;margin:0 auto 6px;max-width:86%;background:#fff;border-radius:18px;padding:8px 12px;font-weight:700;text-align:center;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.g-tbub:after{content:"";position:absolute;right:16%;bottom:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.g-trow{display:flex;align-items:flex-end;justify-content:space-between;gap:4px}
+.g-tme .g-avsvg,.g-tfr .g-avsvg{height:150px}
+.g-tme .g-avsvg{transform:scaleX(-1)}
+.g-tpic{font-size:78px;line-height:1;background:#fff;border:4px solid #ffcf4a;border-radius:26px;width:118px;height:118px;margin-bottom:22px;animation:gHop 1.6s ease-in-out infinite;box-shadow:0 6px 0 #e7a925}
+.g-tpic.win{animation:gGlow .5s ease-in-out 3;border-color:#5ccf7a;box-shadow:0 6px 0 #33a457}
+.jump{animation:gHop .4s ease-in-out 3}
+.tilt{transform:rotate(-12deg);transition:transform .2s}
+.g-tword{text-align:center;margin:10px 0 4px}
+.g-tword .g-kword{font-size:40px;font-weight:800}
+.g-tword .rd{font-size:20px;color:#b06a00}
+.g-center{display:flex;justify-content:center}
+.g-tmic{width:128px;height:128px;border-radius:50%;border:none;background:linear-gradient(#ff7a8a,#ff4d6d);color:#fff;font-size:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 0 #c72c4a,0 0 0 8px rgba(255,77,109,.18);animation:gGlow 1.4s ease-in-out infinite}
+.g-tmic small{font-size:14px;font-weight:700}
+.g-tmic.on{background:linear-gradient(#ff5252,#d50000);animation:gRing 1s ease-out infinite}
+.g-tmic.copy{background:linear-gradient(#7ad97a,#38b55a);box-shadow:0 8px 0 #22863f,0 0 0 8px rgba(56,181,90,.18)}
+@keyframes gRing{0%{box-shadow:0 8px 0 #9b0000,0 0 0 0 rgba(255,0,0,.45)}100%{box-shadow:0 8px 0 #9b0000,0 0 0 28px rgba(255,0,0,0)}}
+.g-tmsg{text-align:center;font-weight:700;font-size:17px;min-height:46px;margin:12px 0 4px}
+.g-conf{position:fixed;font-size:30px;pointer-events:none;z-index:70;animation:gConf 1.2s ease-out forwards}
+@keyframes gConf{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(200deg);opacity:0}}
+.g-tend .g-avsvg{height:150px}
+.w-talk{background:linear-gradient(135deg,#ffe3ec,#fff3c4)}
+body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{animation:none}
 </style>
 </head>
 <body>
@@ -1249,6 +1276,7 @@ const BABY = ["👶", "🧒", "👦", "🧑", "🦸"], BABY_NEED = 8;
 const QPATH = ["🏠", "🌲", "🌲", "🌉", "🍄", "🏔", "🏰", "🐲"];
 const ZFAR = 6;
 const WORLDS = [
+  { id: "talk", icon: "🎤", name: { ja: "おしゃべり ステージ", en: "Talking stage" }, sub: { ja: "こえに だして いってみよう", en: "Say the words out loud" }, run: () => kidsTalk() },
   { id: "memory", icon: "🃏", name: { ja: "えあわせ", en: "Picture match" }, sub: { ja: "えと ことばを そろえよう", en: "Match pictures and words" }, run: () => kidsMemory() },
   { id: "baby", icon: "🍼", name: { ja: "こそだて", en: "Raise a baby" }, sub: { ja: "いわれた ものを あげて そだてよう", en: "Give what the baby asks for" }, cats: ["food", "thing"],
     stage(G) { const b = kz().baby, lv = Math.min(BABY.length - 1, Math.floor(b.xp / BABY_NEED)), cur = b.xp % BABY_NEED;
@@ -1523,6 +1551,105 @@ function kidsMemory() {
 }
 
 
+/* ---------- Speaking stage: the child says the word, the phone listens ---------- */
+const SR_LOC = { en: "en-US", zh: "zh-CN", ru: "ru-RU", ko: "ko-KR", ja: "ja-JP", ka: "ka-GE" };
+const TALK_FR = ["cat", "dog", "rabbit", "bear", "panda", "fox"];
+const TALK_NM = { cat: "ミミ", dog: "ポチ", rabbit: "ピョン", bear: "クマタ", panda: "パンパン", fox: "コン" };
+const TALK_YAY = { en: ["Great!", "Awesome!", "Perfect!", "Super!", "Yes!"], zh: ["太棒了！", "很好！"], ru: ["Молодец!", "Отлично!"], ko: ["잘했어!", "최고야!"], ja: ["すごい！", "じょうず！"], ka: ["ყოჩაღ!", "მშვენიერია!"] };
+const talkNorm = s => String(s || "").toLowerCase().normalize("NFKC").replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[\s.,!?¿¡'"’`~\-–—。、！？・ー]/g, "");
+function talkLev(a, b) { const m = a.length, n = b.length; if (!m || !n) return Math.max(m, n); let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+function talkMatch(heard, w, lang) {
+  const goals = [w[lang]]; if (lang === "ja") goals.push(w.ja, w.jr); if (w.c === "num") goals.push(w.e[0]); if (lang === "zh" && w.c === "num") goals.push(w.e[0]);
+  const G2 = goals.filter(Boolean).map(talkNorm);
+  return heard.some(hh => { const t = talkNorm(hh); if (!t) return false;
+    return G2.some(g => t === g || t.includes(g) || (t.length >= 2 && g.includes(t) && t.length >= g.length * .6) || (g.length >= 3 && 1 - talkLev(t, g) / Math.max(t.length, g.length) >= .6)); });
+}
+function talkConfetti(el) { const r = (el || document.body).getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + Math.min(r.height, 260) / 2;
+  for (let i = 0; i < 18; i++) { const a = Math.PI * 2 * i / 18 + Math.random() * .3, d = 110 + Math.random() * 90, f = h("div", { class: "g-conf" }, pick(["🎉", "⭐", "✨", "🎈", "💖", "🌟"]));
+    f.style.left = cx + "px"; f.style.top = cy + "px"; f.style.setProperty("--dx", Math.cos(a) * d + "px"); f.style.setProperty("--dy", Math.sin(a) * d - 40 + "px"); document.body.append(f); setTimeout(() => f.remove(), 1300); } }
+function kidsTalk() {
+  stopTimer(); unlockAudio(); kz();
+  const lang = S.target; S.kw = S.kw || {};
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let copyMode = !SR || !!S.kz.noMic;
+  const words = KW.map(w => [w, (S.kw[keyOf(w, lang)] || 0) + Math.random() * 2]).sort((a, b) => a[1] - b[1]).slice(0, KN).map(x => x[0]);
+  fetchKana(words, lang);
+  const frKind = pick(TALK_FR), fr = { ...AV_DEF, kind: frKind, hairC: AVA[frKind].fur || "black", top: pick(["tee", "hoodie"]), topC: pick(["red", "yellow", "green", "pink", "blue"]) };
+  const frName = TALK_NM[frKind], firstToday = !S.daily.kids;
+  let n = 0, ok = 0, coins = 0, combo = 0, rec = null, listening = false;
+  const hud = h("div", { class: "g-hud" });
+  const drawHud = () => { hud.innerHTML = ""; hud.append(h("span", {}, `🎤 ${Math.min(n + 1, words.length)}/${words.length}`), h("span", {}, "⭐".repeat(ok) || "　"), h("span", {}, `🪙 ${coins}`), h("button", { class: "g-btn small", onclick: () => { stopRec(); home(); } }, "🏘")); };
+  const stopRec = () => { try { rec?.abort(); } catch {} rec = null; listening = false; };
+  function q() {
+    if (n >= words.length) return end();
+    const w = words[n]; let tries = 0, done = false;
+    const sayW = slow => { unlockAudio(); say(w[lang], lang, slow); };
+    const me = avEl(myAv(), "full", "g-tme"), friend = avEl(fr, "full", "g-tfr");
+    const pic = h("button", { class: "g-tpic", onclick: () => sayW(false) }, w.e);
+    const bub = h("div", { class: "g-tbub" }, T(`${frName}「これ なんて いうの？」`, `${frName}: "What is this?"`));
+    const word = h("div", { class: "g-tword" }, h("div", { class: "g-kword" }, w[lang]), h("div", { class: "rd" }, reading(w, lang)));
+    const msg = h("div", { class: "g-tmsg" }, copyMode ? T("きいて まねして いってみよう！ いえたら 👍", "Listen, say it, then tap 👍") : T("🎤を おして おおきな こえで いってね！", "Tap 🎤 and say it out loud!"));
+    const mic = h("button", { class: "g-tmic" + (copyMode ? " copy" : "") }, copyMode ? "👍" : "🎤", h("small", {}, copyMode ? T("いえた！", "I said it!") : T("おして いう", "Tap & say")));
+    const stage = h("div", { class: "g-tstage" }, h("div", { class: "g-tlights" }, "💡💡💡💡💡"), bub, h("div", { class: "g-trow" }, me, pic, friend));
+    const acts = h("div", { class: "g-acts" }, btn(T("🔊 きく", "🔊 Listen"), "", () => sayW(false)), btn(T("🐢 ゆっくり", "🐢 Slow"), "", () => sayW(true)));
+    const react = (cls, ms = 900) => { [friend, me].forEach(x => { x.classList.remove("jump", "tilt"); void x.offsetWidth; x.classList.add(cls); }); setTimeout(() => [friend, me].forEach(x => x.classList.remove(cls)), ms); };
+    function win(heard) {
+      if (done) return; done = true; stopRec(); combo++; ok++;
+      const k = keyOf(w, lang); S.kw[k] = (S.kw[k] || 0) + 1;
+      let got = copyMode ? 5 : tries === 0 ? 15 : 10; if (firstToday) got *= 2; if (combo % 3 === 0) got += 10;
+      coins += got; earn(got, mic); beep("up"); vib?.(40); talkConfetti(pic); react("jump", 1200); pic.classList.add("win");
+      setTimeout(() => say(pick(TALK_YAY[lang] || TALK_YAY.en), lang), 350);
+      bub.textContent = pick(T([`${frName}「すごーい！ つたわったよ！」`, `${frName}「じょうず！ もういっかい ききたい！」`, `${frName}「やったー！ ばっちり！」`], [`${frName}: "Wow, I understood!"`, `${frName}: "So good!"`, `${frName}: "Yay, perfect!"`]));
+      msg.innerHTML = ""; msg.append(h("b", {}, combo >= 3 ? T(`🔥 ${combo}れんぞく！ +${got} 🪙`, `🔥 ${combo} in a row! +${got} 🪙`) : `+${got} 🪙`), ...(heard ? [h("div", { class: "g-muted" }, T(`きこえたよ：「${heard}」`, `I heard: "${heard}"`))] : []));
+      mic.replaceWith(btn(n + 1 >= words.length ? T("🏁 おしまい", "🏁 Finish") : T("つぎへ ▶", "Next ▶"), "main big", () => { n++; drawHud(); q(); }));
+      save(); drawHud();
+    }
+    function miss(heard) {
+      tries++; combo = 0; beep("ng"); react("tilt", 1000);
+      bub.textContent = tries >= 3 ? T(`${frName}「いっしょに いおう！ よく きいてね」`, `${frName}: "Let's say it together!"`) : pick(T([`${frName}「おしい！ もういっかい！」`, `${frName}「うーん？ もういっかい いって？」`], [`${frName}: "So close! Again!"`, `${frName}: "Hmm? Say it again?"`]));
+      msg.innerHTML = ""; msg.append(heard ? h("div", { class: "g-muted" }, T(`きこえたのは「${heard}」`, `I heard "${heard}"`)) : h("div", { class: "g-muted" }, T("きこえなかったよ。もうすこし おおきな こえで！", "I couldn't hear you. A bit louder!")));
+      setTimeout(() => sayW(tries >= 2), 700);
+      if (tries >= 3 && !acts.querySelector(".skip")) { const s = btn(T("つぎへ ▶", "Next ▶"), "skip", () => { if (done) return; done = true; stopRec(); earn(3, s); coins += 3; n++; drawHud(); q(); }); acts.append(s); }
+    }
+    function toCopy(why) { copyMode = true; if (why === "deny") { S.kz.noMic = 1; save(); }
+      toast(T("マイクが つかえないので、いえたら 👍 を おしてね", "No microphone, so tap 👍 after you say it"), 2600);
+      mic.className = "g-tmic copy"; mic.innerHTML = ""; mic.append("👍", h("small", {}, T("いえた！", "I said it!")));
+      msg.textContent = T("きいて まねして いってみよう！ いえたら 👍", "Listen, say it, then tap 👍"); }
+    mic.onclick = () => {
+      if (done) return; unlockAudio();
+      if (copyMode) return win("");
+      if (listening) { try { rec?.stop(); } catch {} return; }
+      try { speechSynthesis.cancel(); } catch {} try { playing?.stop?.(); } catch {}
+      let heardAny = false;
+      try { rec = new SR(); } catch { return toCopy(); }
+      rec.lang = SR_LOC[lang] || "en-US"; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+      rec.onresult = e => { heardAny = true; const alts = [...e.results[0]].map(a => a.transcript); if (talkMatch(alts, w, lang)) win(alts[0]); else miss(alts[0]); };
+      rec.onerror = e => { listening = false; mic.classList.remove("on");
+        if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") return toCopy(e.error === "not-allowed" ? "deny" : "");
+        if (e.error === "no-speech") { heardAny = true; miss(""); } };
+      rec.onend = () => { listening = false; mic.classList.remove("on"); !copyMode && mic.querySelector("small") && (mic.querySelector("small").textContent = T("おして いう", "Tap & say")); if (!heardAny && !done) miss(""); };
+      try { rec.start(); } catch { return toCopy(); }
+      listening = true; mic.classList.add("on"); mic.querySelector("small").textContent = T("きいてるよ…", "Listening…");
+      bub.textContent = T(`${frName}「どきどき… きいてるよ！」`, `${frName}: "I'm listening!"`);
+      setTimeout(() => { if (listening && rec) try { rec.stop(); } catch {} }, 7000);
+    };
+    screen(hud, stage, word, h("div", { class: "g-center" }, mic), msg, acts);
+    setTimeout(() => sayW(false), 400);
+  }
+  function end() {
+    stopRec(); S.daily.kids = (S.daily.kids || 0) + 1; save(); beep("up");
+    const stars = ok >= words.length ? 3 : ok >= words.length - 1 ? 2 : 1;
+    screen(h("div", { class: "g-card center g-tend" }, avEl(fr, "full", "g-tfr jump"), h("div", { class: "g-big" }, "⭐".repeat(stars) + "☆".repeat(3 - stars)),
+        h("div", { class: "g-h" }, ok >= words.length ? T(`${frName}と ぜんぶ おはなし できた！`, `You talked with ${frName}!`) : T("たくさん いえたね！", "You said so many words!")),
+        h("div", { class: "g-big coin" }, `+${coins} 🪙`),
+        h("div", { class: "g-kwgrid" }, ...words.map(w => h("button", { class: "g-kwT got", onclick: () => { unlockAudio(); say(w[lang], lang); } }, h("div", { class: "e" }, w.e), h("div", { class: "tx" }, w[lang]))))),
+      stars >= 2 ? luckyBox() : null, btn(T("🎤 もういっかい", "🎤 Play again"), "main big", kidsTalk), btn(T("🏘 まちに もどる", "🏘 Back to town"), "", home));
+    setTimeout(() => talkConfetti(document.querySelector(".g-tend")), 200);
+  }
+  drawHud(); q();
+}
+
 /* =====================================================================
    Kids town: walk your own character around a town (tap where to go).
    Things lying around say their name when you touch them; the quest voice asks you to find one.
@@ -1538,6 +1665,7 @@ const PLACES = [
   { id: "shop", icon: "🏪", x: 500, y: 1010, name: { ja: "オムライスやさん", en: "Omurice shop" } },
   { id: "dress", icon: "👗", x: 170, y: 1200, name: { ja: "きせかえ ハウス", en: "Dress-up house" } },
   { id: "boutique", icon: "🏬", x: 500, y: 760, name: { ja: "ふくやさん", en: "Clothes shop" } },
+  { id: "talk", icon: "🎤", x: 830, y: 500, name: { ja: "おしゃべり ステージ", en: "Talking stage" } },
   { id: "words", icon: "📖", x: 830, y: 1200, name: { ja: "ことば としょかん", en: "Word library" } },
 ];
 const TDECOR = (() => { let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280, out = [];
