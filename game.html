@@ -337,6 +337,48 @@ body.still .g-thing,body.still .g-me.go .g-ava{animation:none}
 .g-tend .g-avsvg{height:150px}
 .w-talk{background:linear-gradient(135deg,#ffe3ec,#fff3c4)}
 body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{animation:none}
+/* family gestures */
+.g-fmduo{display:flex;align-items:flex-end;justify-content:center;gap:10px}
+.g-fmduo .g-fmav{width:110px}.g-fmduo.sm .g-fmav{width:70px}
+.g-fmg{font-size:84px;line-height:1}.g-fmduo.sm .g-fmg{font-size:54px}
+.g-fmrules{text-align:left;margin:8px auto;padding-left:22px;max-width:320px;line-height:1.7}
+.g-fmteam{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px 12px;margin:6px 0;font-weight:800}
+.g-fmstars i{font-style:normal;font-size:20px;opacity:.45}.g-fmstars i.on{opacity:1;animation:gHop .5s}
+.g-fmshut .g-fmav,.g-fmshut .g-fmg{animation:gHop 1.2s ease-in-out infinite}
+.g-fmbig{font-size:110px;line-height:1.1;animation:gHop 1.4s ease-in-out infinite}
+.g-fmtip{margin-top:8px;background:#FFF4CC;border-radius:12px;padding:8px 10px;font-weight:700}
+.g-fmsay{width:100%;text-align:center;background:var(--mint);border-radius:16px;padding:8px;animation:gHop .6s}
+.g-pics.four{grid-template-columns:repeat(2,1fr)}
+.g-chip.big{font-size:34px;padding:4px 12px}
+.g-row.center{justify-content:center}
+.w-family{background:linear-gradient(135deg,#FFE3EC,#FFF4CC)}
+.w-online{background:linear-gradient(135deg,#DDF0FF,#E6FFF4)}
+/* play together online */
+.g-onnote{margin-top:10px;background:#EEF6FF;border-radius:12px;padding:8px 10px;font-size:14px;text-align:left}
+.g-oncode{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.g-oncode span{width:52px;height:64px;border:3px solid var(--line);border-radius:14px;font-size:38px;font-weight:900;display:flex;align-items:center;justify-content:center;background:var(--card)}
+.g-oncode span.on{border-color:var(--teal);color:var(--tealD)}
+.g-oncode.big span{width:62px;height:76px;font-size:46px;background:var(--mint)}
+.g-onpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:8px auto}
+.g-onkey{font-size:30px;font-weight:900;padding:14px 0;border-radius:18px;border:3px solid var(--line);background:var(--card);box-shadow:0 4px 0 var(--line)}
+.g-onkey:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.g-onkey.go{background:var(--teal);color:#fff;border-color:var(--tealD)}
+.g-onpl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.g-onp{position:relative;border:3px solid var(--pc,var(--line));border-radius:16px;background:var(--card);padding:4px 2px;text-align:center;min-height:96px}
+.g-onp.me{box-shadow:0 0 0 4px #FFC94A88}
+.g-onp.empty{border-style:dashed;display:flex;align-items:center;justify-content:center;opacity:.5}
+.g-onwait{font-size:26px;animation:gHop 1.2s infinite}
+.g-onav{display:block;width:62px;margin:0 auto}
+.g-ontag{font-size:12px;font-weight:800}.g-onsc{font-size:13px;font-weight:800}
+.g-onpop{position:absolute;left:50%;top:-6px;font-size:40px;transform:translateX(-50%);animation:gOnPop 1.6s ease-out forwards;pointer-events:none}
+@keyframes gOnPop{0%{transform:translate(-50%,10px) scale(.4);opacity:0}20%{transform:translate(-50%,-14px) scale(1.25);opacity:1}100%{transform:translate(-50%,-60px) scale(1);opacity:0}}
+.g-onstamps{display:flex;justify-content:center;gap:6px;margin:10px 0;flex-wrap:wrap}
+.g-onst{font-size:28px;border:2px solid var(--line);border-radius:999px;background:var(--card);width:50px;height:50px;padding:0}
+.g-onst:disabled{opacity:.4}
+.g-btn.off{opacity:.55}
+.g-big.spin{display:inline-block;animation:gSpin 1.4s linear infinite}
+@keyframes gSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.g-fmbig,.g-fmshut .g-fmav,.g-fmshut .g-fmg,.g-onwait,.g-big.spin,.g-fmstars i.on,.g-fmsay{animation:none}}
 </style>
 </head>
 <body>
@@ -806,6 +848,7 @@ function sceneEl(i = cur()) {
 
 /* ---------- home ---------- */
 function home() {
+  if (ON) onLeave();
   if (S.kids) return kidsTown();
   newDay(); top();
   const i = cur(), due = dueList().filter(d => d.lang === S.target).length;
@@ -1276,6 +1319,8 @@ const BABY = ["👶", "🧒", "👦", "🧑", "🦸"], BABY_NEED = 8;
 const QPATH = ["🏠", "🌲", "🌲", "🌉", "🍄", "🏔", "🏰", "🐲"];
 const ZFAR = 6;
 const WORLDS = [
+  { id: "family", icon: "🎭", name: { ja: "かぞく ジェスチャー", en: "Family gestures" }, sub: { ja: "1だいの スマホで かぞくと いっしょに", en: "Play with your family on one phone" }, run: () => kidsFamily() },
+  { id: "online", icon: "🌐", name: { ja: "みんなで あそぶ", en: "Play together" }, sub: { ja: "へやばんごうで ともだちと きょうそう", en: "Race friends with a room number" }, run: () => kidsOnline() },
   { id: "talk", icon: "🎤", name: { ja: "おしゃべり ステージ", en: "Talking stage" }, sub: { ja: "こえに だして いってみよう", en: "Say the words out loud" }, run: () => kidsTalk() },
   { id: "memory", icon: "🃏", name: { ja: "えあわせ", en: "Picture match" }, sub: { ja: "えと ことばを そろえよう", en: "Match pictures and words" }, run: () => kidsMemory() },
   { id: "baby", icon: "🍼", name: { ja: "こそだて", en: "Raise a baby" }, sub: { ja: "いわれた ものを あげて そだてよう", en: "Give what the baby asks for" }, cats: ["food", "thing"],
@@ -1651,6 +1696,246 @@ function kidsTalk() {
 }
 
 /* =====================================================================
+   Family gestures (one phone): one person secretly sees a card and acts it out with no voice,
+   the others tap the picture they think it is, then everyone says the word together.
+   Turns swap between the child and the grown-ups. It is one team: nobody can lose.
+   ===================================================================== */
+const FAM_N = 6;
+const FAM_GROWN = ["👩", "👨", "👵", "👴", "🧑"];
+const FAM_ACT = {   // a tip for how to act each kind of word
+  animal: { ja: "なきごえは なし！ うごきで まねしてね", en: "No sounds! Move like it" },
+  food: { ja: "たべる まね・かたちを てで つくってね", en: "Pretend to eat it, or make its shape with your hands" },
+  num: { ja: "ゆびで かずを みせてね", en: "Show the number with your fingers" },
+  thing: { ja: "つかう まねを してね", en: "Pretend to use it" },
+  color: { ja: "その いろの ものを ゆびさしてね", en: "Point at something that color" },
+};
+function kidsFamily() {
+  stopTimer(); unlockAudio(); kz(); S.kw = S.kw || {};
+  const lang = S.target, z = kz();
+  z.famG = z.famG || "👩";
+  const pool = KW.filter(w => ["animal", "food", "num", "thing"].includes(w.c));
+  const words = shuffle(pool.map(w => [w, (S.kw[keyOf(w, lang)] || 0) + Math.random() * 3]).sort((a, b) => a[1] - b[1]).slice(0, 14).map(x => x[0])).slice(0, FAM_N);
+  fetchKana(words, lang);
+  let n = 0, coins = 0, team = 0, firstToday = !S.daily.kids;
+  const kidAv = () => avEl(myAv(), "full", "g-fmav");
+  const grownEl = () => h("span", { class: "g-fmg" }, z.famG);
+  const actorIsKid = () => n % 2 === 1;   // the grown-up acts first, so the child guesses first
+  const meter = () => h("div", { class: "g-fmteam" + "" }, h("span", {}, T("かぞく チーム", "Family team")), h("span", { class: "g-fmstars" }, ...Array.from({ length: FAM_N }, (_, k) => h("i", { class: k < team ? "on" : "" }, k < team ? "⭐" : "☆"))));
+  const hud = () => h("div", { class: "g-hud" }, h("span", {}, `${Math.min(n + 1, FAM_N)}/${FAM_N}`), h("span", {}, "🎭 " + T("かぞく ジェスチャー", "Family gestures")), h("span", {}, `🪙 ${fmt(coins)}`), h("button", { class: "g-btn small", onclick: home }, "🏠"));
+
+  function intro() {
+    const pickG = h("div", { class: "g-row wrap center" }, ...FAM_GROWN.map(e => h("button", { class: "g-chip big" + (e === z.famG ? " on" : ""), onclick: () => { z.famG = e; save(); intro(); } }, e)));
+    screen(h("div", { class: "g-card center g-fmintro" },
+        h("div", { class: "g-fmduo" }, kidAv(), h("span", { class: "g-big" }, "🤝"), grownEl()),
+        h("div", { class: "g-h" }, T("🎭 かぞく ジェスチャー", "🎭 Family gestures")),
+        h("div", {}, T("1だいの スマホで みんなで あそぶよ。", "Everyone plays on one phone.")),
+        h("ol", { class: "g-fmrules" },
+          h("li", {}, T("ばんの ひとが こっそり カードを みる 👀", "The player whose turn it is peeks at a card 👀")),
+          h("li", {}, T("こえを ださずに ジェスチャーで つたえる 🙆", "Act it out with no voice 🙆")),
+          h("li", {}, T("ほかの ひとが えを タッチ！", "The others tap the picture!")),
+          h("li", {}, T("あたったら みんなで ことばを いう 🎉", "Got it? Everyone says the word together 🎉"))),
+        h("div", { class: "g-muted" }, T("まけは なし。みんなで ひとつの チームだよ。", "No losing. You are all one team.")),
+        h("div", { class: "g-h sub" }, T("おとなの キャラを えらんでね", "Pick the grown-up's face")), pickG),
+      btn(T("はじめる ▶", "Start ▶"), "main big", reveal), btn(T("🏘 まちに もどる", "🏘 Back to town"), "", home));
+  }
+  function reveal() {
+    if (n >= FAM_N) return end();
+    const w = words[n], kid = actorIsKid();
+    const who = kid ? kidAv() : grownEl();
+    const shut = h("div", { class: "g-card center g-fmshut" }, who,
+      h("div", { class: "g-h" }, kid ? T("こんどは きみの ばん！", "Your turn to act!") : T("おとなの ばん！", "Grown-up's turn!")),
+      h("div", {}, kid ? T("おとなは めを つぶってね 🙈", "Grown-ups, close your eyes 🙈") : T("こどもは めを つぶってね 🙈", "Kids, close your eyes 🙈")),
+      btn(T("👀 カードを みる", "👀 Peek at the card"), "coral big", show));
+    screen(hud(), meter(), shut);
+    function show() {
+      const tip = FAM_ACT[w.c] || FAM_ACT.thing;
+      screen(hud(), h("div", { class: "g-card center g-fmcard" },
+          h("div", { class: "g-muted" }, T("ひみつの カード", "Secret card")),
+          h("div", { class: "g-fmbig" }, w.e), h("div", { class: "g-kword" }, w[lang]), h("div", { class: "rd" }, reading(w, lang)),
+          h("div", { class: "g-fmtip" }, "💡 " + nm(tip))),
+        btn(T("🔈 こっそり きく", "🔈 Hear it quietly"), "", () => { unlockAudio(); say(w[lang], lang, true); }),
+        btn(T("🙈 かくして スタート", "🙈 Hide it and start"), "main big", () => guess(w, kid)));
+    }
+  }
+  function guess(w, kid) {
+    const opts = shuffle([w, ...shuffle(KW.filter(x => x !== w && x.c === w.c && x.e !== w.e)).slice(0, kid ? 3 : 2)]);
+    let tries = 0, done = false;
+    const fb = h("div", { class: "g-fbline" }), acts = h("div", { class: "g-acts" });
+    const pics = h("div", { class: "g-pics" + (opts.length > 3 ? " four" : "") });
+    opts.forEach(p => { const b = h("button", { class: "g-pic", "aria-label": p[S.mine] || p.en }, p.e); b.onclick = () => tap(p, b); pics.append(b); });
+    const hintB = btn(T("💡 ヒント（おとが でるよ）", "💡 Hint (plays the word)"), "small", () => { unlockAudio(); say(w[lang], lang, true); hintB.disabled = true; });
+    function tap(p, b) {
+      if (done) return;
+      if (p !== w) { tries++; puu(); vib(30); b.classList.add("ng"); b.disabled = true;
+        fb.innerHTML = ""; fb.append(h("b", { class: "ng" }, pick(T(["ぶっぶー！ もういっかい ジェスチャー！", "ちがった〜 もっと おおげさに！", "おしい！ もう いちど やってみて！"], ["Bzzt! Act it again!", "Nope! Bigger moves!", "Close! Try again!"]))));
+        if (tries >= 2 && !hintB.disabled) hintB.classList.add("main");
+        return; }
+      done = true; team++; beep("ok"); vib(20);
+      const c = (tries === 0 ? 10 : 6) * (firstToday ? 2 : 1); coins += c; earn(c, b);
+      document.querySelector(".g-fmteam")?.replaceWith(meter()); const hs = document.querySelectorAll(".g-hud span"); if (hs[2]) hs[2].textContent = `🪙 ${fmt(coins)}`;
+      const k = keyOf(w, lang); S.kw[k] = (S.kw[k] || 0) + 1; save();
+      [...pics.children].forEach(x => { x.disabled = true; x.classList.add(x === b ? "ok" : "dim"); });
+      talkConfetti(b);
+      fb.innerHTML = ""; fb.append(h("b", {}, T("せいかい！ みんなで いってみよう！", "Right! Say it all together!") + `  +${c} 🪙`));
+      const sayAll = h("div", { class: "g-fmsay" }, h("div", { class: "g-kword" }, w[lang]), h("div", { class: "rd" }, reading(w, lang)));
+      setTimeout(() => { unlockAudio(); say(w[lang], lang); }, 300);
+      acts.innerHTML = "";
+      acts.append(sayAll, btn(T("🔊 もういちど", "🔊 Again"), "", () => { unlockAudio(); say(w[lang], lang); }),
+        btn(n + 1 >= FAM_N ? T("おわり ▶", "Finish ▶") : T("つぎの ひとへ ▶", "Next player ▶"), "main big", () => { n++; reveal(); }));
+    }
+    acts.append(hintB);
+    screen(hud(), meter(), h("div", { class: "g-card center" }, kid ? h("div", { class: "g-fmduo sm" }, kidAv(), h("span", {}, "🎭")) : h("div", { class: "g-fmduo sm" }, grownEl(), h("span", {}, "🎭")),
+        h("div", { class: "g-h" }, kid ? T("おとなが あてる ばん！ どれかな？", "Grown-ups guess! Which one?") : T("こどもが あてる ばん！ どれかな？", "Kids guess! Which one?")),
+        h("div", { class: "g-muted" }, T("ジェスチャーを みて えを タッチ", "Watch and tap the picture"))), pics, fb, acts);
+  }
+  function end() {
+    S.daily.kids = (S.daily.kids || 0) + 1; save(); beep("up");
+    const bonus = 20; coins += bonus; earn(bonus);
+    screen(h("div", { class: "g-card center g-tend" }, h("div", { class: "g-fmduo" }, kidAv(), h("span", { class: "g-big" }, "🏆"), grownEl()),
+        h("div", { class: "g-big" }, "⭐⭐⭐"),
+        h("div", { class: "g-h" }, T("かぞく チームの かち！", "The family team wins!")),
+        h("div", { class: "g-big coin" }, `+${fmt(coins)} 🪙`),
+        h("div", { class: "g-kwgrid" }, ...words.map(w => h("button", { class: "g-kwT got", onclick: () => { unlockAudio(); say(w[lang], lang); } }, h("div", { class: "e" }, w.e), h("div", { class: "tx" }, w[lang]))))),
+      luckyBox(), btn(T("🎭 もういっかい", "🎭 Play again"), "main big", kidsFamily), btn(T("🏘 まちに もどる", "🏘 Back to town"), "", home));
+    setTimeout(() => talkConfetti(document.querySelector(".g-tend")), 200);
+  }
+  intro();
+}
+
+/* =====================================================================
+   Play together online: friends or family join one room by a 4-digit code.
+   Everyone hears the same word in their own language and taps the picture.
+   Everyone who finds it gets a star; the first one also gets a crown. Nobody loses.
+   No names, no chat: players are shown by their character only, and can send 6 stamps.
+   ===================================================================== */
+const ROOMS_URL = (() => { try { return localStorage.getItem("t4-rooms") || "wss://talk4-rooms.ancient-pine-270e.workers.dev"; } catch { return "wss://talk4-rooms.ancient-pine-270e.workers.dev"; } })();
+const ROOMS_ON = false || (() => { try { return !!localStorage.getItem("t4-rooms"); } catch { return false; } })();   // turned on once the room server is live
+const ON_STAMPS = ["👍", "🎉", "😆", "😮", "❤️", "💪"];
+const ON_COL = ["#ff7a59", "#3b82d6", "#3e9e62", "#a35bd6"];
+let ON = null;
+function onSafeAv(av) {   // only keep known looks from another player
+  const out = { ...AV_DEF };
+  if (av && typeof av === "object") for (const k of Object.keys(AV_DEF)) { const v = av[k]; if (typeof v === typeof AV_DEF[k] && (typeof v !== "string" || /^[#a-zA-Z0-9_-]{0,16}$/.test(v))) out[k] = v; }
+  return out;
+}
+function onAvEl(av, cls) { const s = h("span", { class: "g-avwrap " + (cls || "") }); try { s.innerHTML = avSVG(onSafeAv(av), "full"); } catch { s.innerHTML = avSVG(AV_DEF, "full"); } return s; }
+function onLeave() { if (ON?.ws) { ON.bye = true; try { ON.ws.close(); } catch {} } ON = null; }
+function kidsOnline() {
+  stopTimer(); unlockAudio(); kz(); onLeave();
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🌐"),
+      h("div", { class: "g-h" }, T("みんなで あそぶ", "Play together")),
+      h("div", {}, T("ともだちや かぞくと、おなじ ことばを さがす きょうそう！", "Race friends or family to find the same word!")),
+      h("div", { class: "g-onnote" }, T("🔒 へやばんごうは しっている ひとにだけ おしえてね。なまえや チャットは なくて、キャラと スタンプだけで あそぶよ。", "🔒 Only share the room number with people you know. No names or chat: just characters and stamps."))),
+    btn(T("🏠 へやを つくる", "🏠 Make a room"), "main big", () => onConnect(null, 0)),
+    btn(T("🔢 ばんごうを いれる", "🔢 Enter a number"), "coral big", onPad),
+    btn(T("🏘 まちに もどる", "🏘 Back to town"), "", home));
+}
+function onPad() {
+  let code = "";
+  const box = h("div", { class: "g-oncode" });
+  const draw = () => { box.innerHTML = ""; for (let i = 0; i < 4; i++) box.append(h("span", { class: code[i] ? "on" : "" }, code[i] || "")); };
+  const keys = h("div", { class: "g-onpad" }, ...[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "✓"].map(k => h("button", { class: "g-onkey" + (k === "✓" ? " go" : ""), onclick: () => {
+    if (k === "⌫") code = code.slice(0, -1); else if (k === "✓") { if (code.length === 4) return onConnect(code); } else if (code.length < 4) { code += k; beep("coin"); if (code.length === 4) setTimeout(() => onConnect(code), 250); }
+    draw(); } }, String(k))));
+  draw();
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-h" }, T("へやばんごうを いれてね", "Type the room number")), box), keys, btn(T("◀ もどる", "◀ Back"), "", kidsOnline));
+}
+function onConnect(code, tries = 0) {
+  onLeave();
+  const create = !code; if (create) code = String(1000 + Math.floor(Math.random() * 9000));
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big spin" }, "🌐"), h("div", { class: "g-h" }, T("つないでいるよ…", "Connecting…"))), btn(T("◀ やめる", "◀ Cancel"), "", () => { onLeave(); kidsOnline(); }));
+  let ws; try { ws = new WebSocket(`${ROOMS_URL}/room/${code}${create ? "?create=1" : ""}`); } catch { return onFail("net"); }
+  const me = ON = { ws, code, p: -1, host: -1, pl: [], st: "lobby", sc: [], coins: 0, q: null, gotR: -1, firstToday: !S.daily.kids, bye: false };
+  const tmo = setTimeout(() => { if (ON === me && me.p < 0) { onLeave(); onFail("net"); } }, 9000);
+  ws.onmessage = e => { if (ON !== me) return; let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.t === "err") { clearTimeout(tmo); onLeave(); if (m.e === "busy" && create && tries < 5) return onConnect(null, tries + 1); return onFail(m.e); }
+    onMsg(m); };
+  ws.onclose = () => { clearTimeout(tmo); if (ON !== me || me.bye) return; ON = null;
+    if (me.err === "busy" && create && tries < 5) return onConnect(null, tries + 1);
+    onFail(me.err || "lost"); };
+  ws.onopen = () => {};
+}
+function onSend(m) { try { ON?.ws?.readyState === 1 && ON.ws.send(JSON.stringify(m)); } catch {} }
+function onFail(why) {
+  const msg = { noroom: T("その ばんごうの へやは ないみたい。ばんごうを たしかめてね", "There's no room with that number. Check the number."),
+    full: T("へやが いっぱい（4にんまで）", "The room is full (4 players max)"), started: T("もう はじまっているよ。つぎの かいに いれてもらおう", "That game already started. Join the next one."),
+    lost: T("つながりが きれちゃった", "The connection was lost"), net: T("つながらなかった。インターネットを たしかめてね", "Couldn't connect. Check the internet.") }[why] || T("つながらなかった", "Couldn't connect");
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🙈"), h("div", { class: "g-h" }, msg)),
+    btn(T("🔁 もういちど", "🔁 Try again"), "main big", kidsOnline), btn(T("🏘 まちに もどる", "🏘 Back to town"), "", home));
+}
+function onMsg(m) {
+  const O = ON;
+  if (m.t === "hi") { O.p = m.p; onSend({ t: "av", av: myAv() }); return; }
+  if (m.t === "lobby") { O.host = m.host; O.pl = m.pl; if (m.st === "lobby") { O.st = "lobby"; O.sc = []; O.coins = 0; onLobby(); } else onPlayers(); return; }
+  if (m.t === "s") return onStamp(m.p, m.s);
+  if (m.t === "q") { O.st = "play"; O.q = m; O.gotR = -1; if (m.r === 0) O.sc = O.pl.map(x => x ? 0 : null); return onQ(); }
+  if (m.t === "ok") { O.sc = m.sc; onPlayers();
+    const el = document.querySelector(`.g-onp[data-p="${m.p}"]`); if (el) popFx(m.first ? "👑" : "⭐", el);
+    if (m.p === O.p) onGot(m.first); return; }
+  if (m.t === "miss") return;
+  if (m.t === "allok" || m.t === "reveal") return onShow(m.w);
+  if (m.t === "end") { O.st = "end"; O.sc = m.sc; return onEnd(); }
+}
+function onStampBar() {
+  return h("div", { class: "g-onstamps" }, ...ON_STAMPS.map((s, i) => h("button", { class: "g-onst", onclick: e => { onSend({ t: "s", s: i }); const b = e.currentTarget; b.disabled = true; setTimeout(() => b.disabled = false, 1000); } }, s)));
+}
+function onStamp(p, s) {
+  const el = document.querySelector(`.g-onp[data-p="${p}"]`); if (!el || !ON_STAMPS[s]) return;
+  const f = h("div", { class: "g-onpop" }, ON_STAMPS[s]); el.append(f); beep("coin"); setTimeout(() => f.remove(), 1600);
+}
+function onPlayersEl() {
+  const O = ON;
+  return h("div", { class: "g-onpl" }, ...[0, 1, 2, 3].map(i => { const x = O.pl[i]; if (!x) return h("div", { class: "g-onp empty" }, h("span", { class: "g-onwait" }, "…"));
+    const sc = (O.sc && O.sc[i]) || 0;
+    return h("div", { class: "g-onp" + (i === O.p ? " me" : ""), "data-p": i, style: `--pc:${ON_COL[i]}` }, onAvEl(x.av, "g-onav"), h("div", { class: "g-ontag" }, i === O.p ? T("じぶん", "You") : `P${i + 1}`, i === O.host ? " 🏠" : ""),
+      O.st !== "lobby" ? h("div", { class: "g-onsc" }, "⭐" + sc) : null); }));
+}
+function onPlayers() { const old = document.querySelector(".g-onpl"); if (old && ON) old.replaceWith(onPlayersEl()); }
+function onLobby() {
+  const O = ON, n = O.pl.filter(Boolean).length, host = O.p === O.host;
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-muted" }, T("へやばんごう", "Room number")), h("div", { class: "g-oncode big" }, ...O.code.split("").map(c => h("span", { class: "on" }, c))),
+      h("div", { class: "g-muted" }, T("この ばんごうを ともだちや かぞくに おしえてね", "Tell this number to your friend or family"))),
+    onPlayersEl(), onStampBar(),
+    host ? btn(n >= 2 ? T("▶ スタート！", "▶ Start!") : T("ともだちを まっているよ…", "Waiting for a friend…"), "main big" + (n >= 2 ? "" : " off"), () => { if (n >= 2) onSend({ t: "start", n: KW.length }); })
+      : h("div", { class: "g-card center g-muted" }, T("🏠の ひとが スタートするのを まってね", "Wait for 🏠 to start")),
+    btn(T("🚪 へやを でる", "🚪 Leave the room"), "", () => { onLeave(); kidsOnline(); }));
+}
+function onQ() {
+  const O = ON, m = O.q, lang = S.target, w = KW[m.w];
+  if (!w) return;
+  fetchKana([w], lang);
+  const sayW = slow => { unlockAudio(); say(w[lang], lang, slow); };
+  const pics = h("div", { class: "g-pics" });
+  m.o.forEach(i => { const p = KW[i]; if (!p) return; const b = h("button", { class: "g-pic", "data-w": i, "aria-label": p[S.mine] || p.en }, p.e);
+    b.onclick = () => { if (O.gotR === m.r) return; if (i !== m.w) { puu(); vib(30); b.classList.add("ng"); b.disabled = true; setTimeout(() => sayW(true), 300); return; }
+      O.gotR = m.r; b.classList.add("ok"); onSend({ t: "a", r: m.r, pick: i }); }; pics.append(b); });
+  const hud = h("div", { class: "g-hud" }, h("span", {}, `${m.r + 1}/${m.of}`), h("span", {}, "🌐 " + T("みんなで あそぶ", "Play together")), h("span", { class: "g-oncoin" }, `🪙 ${fmt(O.coins)}`), h("button", { class: "g-btn small", onclick: () => { onLeave(); home(); } }, "🚪"));
+  screen(hud, onPlayersEl(), h("div", { class: "g-bub" }, h("div", { class: "tag" }, T("どれかな？ はやく みつけて！", "Which one? Find it fast!")), h("div", { class: "tx g-kword" }, w[lang]), h("div", { class: "rd" }, reading(w, lang))),
+    pics, h("div", { class: "g-fbline" }), h("div", { class: "g-acts" }, btn(T("🔊 もういちど きく", "🔊 Hear it again"), "big", () => sayW(false))), onStampBar());
+  setTimeout(() => sayW(false), 250);
+}
+function onGot(first) {
+  const O = ON; const c = (first ? 10 : 6) * (O.firstToday ? 2 : 1); O.coins += c; earn(c);
+  const hc = document.querySelector(".g-oncoin"); if (hc) hc.textContent = `🪙 ${fmt(O.coins)}`;
+  const k = keyOf(KW[O.q.w], S.target); S.kw = S.kw || {}; S.kw[k] = (S.kw[k] || 0) + 1; save();
+  beep("ok"); vib(20); talkConfetti(document.querySelector(".g-pic.ok"));
+  const fb = document.querySelector(".g-fbline"); if (fb) { fb.innerHTML = ""; fb.append(h("b", {}, (first ? T("👑 いちばん！", "👑 First!") : T("⭐ みつけた！", "⭐ Found it!")) + `  +${c} 🪙`)); }
+}
+function onShow(wi) {
+  document.querySelectorAll(".g-pic").forEach(b => { b.disabled = true; if (+b.dataset.w === wi) b.classList.add("ok"); else b.classList.add("dim"); });
+  const w = KW[wi]; if (w) setTimeout(() => { unlockAudio(); say(w[S.target], S.target); }, 200);
+}
+function onEnd() {
+  const O = ON, host = O.p === O.host; S.daily.kids = (S.daily.kids || 0) + 1; save(); beep("up");
+  const bonus = 20; O.coins += bonus; earn(bonus);
+  screen(h("div", { class: "g-card center g-tend" }, h("div", { class: "g-big" }, "🎉"), h("div", { class: "g-h" }, T("みんな よく がんばった！", "Everyone did great!")),
+      onPlayersEl(), h("div", { class: "g-big coin" }, `+${fmt(O.coins)} 🪙`)), onStampBar(),
+    host ? btn(T("🔁 もういっかい", "🔁 Play again"), "main big", () => { O.sc = []; O.coins = 0; onSend({ t: "again" }); }) : h("div", { class: "g-card center g-muted" }, T("🏠の ひとが もういっかい できるよ", "🏠 can start another round")),
+    btn(T("🚪 へやを でる", "🚪 Leave the room"), "", () => { onLeave(); kidsOnline(); }));
+  setTimeout(() => talkConfetti(document.querySelector(".g-tend")), 200);
+}
+
+/* =====================================================================
    Kids town: walk your own character around a town (tap where to go).
    Things lying around say their name when you touch them; the quest voice asks you to find one.
    Buildings are the games: walk to a door and go in.
@@ -1665,9 +1950,12 @@ const PLACES = [
   { id: "shop", icon: "🏪", x: 500, y: 1010, name: { ja: "オムライスやさん", en: "Omurice shop" } },
   { id: "dress", icon: "👗", x: 170, y: 1200, name: { ja: "きせかえ ハウス", en: "Dress-up house" } },
   { id: "boutique", icon: "🏬", x: 500, y: 760, name: { ja: "ふくやさん", en: "Clothes shop" } },
+  { id: "family", icon: "🎭", x: 170, y: 500, name: { ja: "かぞく ジェスチャー", en: "Family gestures" } },
+  { id: "online", icon: "🌐", x: 500, y: 1220, name: { ja: "みんなで あそぶ", en: "Play together" } },
   { id: "talk", icon: "🎤", x: 830, y: 500, name: { ja: "おしゃべり ステージ", en: "Talking stage" } },
   { id: "words", icon: "📖", x: 830, y: 1200, name: { ja: "ことば としょかん", en: "Word library" } },
 ];
+if (!ROOMS_ON) { WORLDS.splice(WORLDS.findIndex(w => w.id === "online"), 1); PLACES.splice(PLACES.findIndex(p => p.id === "online"), 1); }
 const TDECOR = (() => { let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280, out = [];
   for (let k = 0; k < 46; k++) { const x = 30 + r() * (TOWN_W - 60), y = 30 + r() * (TOWN_H - 60);
     if (PLACES.some(p => Math.hypot(p.x - x, p.y - y) < 130) || Math.abs(x - 500) < 60) continue;
@@ -2125,7 +2413,7 @@ if (bonus) { beep("coin"); const pop = h("div", { class: "g-pop" }, h("div", { c
     h("div", { class: "g-h" }, T(`ログインボーナス +${bonus} 🪙`, `Daily bonus +${bonus} 🪙`)), h("div", {}, T(`🔥 ${S.streak.n}日連続`, `🔥 ${S.streak.n}-day streak`)),
     h("div", { class: "g-muted" }, T("毎日来るとボーナスが増えます（最大 +300）", "Come back daily for bigger bonuses (up to +300)")), btn(T("受け取る", "Collect"), "main", () => { pop.remove(); top(); })));
   document.body.append(pop); }
-window.__t4g = { avSVG, AV_DEF, myAv, toks, mjPhrases, get M() { return M; }, KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; } };   // for testing
+window.__t4g = { get ON() { return ON; }, avSVG, AV_DEF, myAv, toks, mjPhrases, get M() { return M; }, KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; } };   // for testing
 </script>
 <script src="nav.js?v=15"></script>
 </body>
