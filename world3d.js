@@ -327,6 +327,7 @@ export function startWorld(X) {
       X.btn(T("🔤 ことば ずかん", "🔤 Word book"), "", () => leave(() => X.words())),
       X.btn(T("🗺 まちで ことば さがし", "🗺 Word hunt in town"), "", () => leave(() => X.town())),
       X.btn(T("🏝 ひろばに もどる", "🏝 Back to the island"), "", () => { sh.remove(); respawn(new V3(0, 0, 8), -1); hubQuest(); }),
+      X.btn(T("👪 おうちの かたへ", "👪 For grown-ups"), "small", () => leave(() => X.parent())),
       X.btn(T("👔 おとなモードへ", "👔 Grown-up mode"), "small", () => leave(() => X.grown())),
       X.btn(T("とじる", "Close"), "small", () => sh.remove()));
     wrap.append(sh); }
@@ -341,7 +342,7 @@ export function startWorld(X) {
     if (X.listenOnce && st.type === "gate") { const mic = h("button", { class: "g-w3b" }, "🎤"); mic.onclick = async () => { X.unlockAudio(); mic.textContent = "👂"; const res = await X.listenOnce(lang); mic.textContent = "🎤";
         if (res?.err === "nosr") return X.toast(T("この スマホは こえが つかえないみたい", "No voice input on this phone"));
         const sc = Math.max(0, ...(res?.alts || []).map(x => X.scoreOf(w[lang], x, lang)));
-        if (sc >= .5) { X.beep("up"); big(T("🌟 じょうず！", "🌟 Great!")); st.hint = true; if (!st.voiced) { st.voiced = 1; X.earn(5); X.mission?.("voice"); } }
+        if (sc >= .5) { X.beep("up"); big(T("🌟 じょうず！", "🌟 Great!")); st.hint = true; X.prLog?.(w, "s"); if (!st.voiced) { st.voiced = 1; X.earn(5); X.mission?.("voice"); } }
         else X.toast(T("もう いっかい きかせてね", "Say it one more time!")); };
       qBox.append(mic); }
   }
@@ -359,7 +360,7 @@ export function startWorld(X) {
   function win(st, at) {
     st.done = true; st.active = false; const first = st.miss === 0;
     const c = (first ? 10 : 5) * (firstToday ? 2 : 1); X.earn(c);
-    const k = X.keyOf(st.w, lang); S.kw[k] = (S.kw[k] || 0) + (first ? 1 : .5); X.save();
+    const k = X.keyOf(st.w, lang); S.kw[k] = (S.kw[k] || 0) + (first ? 1 : .5); X.prLog?.(st.w, "g"); X.save();
     X.beep("ok"); X.vib?.(20); burst(at.x, at.y + 1.5, at.z, 46); big(`${st.w.e} ${st.w[lang]}!  +${c}`);
     setTimeout(() => X.say(st.w[lang], lang), 300);
     const next = STG[st.k + 1];
