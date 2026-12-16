@@ -2,6 +2,7 @@
 // No names, no chat, no free text: only avatar looks, picture answers and preset stamps.
 // Storage: one D1 table (binding DB). Clients poll over HTTPS; every change is a versioned row update.
 const ORIGINS = ["https://talk4.omeletrice.com", "http://localhost:8099", "http://127.0.0.1:8099"];
+const MODES = ["race", "sugo", "ninja"];
 const ROUNDS = 6, STAMPS = 6, ROUND_MS = 15000, GAP_MS = 2600, GONE_MS = 9000, LOG_MAX = 80;
 
 function okOrigin(o) { return !o || ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.talk4[a-z0-9-]*\.pages\.dev$/.test(o); }
@@ -21,6 +22,16 @@ function clean(av) {
     else if (typeof v === "boolean") { out[k] = v; n++; }
   }
   return out;
+}
+// Game data sent between players: only numbers, in small objects and lists. No text at all.
+function nums(v, dep) {
+  if (typeof v === "number") return Number.isFinite(v) ? Math.max(-99999, Math.min(99999, Math.round(v))) : 0;
+  if (typeof v === "boolean") return v ? 1 : 0;
+  if (dep > 3 || !v || typeof v !== "object") return 0;
+  if (Array.isArray(v)) return v.slice(0, 32).map((x) => nums(x, dep + 1));
+  const o = {};
+  for (const k of Object.keys(v).slice(0, 20)) if (/^[a-z]{1,4}$/i.test(k)) o[k] = nums(v[k], dep + 1);
+  return o;
 }
 function pickN(n, k, not) {
   const a = [];
@@ -42,7 +53,7 @@ class Game {
   get g() { return this.s.g; }
   emit(m, to = -1) { this.s.seq++; this.s.log.push({ s: this.s.seq, to, m }); if (this.s.log.length > LOG_MAX) this.s.log.splice(0, this.s.log.length - LOG_MAX); this.dirty = true; }
   players() { return this.g.pl.filter(Boolean); }
-  lobby() { this.emit({ t: "lobby", host: this.g.host, pl: this.g.pl.map((p, i) => p && { p: i, av: p.av, sc: p.sc }), st: this.g.st }); }
+  lobby() { this.emit({ t: "lobby", host: this.g.host, pl: this.g.pl.map((p, i) => p && { p: i, av: p.av, sc: p.sc }), st: this.g.st, mode: this.g.mode || "race" }); }
   next(now) {
     const g = this.g;
     g.r++;
@@ -79,6 +90,20 @@ class Game {
       if (s < 0 || s >= STAMPS || now - (me.at || 0) < 900) return;
       me.at = now; this.emit({ t: "s", p, s }); return;
     }
+    if (m.t === "mode" && p === g.host && g.st === "lobby" && MODES.includes(m.mode)) { g.mode = m.mode; this.lobby(); return; }
+    if (m.t === "start" && p === g.host && g.st === "lobby" && g.mode && g.mode !== "race") {
+      if (this.players().length < 2) return;
+      g.st = "game"; this.emit({ t: "gstart", mode: g.mode }); return;
+    }
+    // board game and ninja: the host's phone runs the game; the room only passes numbers along
+    if (m.t === "g" && g.st === "game") {
+      if (now - (me.gw || 0) > 1000) { me.gw = now; me.gn = 0; }
+      if (++me.gn > 15) return;   // at most 15 a second per player
+      const d = nums(m.d, 0);
+      if (JSON.stringify(d).length > 900) return;
+      this.emit({ t: "g", p, d }); return;
+    }
+    if (m.t === "gend" && p === g.host && g.st === "game") { g.st = "end"; this.emit({ t: "gend" }); return; }
     if (m.t === "start" && p === g.host && g.st === "lobby") {
       const n = m.n | 0;
       if (n < 4 || n > 400) return;

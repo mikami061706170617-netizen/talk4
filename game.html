@@ -417,6 +417,67 @@ body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{a
 .g-pgin{font-size:28px;text-align:center;width:140px;padding:8px;border:2px solid var(--line);border-radius:14px}
 .g-psaid{font-size:11px;font-weight:800;color:var(--coral)}
 .g-rest{padding:24px 12px}
+
+.g-btcard{display:flex;flex-direction:column;gap:10px}
+.g-btrow{display:flex;gap:12px;align-items:center;text-align:left}
+.g-btrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g-btrow2 .g-btn{font-size:15px;padding:12px 6px}
+.g-btwho{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.g-btwhob{border:3px solid var(--pc);border-radius:16px;background:var(--card);padding:6px 8px;min-width:74px;font-weight:700;font-size:13px}
+.g-btav{display:inline-block;width:44px;height:44px;overflow:hidden;flex:none}
+.g-btav svg{width:100%;height:100%;overflow:hidden}
+.g-btface{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:34px;line-height:1}
+.g-btmodes .g-chip{font-size:15px}
+.g-sgpl{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.g-sgp{position:relative;flex:1;max-width:96px;border:3px solid var(--pc);border-radius:14px;background:var(--card);padding:3px 2px;text-align:center;font-size:12px;font-weight:700}
+.g-sgp.turn{box-shadow:0 0 0 4px #FFC94A99;transform:translateY(-2px)}
+.g-sgp.done{opacity:.8}
+.g-sgp .g-btav,.g-sgp .g-btface{width:30px;height:30px;font-size:24px}
+.g-sgp .st{min-height:16px;font-size:13px;letter-spacing:-2px}
+.g-sgp .ok{position:absolute;top:-8px;right:-6px;background:var(--teal);color:#fff;border-radius:99px;width:22px;height:22px;font-style:normal;line-height:22px}
+.g-sgp .rk{position:absolute;top:-10px;left:-6px;font-style:normal;font-size:20px}
+.g-sgb{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,auto);gap:4px;margin:6px 0}
+.g-sgc{position:relative;aspect-ratio:1.2;border-radius:12px;border:2px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:visible}
+.g-sgc .ic{font-size:18px;line-height:1}
+.g-sgc .n{position:absolute;top:1px;left:4px;font-size:9px;color:var(--muted);font-weight:700}
+.g-sgc.st .n{position:static;font-size:9px}
+.g-sgc.k1,.g-sgc.k9{background:#FFF4C7}.g-sgc.k2{background:#FFE1EC}.g-sgc.k3,.g-sgc.k4,.g-sgc.k5,.g-sgc.k6{background:#DFF4EE}.g-sgc.k7{background:#E3EEFF}.g-sgc.k8{background:#EEE8F7}.g-sgc.k10{background:#FFD8A8;border-color:#F0A04B}
+.g-sgc .tk{position:absolute;inset:auto 0 -4px 0;display:flex;justify-content:center;flex-wrap:wrap}
+.g-sgtk{display:inline-flex;width:24px;height:24px;border-radius:99px;border:2px solid var(--pc);background:#fff;overflow:hidden;margin:-3px;box-shadow:0 2px 3px #0003;animation:gHop .4s}
+.g-sgtk .g-btav,.g-sgtk .g-btface{width:22px;height:22px;font-size:16px}
+.g-sgbub{display:flex;gap:10px;align-items:center}
+.g-sgwho .g-btav,.g-sgwho .g-btface{width:52px;height:52px;font-size:40px}
+.g-sgroll{margin:6px 0;text-align:center}
+.g-sgrollb{animation:gGlow 1s ease-in-out infinite}
+.g-sgev .g-h{font-size:20px}
+.g-dice{display:inline-grid;grid-template-columns:repeat(3,1fr);gap:4px;width:74px;height:74px;padding:9px;border-radius:16px;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);margin:4px auto}
+.g-dice i{border-radius:99px}.g-dice i.on{background:var(--ink)}
+.g-dice.spin{display:inline-flex;align-items:center;justify-content:center;font-size:36px;animation:gSpin .5s linear infinite}
+.g-btrank{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.g-btrk{display:flex;align-items:center;gap:8px;border:3px solid var(--pc);border-radius:14px;padding:4px 8px;background:var(--card);text-align:left}
+.g-btrk .md{font-size:24px}.g-btrk .nm{font-weight:700;min-width:44px}.g-btrk .sc{flex:1;font-size:14px}
+.g-btrk .g-njsc{flex:1}
+.g-njsc{display:flex;gap:1px;justify-content:center}
+.g-njsc i{font-style:normal;font-size:15px;opacity:.2;filter:grayscale(1)}
+.g-njsc i.on{opacity:1;filter:none;animation:gHop .4s}
+.g-nj{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+.g-njhalf{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;border:4px solid var(--pc);border-radius:22px;padding:8px;margin:6px 0;background:var(--card)}
+.g-njhalf.top{transform:rotate(180deg)}
+.g-njtop{display:flex;align-items:center;gap:8px}
+.g-njtop .g-njsc{margin-left:auto}
+.g-njword{text-align:center}.g-njword .g-kword{font-size:26px}
+.g-njpics .g-pic{font-size:clamp(44px,13vw,64px)}
+.g-njpics.wait{opacity:.35;pointer-events:none}
+.g-njhalf.frz .g-pics,.g-njme.frz .g-pics{filter:grayscale(1) blur(1px);pointer-events:none}
+.g-njhalf.frz::after,.g-njme.frz::after{content:"💫";position:absolute;right:14px;top:10px;font-size:36px;animation:gSpin 1s linear infinite}
+.g-njme{position:relative}
+.g-njmid{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px}
+.g-njstar{position:fixed;z-index:60;font-size:54px;color:#3B3F4A;margin:-30px 0 0 -18px;transition:transform .5s cubic-bezier(.3,.6,.4,1);pointer-events:none;text-shadow:0 2px 0 #fff}
+.g-njpuff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:64px;background:#ffffffaa;border-radius:20px;z-index:5;animation:gPuff .9s}
+.g-njpuff b{font-size:22px}
+.g-njgo .g-njcount{font-size:72px;font-weight:900;color:var(--coral);animation:gPuff .7s}
+@keyframes gPuff{0%{transform:scale(.5);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:.9}}
+.g-btav .g-avsvg,.g-tend .g-btav .g-avsvg{width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -1359,6 +1420,7 @@ const ZFAR = 6;
 const WORLDS = [
   { id: "family", icon: "🎭", name: { ja: "かぞく ジェスチャー", en: "Family gestures" }, sub: { ja: "1だいの スマホで かぞくと いっしょに", en: "Play with your family on one phone" }, run: () => kidsFamily() },
   { id: "online", icon: "🌐", name: { ja: "みんなで あそぶ", en: "Play together" }, sub: { ja: "へやばんごうで ともだちと きょうそう", en: "Race friends with a room number" }, run: () => kidsOnline() },
+  { id: "battle", icon: "🎲", name: { ja: "かぞく たいせん", en: "Family battle" }, sub: { ja: "すごろくと にんじゃで しょうぶ！", en: "Board game and ninja duels" }, run: () => kidsBattle() },
   { id: "talk", icon: "🎤", name: { ja: "おしゃべり ステージ", en: "Talking stage" }, sub: { ja: "こえに だして いってみよう", en: "Say the words out loud" }, run: () => kidsTalk() },
   { id: "memory", icon: "🃏", name: { ja: "えあわせ", en: "Picture match" }, sub: { ja: "えと ことばを そろえよう", en: "Match pictures and words" }, run: () => kidsMemory() },
   { id: "baby", icon: "🍼", name: { ja: "こそだて", en: "Raise a baby" }, sub: { ja: "いわれた ものを あげて そだてよう", en: "Give what the baby asks for" }, cats: ["food", "thing"],
@@ -1928,7 +1990,7 @@ class RoomLink {
       if (this.readyState === 3) { if (r && r.tok) this.post({ op: "bye", p: r.p, tok: r.tok }).catch(() => {}); return; }
       if (!r || r.err) { this.emit({ t: "err", e: (r && r.err) || "net" }); return this.end(); }
       this.p = r.p; this.tok = r.tok; this.readyState = 1; this.onopen?.(); this.take(r);
-      this.timer = setInterval(() => this.poll(), 700);
+      this.timer = setInterval(() => { if (BT?.online || (this.n = (this.n || 0) + 1) % 2) this.poll(); }, 350);   // faster during a board game or ninja battle
     }).catch(() => this.end());
   }
   post(body) { return fetch(this.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body), cache: "no-store" }).then(r => r.json()); }
@@ -1960,7 +2022,7 @@ function onSafeAv(av) {   // only keep known looks from another player
   return out;
 }
 function onAvEl(av, cls) { const s = h("span", { class: "g-avwrap " + (cls || "") }); try { s.innerHTML = avSVG(onSafeAv(av), "full"); } catch { s.innerHTML = avSVG(AV_DEF, "full"); } return s; }
-function onLeave() { if (ON?.ws) { ON.bye = true; try { ON.ws.close(); } catch {} } ON = null; }
+function onLeave() { if (ON?.ws) { ON.bye = true; try { ON.ws.close(); } catch {} } ON = null; if (BT?.online) { clearTimeout(BT.eng?.timer); BT = null; } }
 function kidsOnline() {
   stopTimer(); unlockAudio(); kz(); onLeave();
   screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🌐"),
@@ -2007,7 +2069,14 @@ function onFail(why) {
 function onMsg(m) {
   const O = ON;
   if (m.t === "hi") { O.p = m.p; onSend({ t: "av", av: myAv() }); return; }
-  if (m.t === "lobby") { O.host = m.host; O.pl = m.pl; if (m.st === "lobby") { O.st = "lobby"; O.sc = []; O.coins = 0; onLobby(); } else onPlayers(); return; }
+  if (m.t === "lobby") { O.host = m.host; O.pl = m.pl; if (typeof m.mode === "string") O.mode = m.mode;
+    if (m.st === "lobby") { O.st = "lobby"; O.sc = []; O.coins = 0; if (BT?.online) { clearTimeout(BT.eng?.timer); BT = null; }
+      if (O.p === O.host && O.mode != null && BT_WANT && O.mode !== BT_WANT && !O.wantSent) { O.wantSent = true; O.mode = BT_WANT; onSend({ t: "mode", mode: BT_WANT }); }
+      onLobby(); }
+    else { onPlayers(); btOnRoster(); } return; }
+  if (m.t === "gstart") return btOnStart(m.mode);
+  if (m.t === "g") return btOnG(m.p, m.d);
+  if (m.t === "gend") { O.st = "end"; return; }
   if (m.t === "s") return onStamp(m.p, m.s);
   if (m.t === "q") { O.st = "play"; O.q = m; O.gotR = -1; if (m.r === 0) O.sc = O.pl.map(x => x ? 0 : null); return onQ(); }
   if (m.t === "ok") { O.sc = m.sc; onPlayers();
@@ -2036,7 +2105,7 @@ function onLobby() {
   const O = ON, n = O.pl.filter(Boolean).length, host = O.p === O.host;
   screen(h("div", { class: "g-card center" }, h("div", { class: "g-muted" }, T("へやばんごう", "Room number")), h("div", { class: "g-oncode big" }, ...O.code.split("").map(c => h("span", { class: "on" }, c))),
       h("div", { class: "g-muted" }, T("この ばんごうを ともだちや かぞくに おしえてね", "Tell this number to your friend or family"))),
-    onPlayersEl(), onStampBar(),
+    onPlayersEl(), btModePicker(), onStampBar(),
     host ? btn(n >= 2 ? T("▶ スタート！", "▶ Start!") : T("ともだちを まっているよ…", "Waiting for a friend…"), "main big" + (n >= 2 ? "" : " off"), () => { if (n >= 2) onSend({ t: "start", n: KW.length }); })
       : h("div", { class: "g-card center g-muted" }, T("🏠の ひとが スタートするのを まってね", "Wait for 🏠 to start")),
     btn(T("🚪 へやを でる", "🚪 Leave the room"), "", () => { onLeave(); kidsOnline(); }));
@@ -2077,6 +2146,410 @@ function onEnd() {
 }
 
 /* =====================================================================
+   Family battles: 🎲 word すごろく and 🥷 ninja battle.
+   Play on one phone (pass it around / face to face) or online in a room.
+   Knowing the word is what moves you. Everyone earns coins; nobody goes home with nothing.
+   Online: the room's 🏠 phone runs the game and sends the whole state as numbers;
+   everyone (the 🏠 phone too) sends answers through the room, so the first to reach it wins fairly.
+   ===================================================================== */
+let BT = null, BT_WANT = "";
+const BT_WIN = 5, NJ_MAXR = 15;
+const BT_FACES = ["👩", "👨", "👵", "👴", "🧒", "👧", "🐱", "🐶"];
+const BT_MODES = [["race", "🔎", { ja: "ことば きょうそう", en: "Word race" }], ["sugo", "🎲", { ja: "ことば すごろく", en: "Word board game" }], ["ninja", "🥷", { ja: "にんじゃ がっせん", en: "Ninja battle" }]];
+// squares: 0 plain, 1 coins, 2 birthday, 3 pet, 4 house, 5 car, 6 school, 7 rocket, 8 nap, 9 present, 10 goal
+const SG_SQ = [0, 1, 3, 0, 7, 2, 0, 8, 4, 1, 0, 9, 5, 0, 7, 1, 2, 0, 6, 8, 9, 0, 1, 10];
+const SG_IC = ["", "🪙", "🎂", "🐶", "🏠", "🚗", "🎓", "🚀", "😴", "🎁", "🏁"];
+const SG_GOAL = SG_SQ.length - 1, SG_BONUS = [5, 3, 2, 1], SG_MEDAL = ["🥇", "🥈", "🥉", "🏅"];
+const DICE_P = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+const sgStk = x => [0, 1, 2, 3].filter(k => (x[2] >> k) & 1).length;
+const sgScore = x => x ? x[1] + 3 * sgStk(x) : 0;
+const diceEl = n => h("div", { class: "g-dice" }, ...Array.from({ length: 9 }, (_, k) => h("i", { class: (DICE_P[(n || 1) - 1] || []).includes(k) ? "on" : "" })));
+
+function btPick(used) {   // a word this child knows least, and two other pictures
+  const lang = S.target; S.kw = S.kw || {};
+  const w = KW.map((x, i) => [i, (S.kw[keyOf(x, lang)] || 0) + Math.random() * 3 + (used.includes(i) ? 50 : 0)]).sort((a, b) => a[1] - b[1])[0][0];
+  const o = shuffle([w, ...shuffle(KW.map((x, i) => i).filter(i => i !== w && KW[i].e !== KW[w].e && KW[i][lang] !== KW[w][lang])).slice(0, 2)]);
+  used.push(w); if (used.length > 24) used.shift();
+  return { w, o };
+}
+function btName(p) {
+  if (BT?.online) return p === ON?.p ? T("じぶん", "You") : `P${p + 1}`;
+  return p === 0 ? T("きみ", "You") : `P${p + 1}`;
+}
+function btFace(p, cls = "") {
+  if (BT?.online) { const s = h("span", { class: "g-avwrap g-btav " + cls }); try { s.innerHTML = avSVG(onSafeAv(ON?.pl?.[p]?.av), "head"); } catch { s.innerHTML = avSVG(AV_DEF, "head"); } return s; }
+  if (p === 0) return avEl(myAv(), "head", "g-btav " + cls);
+  return h("span", { class: "g-btface " + cls }, BT?.faces?.[p] || "🙂");
+}
+const btKey = () => BT?.G ? BT.G.r + ":" + (BT.kind === "sugo" && BT.G.ph <= 1 ? "a" : BT.G.ph) : "";
+function btQuit() {
+  const on = BT?.online; clearTimeout(BT?.eng?.timer); BT = null;
+  if (on) { onLeave(); kidsOnline(); } else kidsBattle();
+}
+function btHud(title, mid) {
+  return h("div", { class: "g-hud" }, h("span", {}, title), mid || h("span", {}), h("button", { class: "g-btn small", onclick: btQuit }, "🚪"));
+}
+// An answer or a dice roll from player p. Online it goes through the room, so the order is fair.
+function btInput(p, m) { if (!BT) return; if (BT.online) return onSend({ t: "g", d: m }); BT.eng?.input(p, m); }
+function btPush() {   // the 🏠 phone (or the only phone) changed the game: show it and send it
+  if (!BT) return;
+  if (BT.online && BT.eng) { onSend({ t: "g", d: { ...BT.G, k: 1 } }); if (BT.G.ph === 3 && !BT.sentEnd) { BT.sentEnd = true; onSend({ t: "gend" }); } }
+  btShow();
+}
+function btShow() { if (!BT?.G) return; if (BT.kind === "sugo") sgShow(); else if (BT.online) njShowOn(); else njShowLocal(); }
+function btEngine(kind, G) {
+  const E = { G, timer: 0, used: [] };
+  E.later = (ms, fn) => { clearTimeout(E.timer); E.timer = setTimeout(() => { if (BT?.eng === E) fn(); }, ms); };
+  const online = () => !!BT?.online;
+  if (kind === "sugo") {
+    const live = () => [0, 1, 2, 3].filter(i => G.pl[i] && !G.pl[i][4]);
+    E.ask = () => { const q = btPick(E.used); Object.assign(G, { ph: 0, w: q.w, o: q.o, d: 0, fr: 0, l: 0, e: 0, x: 0, f: 0, a: 0 }); G.r++; btPush(); E.wait(); };
+    E.wait = () => { if (!online()) return;
+      if (G.ph === 0) E.later(30000, () => { if (G.ph === 0) { G.ph = 1; btPush(); E.wait(); } });
+      else if (G.ph === 1) E.later(20000, () => E.roll(G.t)); };
+    E.answer = (p, first) => {
+      if (G.ph > 1 || !G.pl[p] || (G.f >> p) & 1) return;
+      G.f |= 1 << p; if (first) { G.pl[p][1]++; G.a |= 1 << p; }
+      if (p === G.t && G.ph === 0) { G.ph = 1; btPush(); E.wait(); } else btPush();
+    };
+    E.roll = p => {
+      if (G.ph !== 1 || p !== G.t || !G.pl[p]) return;
+      const x = G.pl[p], d = 1 + Math.floor(Math.random() * 6), from = x[0];
+      let l = Math.min(SG_GOAL, from + d), to = l, e = SG_SQ[l], ex = 0;
+      if (e === 9) { if (Math.random() < .5) { x[1] += 3; ex = 1; } else { to = Math.min(SG_GOAL, l + 2); ex = 2; } }
+      if (e === 7) to = Math.min(SG_GOAL, l + 3);
+      if (e === 1) x[1] += 2;
+      if (e === 2) G.pl.forEach((y, i) => { if (y && i !== p && y[1] > 0) { y[1]--; x[1]++; ex++; } });
+      if (e >= 3 && e <= 6) { const b = 1 << (e - 3); if (x[2] & b) { x[1] += 2; ex = 1; } else x[2] |= b; }
+      if (e === 8) x[3] = 1;
+      x[0] = to;
+      if (to === SG_GOAL) { const rank = G.pl.filter(y => y && y[4]).length + 1; x[4] = rank; x[1] += SG_BONUS[rank - 1] || 1; if (l === SG_GOAL) e = 10; ex = e === 10 ? rank : ex; }
+      Object.assign(G, { ph: 2, d, fr: from, l, e, x: ex }); btPush();
+      E.later(1000 + (l - from) * 300 + (to !== l ? 1200 + (to - l) * 300 : 0) + 2800, E.next);
+    };
+    E.next = () => {
+      const L = live(), all = G.pl.filter(Boolean).length;
+      if (!L.length || (L.length === 1 && all > 1)) { L.forEach(i => G.pl[i][4] = G.pl.filter(y => y && y[4]).length + 1); return E.end(); }
+      let t = G.t; for (let k = 0; k < 4; k++) { t = (t + 1) % 4; if (G.pl[t] && !G.pl[t][4]) break; }
+      G.t = t; const x = G.pl[t];
+      if (x[3]) { x[3] = 0; Object.assign(G, { ph: 2, d: 0, fr: x[0], l: x[0], e: 8, x: 9, f: 0, a: 0 }); G.r++; btPush(); return E.later(2600, E.next); }
+      E.ask();
+    };
+    E.end = () => { clearTimeout(E.timer); G.ph = 3; btPush(); };
+    E.drop = p => { if (!G.pl[p]) return; G.pl[p] = 0; if (!live().length) return E.end(); if (G.t === p && G.ph < 2) E.next(); else btPush(); };
+    E.input = (p, m) => { if (m.r !== G.r) return; if (m.k === 2) E.answer(p, !!m.f); if (m.k === 3) E.roll(p); };
+    E.go = () => E.ask();
+    E.resume = () => { if (G.ph === 2) E.later(3000, E.next); else if (G.ph < 2) E.wait(); };
+  } else {
+    E.ask = () => {
+      if (G.r >= NJ_MAXR) { const best = Math.max(...G.sc); G.win = G.sc.findIndex((s, i) => G.pl[i] && s === best); G.hit = -1; return E.end(); }
+      const q = btPick(E.used); Object.assign(G, { ph: 0, w: q.w, o: q.o, hit: -1 }); G.r++; btPush();
+      E.later(12000, () => { if (G.ph === 0) { G.ph = 2; btPush(); E.later(2400, E.ask); } });
+    };
+    E.answer = p => {
+      if (G.ph !== 0 || !G.pl[p]) return;
+      G.sc[p]++; G.hit = p;
+      if (G.sc[p] >= BT_WIN) { G.win = p; return E.end(); }
+      G.ph = 1; btPush(); E.later(2400, E.ask);
+    };
+    E.end = () => { clearTimeout(E.timer); G.ph = 3; btPush(); };
+    E.drop = p => { if (!G.pl[p]) return; G.pl[p] = 0; if (!G.pl.some(Boolean)) return E.end(); btPush(); };
+    E.input = (p, m) => { if (m.r === G.r && m.k === 2) E.answer(p); };
+    E.go = () => E.ask();
+    E.resume = () => { if (G.ph === 0) E.later(12000, () => { if (G.ph === 0) { G.ph = 2; btPush(); E.later(2400, E.ask); } }); else if (G.ph < 3) E.later(2400, E.ask); };
+  }
+  return E;
+}
+const sgState = slots => ({ r: 0, t: slots.findIndex(Boolean), ph: 0, w: 0, o: [0, 1, 2], d: 0, fr: 0, l: 0, e: 0, x: 0, f: 0, a: 0, pl: slots.map(on => on ? [0, 0, 0, 0, 0] : 0) });
+const njState = slots => ({ r: 0, ph: 0, w: 0, o: [0, 1, 2], hit: -1, win: -1, sc: [0, 0, 0, 0], pl: slots.map(on => on ? 1 : 0) });
+function btValid(d, kind) {
+  const okI = i => Number.isInteger(i) && i >= 0 && i < KW.length;
+  if (!Array.isArray(d.pl) || d.pl.length !== 4 || !Array.isArray(d.o) || d.o.length !== 3 || !okI(d.w) || !d.o.every(okI)) return false;
+  if (kind === "sugo") return d.t >= 0 && d.t < 4 && d.pl.every(x => !x || (Array.isArray(x) && x.length === 5 && x[0] >= 0 && x[0] <= SG_GOAL));
+  return Array.isArray(d.sc) && d.sc.length === 4;
+}
+
+/* ---------- hub and setup ---------- */
+function kidsBattle() {
+  stopTimer(); unlockAudio(); kz(); onLeave(); clearTimeout(BT?.eng?.timer); BT = null; BT_WANT = "";
+  const card = (ic, title, sub, localLbl, local, mode) => h("div", { class: "g-card g-btcard" },
+    h("div", { class: "g-btrow" }, h("span", { class: "g-big" }, ic), h("div", {}, h("div", { class: "g-h" }, title), h("div", { class: "g-muted" }, sub))),
+    h("div", { class: "g-btrow2" }, btn(localLbl, "main", local), btn(T("🌐 オンラインで", "🌐 Online"), "coral", () => { BT_WANT = mode; kidsOnline(); })));
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-h" }, T("🎲 かぞく たいせん", "🎲 Family battle")),
+      h("div", {}, T("ことばが わかると すすめる！ ちかくでも、はなれていても あそべるよ。", "Know the word to move ahead! Play side by side or far apart."))),
+    card("🎲", T("ことば すごろく", "Word board game"), T("ことばを みつけて サイコロ！ ペットや おうちを あつめて、さいごに いちばん おかねもちの ひとが かち。", "Find the word, then roll! Collect a pet and a house. The richest at the end wins."), T("📱 この スマホで", "📱 On this phone"), () => btSetup("sugo"), "sugo"),
+    card("🥷", T("にんじゃ がっせん", "Ninja battle"), T("きこえた ものを はやく タッチして しゅりけん！ まきもの 5こで かち。", "Tap what you hear first and throw a star! 5 scrolls wins."), T("📱 ふたりで むかいあって", "📱 Two, face to face"), () => btSetup("ninja"), "ninja"),
+    btn(T("🏝 もどる", "🏝 Back"), "", home));
+}
+function btSetup(kind) {
+  const z = kz(); if (!Array.isArray(z.btF) || z.btF.length < 3) z.btF = ["👩", "👨", "👵"]; z.btN = z.btN || 2; if (z.njHd == null) z.njHd = true;
+  const sugo = kind === "sugo", n = sugo ? z.btN : 2;
+  const who = h("div", { class: "g-btwho" }, ...Array.from({ length: n }, (_, p) => h("button", { class: "g-btwhob", style: `--pc:${ON_COL[p]}`,
+      onclick: p ? () => { const f = z.btF[p - 1]; z.btF[p - 1] = BT_FACES[(BT_FACES.indexOf(f) + 1) % BT_FACES.length]; save(); btSetup(kind); } : null },
+    p ? h("span", { class: "g-btface" }, z.btF[p - 1]) : avEl(myAv(), "head", "g-btav"), h("div", {}, p ? `P${p + 1}` : T("きみ", "You")))));
+  const rules = sugo
+    ? [T("ばんの ひとが きこえた ことばの えを タッチ", "The player whose turn it is taps the picture they hear"), T("1かいで あたったら 🪙1まい", "Right on the first try: 🪙1"), T("サイコロを ふって すすむ。🐶🏠🚗🎓 を あつめよう", "Roll and move. Collect 🐶🏠🚗🎓"), T("ゴールで 🪙 ＋ シール1まい 3てん。いちばん おおい ひとが かち", "At the goal: coins + 3 for each sticker. Most wins")]
+    : [T("スマホを ふたりの あいだに おいてね", "Put the phone between you two"), T("きこえた ものを さきに タッチ！ しゅりけんが とぶよ", "Tap what you hear first! A star flies"), T("まちがえると 1びょう ふらふら 💫", "A wrong tap makes you dizzy for 1 second 💫"), T("まきもの 📜 5こで かち", "5 scrolls 📜 wins")];
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, sugo ? "🎲" : "🥷"), h("div", { class: "g-h" }, sugo ? T("ことば すごろく", "Word board game") : T("にんじゃ がっせん", "Ninja battle")),
+      h("ol", { class: "g-fmrules" }, ...rules.map(r => h("li", {}, r))),
+      sugo ? h("div", { class: "g-row wrap center" }, ...[2, 3, 4].map(k => h("button", { class: "g-chip big" + (k === n ? " on" : ""), onclick: () => { z.btN = k; save(); btSetup(kind); } }, T(`${k}にん`, `${k} players`)))) : null,
+      who, h("div", { class: "g-muted" }, T("かおを タッチすると かえられるよ", "Tap a face to change it")),
+      sugo ? null : h("button", { class: "g-chip big" + (z.njHd ? " on" : ""), onclick: () => { z.njHd = !z.njHd; save(); btSetup(kind); } }, z.njHd ? T("👶 ハンデ あり：P2は 1びょう あとから", "👶 Head start on: P2 waits 1 second") : T("ハンデ なし", "No head start"))),
+    btn(T("はじめる ▶", "Start ▶"), "main big", () => sugo ? sgLocal(n, [null, ...z.btF]) : njLocal(z.njHd, [null, ...z.btF])),
+    btn(T("◀ もどる", "◀ Back"), "", kidsBattle));
+}
+function btReward(score) {
+  if (!BT || BT.paid) return 0;
+  BT.paid = true; const c = (15 + Math.max(0, score | 0)) * (S.daily.kids ? 1 : 2);
+  S.daily.kids = (S.daily.kids || 0) + 1; earn(c); save(); return c;
+}
+function btLearn(w) { if (!w) return; const k = keyOf(w, S.target); S.kw = S.kw || {}; S.kw[k] = (S.kw[k] || 0) + 1; prLog(w, "g"); save(); }
+
+/* ---------- 🎲 word すごろく ---------- */
+function sgLocal(n, faces) {
+  clearTimeout(BT?.eng?.timer);
+  BT = { kind: "sugo", online: false, n, faces, G: sgState([0, 1, 2, 3].map(i => i < n)), key: "" };
+  BT.eng = btEngine("sugo", BT.G); BT.eng.go();
+}
+function sgBoard(pos) {
+  const grid = h("div", { class: "g-sgb" });
+  SG_SQ.forEach((k, i) => {
+    const row = Math.floor(i / 6), col = row % 2 ? 5 - i % 6 : i % 6;
+    const tk = h("div", { class: "tk" });
+    pos.forEach((q, p) => { if (q === i) tk.append(h("span", { class: "g-sgtk", style: `--pc:${ON_COL[p]}` }, btFace(p))); });
+    grid.append(h("div", { class: `g-sgc k${k}` + (i === 0 ? " st" : ""), style: `grid-row:${row + 1};grid-column:${col + 1}`, "data-i": i },
+      h("span", { class: "ic" }, i === 0 ? "🚩" : SG_IC[k]), h("span", { class: "n" }, i === 0 ? T("スタート", "Start") : String(i)), tk));
+  });
+  return grid;
+}
+function sgPlayers() {
+  const G = BT.G;
+  return h("div", { class: "g-sgpl" }, ...G.pl.map((x, p) => x ? h("div", { class: "g-sgp" + (p === G.t && G.ph < 3 ? " turn" : "") + (x[4] ? " done" : ""), style: `--pc:${ON_COL[p]}`, "data-p": p },
+    btFace(p), h("div", { class: "nm" }, btName(p)), h("div", { class: "c" }, `🪙${x[1]}`),
+    h("div", { class: "st" }, [0, 1, 2, 3].map(k => (x[2] >> k) & 1 ? SG_IC[3 + k] : "").join("")),
+    (G.f >> p) & 1 && G.ph < 2 ? h("i", { class: "ok" }, "✓") : null, x[4] ? h("i", { class: "rk" }, SG_MEDAL[x[4] - 1] || "🏅") : null) : null));
+}
+function sgRollEl() {
+  const B = BT, G = B.G, me = B.online ? ON.p : G.t, who = btName(G.t);
+  if (G.ph === 0) return B.online ? h("div", { class: "g-muted" }, me === G.t ? T("みつけたら サイコロを ふれるよ 🎲", "Find it, then you can roll 🎲") : T(`${who}が みつけたら サイコロ 🎲`, `${who} rolls after finding it 🎲`)) : h("span");
+  if (me === G.t) return btn(T("🎲 サイコロを ふる！", "🎲 Roll the dice!"), "main big g-sgrollb", e => { e.currentTarget.disabled = true; unlockAudio(); beep("coin"); btInput(me, { k: 3, r: G.r }); });
+  return h("div", { class: "g-card center g-muted" }, T(`🎲 ${who}が サイコロを ふるよ…`, `🎲 ${who} is rolling…`));
+}
+function sgSide() {
+  const old = document.querySelector(".g-sgpl"); if (old) old.replaceWith(sgPlayers());
+  const r = document.querySelector(".g-sgroll"); if (r) { r.innerHTML = ""; r.append(sgRollEl()); }
+}
+function sgEvText(G) {
+  const x = G.x, who = btName(G.t);
+  switch (G.e) {
+    case 1: return T("🪙 コインを 2まい ひろった！", "🪙 Found 2 coins!");
+    case 2: return x ? T(`🎂 たんじょうび！ みんなから 🪙${x}`, `🎂 Birthday! Everyone gives you 🪙${x}`) : T("🎂 たんじょうび！ おめでとう", "🎂 Happy birthday!");
+    case 3: case 4: case 5: case 6: return x ? T(`${SG_IC[G.e]} もう もってるから かわりに 🪙2`, `${SG_IC[G.e]} You have one, so 🪙2 instead`)
+      : nm({ 3: { ja: "🐶 ペットが かぞくに なった！", en: "🐶 A pet joined your family!" }, 4: { ja: "🏠 じぶんの おうちを たてた！", en: "🏠 You built your own house!" }, 5: { ja: "🚗 くるまを かった！", en: "🚗 You bought a car!" }, 6: { ja: "🎓 がっこうを そつぎょう！", en: "🎓 You finished school!" } }[G.e]);
+    case 7: return T("🚀 ロケットで 3マス びゅーん！", "🚀 Rocket! Zoom 3 squares!");
+    case 8: return x === 9 ? T(`😴 ${who}は ひとやすみ。つぎは うごけるよ`, `😴 ${who} rests. Next time you move`) : T("😴 ひとやすみ。つぎの ばんは おやすみ", "😴 Nap time. You skip your next turn");
+    case 9: return x === 1 ? T("🎁 プレゼントは 🪙3まい！", "🎁 The present is 🪙3!") : T("🎁 プレゼントは ロケット！ 2マス すすむ", "🎁 The present is a rocket! 2 squares");
+    case 10: return T(`🏁 ゴール！ ${x}ばん`, `🏁 Goal! Number ${x}`);
+    default: return T("🙂 いい てんき。のんびり すすもう", "🙂 Nice weather. Take it easy");
+  }
+}
+function sgShow() {
+  const B = BT, G = B.G, key = btKey();
+  if (key === B.key) return sgSide();
+  B.key = key;
+  if (G.ph === 3) return sgEnd();
+  const hud = btHud("🎲 " + T("ことば すごろく", "Word board game"), h("span", {}, T(`${G.r}かいめ`, `Turn ${G.r}`)));
+  const live = () => BT === B && B.key === key;
+  if (G.ph === 2) {
+    const p = G.t, x = G.pl[p], end = x ? x[0] : G.l, disp = G.pl.map(y => y ? y[0] : null); disp[p] = G.fr;
+    const box = h("div", {}, sgBoard(disp)), act = h("div", { class: "g-sgact" });
+    screen(hud, sgPlayers(), act, box);
+    const draw = () => { box.innerHTML = ""; box.append(sgBoard(disp)); };
+    const ev = () => { act.innerHTML = ""; act.append(h("div", { class: "g-card center g-sgev k" + G.e }, G.d ? diceEl(G.d) : null, h("div", { class: "g-h" }, sgEvText(G))));
+      if (G.e === 10 || [1, 2, 3, 4, 5, 6, 9].includes(G.e)) { beep("up"); talkConfetti(act); } else if (G.e === 7) beep("ok"); };
+    const walk = (to, then) => { if (!live()) return; if (disp[p] >= to) return then(); disp[p]++; draw(); beep("coin"); setTimeout(() => walk(to, then), 300); };
+    if (!G.d) return ev();
+    act.append(h("div", { class: "g-card center" }, h("div", { class: "g-dice spin" }, h("b", {}, "?")), h("div", { class: "g-h" }, T(`${btName(p)}の サイコロ…`, `${btName(p)}'s roll…`))));
+    setTimeout(() => { if (!live()) return; act.innerHTML = ""; act.append(h("div", { class: "g-card center" }, diceEl(G.d), h("div", { class: "g-h" }, T(`${G.d}！`, `${G.d}!`)))); beep("ok");
+      walk(G.l, () => { ev(); if (end !== G.l) setTimeout(() => walk(end, () => {}), 1200); }); }, 900);
+    return;
+  }
+  // asking a word (ph 0) and then the dice (ph 1): one screen, updated in place
+  const w = KW[G.w], lang = S.target, me = B.online ? ON.p : G.t;
+  fetchKana([w], lang);
+  const sayW = slow => { unlockAudio(); say(w[lang], lang, slow); };
+  let missed = false;
+  const fb = h("div", { class: "g-fbline" });
+  const pics = h("div", { class: "g-pics" }, ...G.o.map(i => { const b = h("button", { class: "g-pic", "data-w": i, "aria-label": KW[i][S.mine] || KW[i].en }, KW[i].e);
+    b.onclick = () => {
+      if ((BT.G.f >> me) & 1 || BT.G.ph > 1 || pics.dataset.done) return;
+      if (i !== G.w) { puu(); vib(30); missed = true; b.classList.add("ng"); b.disabled = true; setTimeout(() => sayW(true), 300); return; }
+      pics.dataset.done = 1; b.classList.add("ok"); beep("ok"); vib(20); talkConfetti(b); btLearn(w);
+      fb.innerHTML = ""; fb.append(h("b", {}, missed ? T("⭐ みつけた！ みんなで いってみよう", "⭐ Found it! Say it together") : T("⭐ 1かいで せいかい！ 🪙+1", "⭐ Right first time! 🪙+1")));
+      setTimeout(() => sayW(false), 500);
+      btInput(me, { k: 2, r: G.r, f: missed ? 0 : 1 });
+    }; return b; }));
+  if ((G.f >> me) & 1) { pics.dataset.done = 1; pics.querySelectorAll(".g-pic").forEach(b => { if (+b.dataset.w === G.w) b.classList.add("ok"); else b.classList.add("dim"); }); }
+  const tag = B.online ? (me === G.t ? T("きみの ばん！ どれかな？", "Your turn! Which one?") : T(`${btName(G.t)}の ばん。きみも さがして 🪙ゲット！`, `${btName(G.t)}'s turn. Find it too for a 🪙!`))
+    : T(`${btName(G.t)}の ばん！ どれかな？`, `${btName(G.t)}'s turn! Which one?`);
+  const disp = G.pl.map(y => y ? y[0] : null);
+  screen(hud, sgPlayers(),
+    h("div", { class: "g-bub g-sgbub" }, h("div", { class: "g-sgwho" }, btFace(G.t)), h("div", {}, h("div", { class: "tag" }, tag), h("div", { class: "tx g-kword" }, w[lang]), h("div", { class: "rd" }, reading(w, lang)))),
+    pics, fb, h("div", { class: "g-sgroll" }, sgRollEl()), sgBoard(disp),
+    h("div", { class: "g-acts" }, btn(T("🔊 もういちど きく", "🔊 Hear it again"), "", () => sayW(false))));
+  setTimeout(() => { if (live() && !((BT.G.f >> me) & 1)) sayW(false); }, 300);
+}
+function sgEnd() {
+  const B = BT, G = B.G, me = B.online ? ON.p : 0;
+  const ids = [0, 1, 2, 3].filter(p => G.pl[p]).sort((a, b) => sgScore(G.pl[b]) - sgScore(G.pl[a]) || (G.pl[a][4] || 9) - (G.pl[b][4] || 9));
+  const c = btReward(sgScore(G.pl[me])); beep("up");
+  const host = B.online && ON?.p === ON?.host;
+  screen(h("div", { class: "g-card center g-tend" }, h("div", { class: "g-big" }, "🎉"), h("div", { class: "g-h" }, T(`${btName(ids[0])}が いちばん おかねもち！`, `${btName(ids[0])} is the richest!`)),
+      h("div", { class: "g-btrank" }, ...ids.map((p, k) => { const x = G.pl[p]; return h("div", { class: "g-btrk", style: `--pc:${ON_COL[p]}` }, h("span", { class: "md" }, SG_MEDAL[k] || "🏅"), btFace(p), h("span", { class: "nm" }, btName(p)),
+        h("span", { class: "sc" }, `🪙${x[1]} ${[0, 1, 2, 3].map(j => (x[2] >> j) & 1 ? SG_IC[3 + j] : "").join("")}`), h("b", {}, T(`${sgScore(x)}てん`, `${sgScore(x)} pts`))); })),
+      h("div", { class: "g-muted" }, T("てんすう ＝ 🪙 ＋ シール 1まいで 3てん", "Points = 🪙 + 3 for each sticker")),
+      c ? h("div", { class: "g-big coin" }, `+${fmt(c)} 🪙`) : null, h("div", {}, T("みんな よく がんばった！ ⭐", "Everyone did great! ⭐"))),
+    B.online ? (host ? btn(T("🔁 もういっかい", "🔁 Play again"), "main big", () => onSend({ t: "again" })) : h("div", { class: "g-card center g-muted" }, T("🏠の ひとが もういっかい できるよ", "🏠 can start another round")))
+      : btn(T("🔁 もういっかい", "🔁 Play again"), "main big", () => sgLocal(B.n, B.faces)),
+    B.online ? btn(T("🚪 へやを でる", "🚪 Leave the room"), "", btQuit) : btn(T("◀ もどる", "◀ Back"), "", kidsBattle));
+  setTimeout(() => talkConfetti(document.querySelector(".g-tend")), 200);
+}
+
+/* ---------- 🥷 ninja battle ---------- */
+function njLocal(hd, faces) {
+  clearTimeout(BT?.eng?.timer);
+  const B = BT = { kind: "ninja", online: false, hd, faces, G: njState([true, true, false, false]), key: "" };
+  B.eng = btEngine("ninja", B.G);
+  let k = 3; const tick = () => { if (BT !== B) return;
+    screen(h("div", { class: "g-card center g-njgo" }, h("div", { class: "g-big" }, "🥷"), h("div", { class: "g-njcount" }, k ? String(k) : T("はじめ！", "Go!")), h("div", { class: "g-muted" }, T("スマホを ふたりの あいだに おいてね", "Put the phone between you two"))));
+    beep(k ? "coin" : "up"); if (k--) setTimeout(tick, 800); else setTimeout(() => { if (BT === B) B.eng.go(); }, 600); };
+  unlockAudio(); tick();
+}
+function njScroll(n) { return h("div", { class: "g-njsc" }, ...Array.from({ length: BT_WIN }, (_, k) => h("i", { class: k < n ? "on" : "" }, "📜"))); }
+function njHalf(p, top) {
+  const B = BT, G = B.G, w = KW[G.w], lang = S.target;
+  const pics = h("div", { class: "g-pics g-njpics" + (top && B.hd ? " wait" : "") });
+  shuffle(G.o).forEach(i => { const b = h("button", { class: "g-pic", "data-w": i }, KW[i].e); b.onclick = () => njTap(p, i, b); pics.append(b); });
+  if (top && B.hd) { const r = G.r; setTimeout(() => { if (BT === B && B.G.r === r) pics.classList.remove("wait"); }, 1000); }
+  return h("div", { class: "g-njhalf" + (top ? " top" : ""), "data-p": p, style: `--pc:${ON_COL[p]}` },
+    h("div", { class: "g-njtop" }, btFace(p), h("b", {}, btName(p)), njScroll(G.sc[p])),
+    h("div", { class: "g-njword" }, h("div", { class: "g-kword" }, w[lang]), h("div", { class: "rd" }, reading(w, lang))), pics);
+}
+function njTap(p, i, b) {
+  const B = BT; if (!B || B.G.ph !== 0) return;
+  const half = b.closest(".g-njhalf, .g-njme"); if (!half || half.classList.contains("frz") || b.closest(".wait")) return;
+  if (i !== B.G.w) { puu(); vib(40); b.classList.add("ng"); half.classList.add("frz"); setTimeout(() => half.classList.remove("frz"), 1200); return; }
+  if (half.dataset.sent) return; half.dataset.sent = 1; b.classList.add("ok");
+  if (B.online) { const fb = document.querySelector(".g-fbline"); beep("ok"); vib(20); if (fb) { fb.innerHTML = ""; fb.append(h("b", {}, T("🥷 シュッ！", "🥷 Whoosh!"))); } }
+  if (!B.online && p === 0) btLearn(KW[B.G.w]);
+  btInput(p, { k: 2, r: B.G.r });
+}
+function njStar(from, to) {   // a throwing star flies from one place to another, then a puff of smoke
+  if (!from || !to) return;
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const s = h("div", { class: "g-njstar" }, "✦"); s.style.left = (a.left + a.width / 2) + "px"; s.style.top = (a.top + a.height / 2) + "px"; document.body.append(s);
+  requestAnimationFrame(() => requestAnimationFrame(() => { s.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) rotate(900deg)`; }));
+  setTimeout(() => { s.remove(); const p = h("div", { class: "g-njpuff" }, "💨", h("b", {}, T("ぽふん！", "Poof!"))); to.append(p); beep("coin"); setTimeout(() => p.remove(), 1100); }, 520);
+}
+function njShowLocal() {
+  const B = BT, G = B.G, key = btKey();
+  if (key === B.key) return; B.key = key;
+  const w = KW[G.w], lang = S.target;
+  if (G.ph === 0) {
+    fetchKana([w], lang);
+    const sayW = () => { unlockAudio(); say(w[lang], lang); };
+    screen(h("div", { class: "g-nj" }, njHalf(1, true),
+      h("div", { class: "g-njmid" }, h("button", { class: "g-btn small", onclick: btQuit }, "🚪"), h("b", {}, `🥷 ${G.r}`), h("button", { class: "g-btn small", onclick: sayW }, "🔊")),
+      njHalf(0, false)));
+    setTimeout(() => { if (BT === B && B.G.r === G.r) sayW(); }, 250);
+    return;
+  }
+  const halves = [...document.querySelectorAll(".g-njhalf")];
+  const halfOf = p => halves.find(x => +x.dataset.p === p);
+  halves.forEach(x => { x.querySelectorAll(".g-pic").forEach(b => { b.disabled = true; if (+b.dataset.w === G.w) b.classList.add("ok"); else b.classList.add("dim"); }); const sc = x.querySelector(".g-njsc"); if (sc) sc.replaceWith(njScroll(G.sc[+x.dataset.p])); });
+  if (G.hit >= 0) { const won = halfOf(G.hit), lost = halves.filter(x => x !== won); beep("ok"); vib(30); if (won) talkConfetti(won.querySelector(".g-pic.ok") || won);
+    lost.forEach(x => njStar(won?.querySelector(".g-pic.ok"), x)); }
+  else setTimeout(() => { unlockAudio(); say(w[lang], lang, true); }, 200);
+  if (G.ph === 3) setTimeout(() => { if (BT === B) njEnd(); }, G.hit >= 0 ? 1700 : 300);
+}
+function njPlayers() {
+  const G = BT.G;
+  return h("div", { class: "g-sgpl" }, ...G.pl.map((on, p) => on ? h("div", { class: "g-sgp g-njp" + (p === ON?.p ? " turn" : ""), style: `--pc:${ON_COL[p]}`, "data-p": p }, btFace(p), h("div", { class: "nm" }, btName(p)), njScroll(G.sc[p])) : null));
+}
+function njShowOn() {
+  const B = BT, G = B.G, key = btKey(), me = ON.p;
+  if (key === B.key) { const o = document.querySelector(".g-sgpl"); if (o) o.replaceWith(njPlayers()); return; }
+  const prevR = B.key.split(":")[0]; B.key = key;
+  const w = KW[G.w], lang = S.target;
+  const sayW = slow => { unlockAudio(); say(w[lang], lang, slow); };
+  const fresh = G.ph === 0 || String(G.r) !== prevR || !document.querySelector(".g-njme");
+  if (fresh && G.ph !== 3) {
+    fetchKana([w], lang);
+    const pics = h("div", { class: "g-pics" }, ...G.o.map(i => { const b = h("button", { class: "g-pic", "data-w": i }, KW[i].e); b.onclick = () => njTap(me, i, b); return b; }));
+    screen(btHud("🥷 " + T("にんじゃ がっせん", "Ninja battle"), h("span", {}, `${G.r}/${NJ_MAXR}`)), njPlayers(),
+      h("div", { class: "g-njme", "data-p": me }, h("div", { class: "g-bub" }, h("div", { class: "tag" }, T("どれかな？ さきに みつけて しゅりけん！", "Which one? Find it first and throw a star!")), h("div", { class: "tx g-kword" }, w[lang]), h("div", { class: "rd" }, reading(w, lang))), pics),
+      h("div", { class: "g-fbline" }), h("div", { class: "g-acts" }, btn(T("🔊 もういちど きく", "🔊 Hear it again"), "big", () => sayW(false))));
+    if (G.ph === 0) { setTimeout(() => { if (BT === B && B.G.r === G.r) sayW(false); }, 250); return; }
+  }
+  const o = document.querySelector(".g-sgpl"); if (o) o.replaceWith(njPlayers());
+  const meEl = document.querySelector(".g-njme"), fb = document.querySelector(".g-fbline");
+  meEl?.querySelectorAll(".g-pic").forEach(b => { b.disabled = true; if (+b.dataset.w === G.w) b.classList.add("ok"); else b.classList.add("dim"); });
+  if (G.hit >= 0) {
+    const from = document.querySelector(`.g-sgp[data-p="${G.hit}"]`);
+    if (G.hit === me) { const c = 5; B.got = (B.got || 0) + c; earn(c); btLearn(w); beep("up"); talkConfetti(meEl?.querySelector(".g-pic.ok"));
+      if (fb) { fb.innerHTML = ""; fb.append(h("b", {}, T(`🥷 シュッ！ まきもの ゲット！ 🪙+${c}`, `🥷 Whoosh! You got a scroll! 🪙+${c}`))); }
+      document.querySelectorAll(".g-sgp").forEach(x => { if (+x.dataset.p !== me) njStar(meEl?.querySelector(".g-pic.ok"), x); }); }
+    else { njStar(from, meEl); if (fb) { fb.innerHTML = ""; fb.append(h("b", {}, T(`💨 ${btName(G.hit)}が はやかった！ つぎ がんばろう`, `💨 ${btName(G.hit)} was faster! Next one!`))); } setTimeout(() => sayW(false), 600); }
+  } else { if (fb) { fb.innerHTML = ""; fb.append(h("b", {}, T("こたえは これ！ いってみよう", "This is it! Say it"))); } sayW(true); }
+  if (G.ph === 3) setTimeout(() => { if (BT === B) njEnd(); }, G.hit >= 0 ? 1700 : 600);
+}
+function njEnd() {
+  const B = BT, G = B.G, me = B.online ? ON.p : 0, win = G.win;
+  const ids = [0, 1, 2, 3].filter(p => G.pl[p]).sort((a, b) => G.sc[b] - G.sc[a]);
+  const c = btReward(G.sc[me] * 3 + (win === me ? 10 : 0)); beep("up");
+  const host = B.online && ON?.p === ON?.host;
+  screen(h("div", { class: "g-card center g-tend" }, h("div", { class: "g-big" }, "🏆"),
+      h("div", { class: "g-h" }, win >= 0 ? T(`${btName(win)}が にんじゃ マスター！`, `${btName(win)} is the ninja master!`) : T("ひきわけ！", "A tie!")),
+      h("div", { class: "g-btrank" }, ...ids.map((p, k) => h("div", { class: "g-btrk", style: `--pc:${ON_COL[p]}` }, h("span", { class: "md" }, p === win ? "🏆" : "⭐"), btFace(p), h("span", { class: "nm" }, btName(p)), njScroll(G.sc[p])))),
+      c ? h("div", { class: "g-big coin" }, `+${fmt(c + (B.got || 0))} 🪙`) : null, h("div", {}, T("みんな よく がんばった！ ⭐", "Everyone did great! ⭐"))),
+    B.online ? (host ? btn(T("🔁 もういっかい", "🔁 Play again"), "main big", () => onSend({ t: "again" })) : h("div", { class: "g-card center g-muted" }, T("🏠の ひとが もういっかい できるよ", "🏠 can start another round")))
+      : btn(T("🔁 もういっかい", "🔁 Play again"), "main big", () => njLocal(B.hd, B.faces)),
+    B.online ? btn(T("🚪 へやを でる", "🚪 Leave the room"), "", btQuit) : btn(T("◀ もどる", "◀ Back"), "", kidsBattle));
+  setTimeout(() => talkConfetti(document.querySelector(".g-tend")), 200);
+}
+
+/* ---------- online glue ---------- */
+function btOnStart(mode) {
+  const O = ON; if (!O || !["sugo", "ninja"].includes(mode)) return;
+  O.st = "game"; clearTimeout(BT?.eng?.timer);
+  const slots = [0, 1, 2, 3].map(i => !!O.pl[i]);
+  BT = { kind: mode, online: true, G: null, eng: null, key: "" };
+  if (O.p === O.host) { BT.G = mode === "sugo" ? sgState(slots) : njState(slots); BT.eng = btEngine(mode, BT.G); btBeat(); BT.eng.go(); }
+  else screen(h("div", { class: "g-card center" }, h("div", { class: "g-big spin" }, mode === "sugo" ? "🎲" : "🥷"), h("div", { class: "g-h" }, T("じゅんび ちゅう…", "Getting ready…"))));
+}
+function btBeat() {   // the 🏠 phone sends the whole game again now and then, so a lost message never leaves anyone stuck
+  const B = BT, iv = setInterval(() => { if (BT !== B || !B.eng || !ON) return clearInterval(iv); onSend({ t: "g", d: { ...B.G, k: 1 } }); }, 2500);
+}
+function btOnG(p, d) {
+  if (!BT?.online || !d || typeof d !== "object") return;
+  if (d.k === 1) { if (p !== ON.host || BT.eng || !btValid(d, BT.kind)) return; BT.G = d; btShow(); return; }
+  if (BT.eng && (d.k === 2 || d.k === 3)) BT.eng.input(p, d);
+}
+function btOnRoster() {   // someone left or the 🏠 changed during a game
+  const O = ON; if (!BT?.online || !O) return;
+  if (O.p === O.host && !BT.eng && BT.G) { BT.eng = btEngine(BT.kind, BT.G); btBeat(); BT.eng.resume(); }
+  if (BT.eng) for (let i = 0; i < 4; i++) if (BT.G.pl[i] && !O.pl[i]) BT.eng.drop(i);
+}
+function btModePicker() {
+  const O = ON, host = O.p === O.host;
+  if (O.mode == null) return BT_WANT && BT_WANT !== "race" ? h("div", { class: "g-card center g-muted" }, T("この あそびの オンラインは もうすぐ！ いまは「ことば きょうそう」で あそべるよ", "This game is coming online soon! For now you can play the word race.")) : null;
+  const cur = BT_MODES.find(x => x[0] === O.mode) || BT_MODES[0];
+  if (!host) return h("div", { class: "g-card center" }, T("つぎの あそび：", "Next game: "), h("b", {}, cur[1] + " " + nm(cur[2])));
+  return h("div", { class: "g-card center" }, h("div", { class: "g-muted" }, T("なにで あそぶ？", "What shall we play?")),
+    h("div", { class: "g-row wrap center g-btmodes" }, ...BT_MODES.map(([id, ic, n]) => h("button", { class: "g-chip big" + (O.mode === id ? " on" : ""), onclick: () => { O.mode = id; onSend({ t: "mode", mode: id }); onLobby(); } }, ic + " " + nm(n)))));
+}
+
+/* =====================================================================
    Kids town: walk your own character around a town (tap where to go).
    Things lying around say their name when you touch them; the quest voice asks you to find one.
    Buildings are the games: walk to a door and go in.
@@ -2093,6 +2566,7 @@ const PLACES = [
   { id: "boutique", icon: "🏬", x: 500, y: 760, name: { ja: "ふくやさん", en: "Clothes shop" } },
   { id: "family", icon: "🎭", x: 170, y: 500, name: { ja: "かぞく ジェスチャー", en: "Family gestures" } },
   { id: "online", icon: "🌐", x: 500, y: 1220, name: { ja: "みんなで あそぶ", en: "Play together" } },
+  { id: "battle", icon: "🎲", x: 500, y: 240, name: { ja: "かぞく たいせん", en: "Family battle" } },
   { id: "talk", icon: "🎤", x: 830, y: 500, name: { ja: "おしゃべり ステージ", en: "Talking stage" } },
   { id: "words", icon: "📖", x: 830, y: 1200, name: { ja: "ことば としょかん", en: "Word library" } },
 ];
@@ -2567,7 +3041,7 @@ if (bonus) { beep("coin"); const pop = h("div", { class: "g-pop" }, h("div", { c
     h("div", { class: "g-h" }, T(`ログインボーナス +${bonus} 🪙`, `Daily bonus +${bonus} 🪙`)), h("div", {}, T(`🔥 ${S.streak.n}日連続`, `🔥 ${S.streak.n}-day streak`)),
     h("div", { class: "g-muted" }, T("毎日来るとボーナスが増えます（最大 +300）", "Come back daily for bigger bonuses (up to +300)")), btn(T("受け取る", "Collect"), "main", () => { pop.remove(); top(); })));
   document.body.append(pop); }
-window.__t4g = { get ON() { return ON; }, avSVG, AV_DEF, myAv, toks, mjPhrases, get M() { return M; }, KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; } };   // for testing
+window.__t4g = { get ON() { return ON; }, get BT() { return BT; }, avSVG, AV_DEF, myAv, toks, mjPhrases, get M() { return M; }, KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; } };   // for testing
 </script>
 <script src="nav.js?v=15"></script>
 </body>
