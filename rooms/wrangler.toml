@@ -2,10 +2,8 @@ name = "talk4-rooms"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
-[[durable_objects.bindings]]
-name = "ROOMS"
-class_name = "Room"
-
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["Room"]
+# The D1 database is made in the Cloudflare dashboard (Storage > D1) and bound here as DB.
+[[d1_databases]]
+binding = "DB"
+database_name = "talk4-rooms"
+database_id = "c051b3f6-1834-4a8d-abdc-b7ce781c29eb"
