@@ -369,6 +369,8 @@ body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{a
 .g-onp.empty{border-style:dashed;display:flex;align-items:center;justify-content:center;opacity:.5}
 .g-onwait{font-size:26px;animation:gHop 1.2s infinite}
 .g-onav{display:block;width:62px;margin:0 auto}
+.g-nkrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.g-nkb{width:52px;height:52px;border-radius:14px;border:3px solid var(--line);background:var(--card);font-size:28px}.g-nkb.on{border-color:#FF7043;background:#FFF3E0;transform:scale(1.08)}
+.g-nkprev .g-big{font-size:54px}.g-inv{justify-content:center;margin-top:8px}.g-inv .g-btn{width:auto;flex:1 1 40%;padding:11px 10px;font-size:15px}.g-line{background:#06C755!important;color:#fff!important;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .g-ontag{font-size:12px;font-weight:800}.g-onsc{font-size:13px;font-weight:800}
 .g-onpop{position:absolute;left:50%;top:-6px;font-size:40px;transform:translateX(-50%);animation:gOnPop 1.6s ease-out forwards;pointer-events:none}
 @keyframes gOnPop{0%{transform:translate(-50%,10px) scale(.4);opacity:0}20%{transform:translate(-50%,-14px) scale(1.25);opacity:1}100%{transform:translate(-50%,-60px) scale(1);opacity:0}}
@@ -403,6 +405,22 @@ body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{a
 .g-w3big{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-size:38px;font-weight:900;color:#fff;-webkit-text-stroke:2px #E65100;text-shadow:0 4px 0 #E65100;pointer-events:none;white-space:nowrap;animation:gW3big 1.5s forwards}
 @keyframes gW3big{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.15);opacity:1}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
 .g-w3sheet{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-height:82vh;overflow:auto;animation:gOnPop .25s}
+.g-sctop{flex-direction:column;align-items:stretch}.g-scrow1{display:flex;gap:8px;align-items:flex-start}.g-scrow2{display:flex;gap:8px;align-items:center}.g-scrow2 .sp{flex:1}
+.g-scpow{display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 10px;box-shadow:0 3px 0 rgba(0,0,0,.15);pointer-events:none}
+.g-scpow .lb{font-size:18px;margin-right:2px}.g-scpow i{width:18px;height:18px;border-radius:5px;background:#E0E0E0;display:block}.g-scpow i.on{background:linear-gradient(180deg,#FFEE58,#FF9800)}
+.g-scpow.shake{animation:gScShake .4s}@keyframes gScShake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.g-schp{display:flex;gap:4px;align-items:center;background:rgba(40,30,60,.85);color:#fff;border-radius:999px;padding:6px 10px;pointer-events:none;font-size:18px}
+.g-schp i{width:22px;height:14px;border-radius:4px;background:#555;display:block}.g-schp i.on{background:#FF5252}
+.g-scrank{background:rgba(255,255,255,.94);border-radius:999px;padding:7px 12px;font-weight:900;font-size:17px;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.g-scact.water{background:radial-gradient(circle at 35% 30%,#B3E5FC,#0288D1);font-size:40px}.g-scact.boost{background:radial-gradient(circle at 35% 30%,#FFAB91,#E64A19);color:#fff;font-size:16px;font-weight:900}.g-scact.off{filter:grayscale(.8);opacity:.7}
+.g-sclr{position:absolute;left:14px;bottom:calc(30px + env(safe-area-inset-bottom,0px));display:flex;gap:12px}.g-sclrb{width:84px;height:84px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.85);font-size:34px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.g-scmenu{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}.g-scmenu:empty{display:none}
+.g-scmh{background:#fff;border-radius:14px;padding:6px 10px;font-weight:900;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.12)}.g-scmrow{display:flex;gap:8px;justify-content:center}.g-scmrow .g-btn{flex:1}
+.g-scmb{flex:1;height:86px;border-radius:18px;border:4px solid #FFD54F;background:#FFFDF6;box-shadow:0 5px 0 #E0B53A}.g-scmb .e{font-size:44px}.g-scmb.ng{opacity:.35;border-color:#E57373}
+.g-w3q .w.sm{font-size:19px}.g-medal{font-size:64px}
+.g-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.g-grid2 .g-tile{display:flex;flex-direction:column;align-items:center;gap:4px}.g-grid2 .ic{font-size:34px}
+.g-hintp{animation:gHintP 1s ease-in-out infinite}@keyframes gHintP{50%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(255,235,59,.7)}}
+.g-w3stick.hint::after{content:"👆";position:absolute;left:50%;top:55%;font-size:44px;animation:gStickH 1.4s ease-in-out infinite}@keyframes gStickH{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-10%,-30%)}}
 .g-w3load{height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .g-w3load .g-big{animation:gSpin 2s linear infinite}
 @media (prefers-reduced-motion:reduce){.g-w3big,.g-w3pill.pop,.g-w3load .g-big{animation:none}}
@@ -2068,7 +2086,7 @@ function onFail(why) {
 }
 function onMsg(m) {
   const O = ON;
-  if (m.t === "hi") { O.p = m.p; onSend({ t: "av", av: myAv() }); return; }
+  if (m.t === "hi") { O.p = m.p; onSend({ t: "av", av: { ...myAv(), ...nickNums() } }); return; }
   if (m.t === "lobby") { O.host = m.host; O.pl = m.pl; if (typeof m.mode === "string") O.mode = m.mode;
     if (m.st === "lobby") { O.st = "lobby"; O.sc = []; O.coins = 0; if (BT?.online) { clearTimeout(BT.eng?.timer); BT = null; }
       if (O.p === O.host && O.mode != null && BT_WANT && O.mode !== BT_WANT && !O.wantSent) { O.wantSent = true; O.mode = BT_WANT; onSend({ t: "mode", mode: BT_WANT }); }
@@ -2097,15 +2115,54 @@ function onPlayersEl() {
   const O = ON;
   return h("div", { class: "g-onpl" }, ...[0, 1, 2, 3].map(i => { const x = O.pl[i]; if (!x) return h("div", { class: "g-onp empty" }, h("span", { class: "g-onwait" }, "…"));
     const sc = (O.sc && O.sc[i]) || 0;
-    return h("div", { class: "g-onp" + (i === O.p ? " me" : ""), "data-p": i, style: `--pc:${ON_COL[i]}` }, onAvEl(x.av, "g-onav"), h("div", { class: "g-ontag" }, i === O.p ? T("じぶん", "You") : `P${i + 1}`, i === O.host ? " 🏠" : ""),
+    return h("div", { class: "g-onp" + (i === O.p ? " me" : ""), "data-p": i, style: `--pc:${ON_COL[i]}` }, onAvEl(x.av, "g-onav"), h("div", { class: "g-ontag" }, nickOf(x.av) || (i === O.p ? T("じぶん", "You") : `P${i + 1}`), i === O.p ? " ⭐" : "", i === O.host ? " 🏠" : ""),
       O.st !== "lobby" ? h("div", { class: "g-onsc" }, "⭐" + sc) : null); }));
+}
+/* ---------- nicknames made of words (color + animal), sent as two numbers ---------- */
+const NK_C = KW.map((w, i) => i).filter(i => KW[i].c === "color"), NK_A = KW.map((w, i) => i).filter(i => KW[i].c === "animal");
+function nickGet() { const z = kz(); if (!Array.isArray(z.nk) || !NK_C.includes(z.nk[0]) || !NK_A.includes(z.nk[1])) { z.nk = [NK_C[Math.floor(Math.random() * NK_C.length)], NK_A[Math.floor(Math.random() * NK_A.length)]]; save(); } return z.nk; }
+function nickNums() { const n = nickGet(); return { nkc: n[0], nka: n[1] }; }
+function nickText(n, lang = S.target) { const c = KW[n?.[0]], a = KW[n?.[1]]; if (!c || !a || c.c !== "color" || a.c !== "animal") return "";
+  const cap = x => lang === "en" ? x.replace(/^./, ch => ch.toUpperCase()) : x;
+  return `${c.e}${a.e} ${cap(c[lang])}${lang === "zh" ? "" : " "}${cap(a[lang])}`; }
+function nickOf(av) { return av && Number.isInteger(av.nkc) && Number.isInteger(av.nka) ? nickText([av.nkc, av.nka]) : ""; }
+function nickPick(back) {
+  const z = kz(), lang = S.target; nickGet(); fetchKana(KW, lang);
+  const prev = h("div", { class: "g-nkprev" }), draw = () => { prev.innerHTML = ""; prev.append(h("div", { class: "g-big" }, KW[z.nk[0]].e + KW[z.nk[1]].e), h("div", { class: "g-h" }, nickText(z.nk)),
+    h("div", { class: "g-muted" }, [KW[z.nk[0]], KW[z.nk[1]]].map(w => reading(w, lang)).filter(Boolean).join(" ・ "))); };
+  const row = (list, k) => h("div", { class: "g-nkrow" }, ...list.map(i => h("button", { class: "g-nkb" + (z.nk[k] === i ? " on" : ""), onclick: e => { unlockAudio(); z.nk[k] = i; save(); say(KW[i][lang], lang); beep("coin");
+    e.currentTarget.parentNode.querySelectorAll(".g-nkb").forEach(b => b.classList.remove("on")); e.currentTarget.classList.add("on"); draw(); } }, KW[i].e)));
+  draw();
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-h" }, T("📛 なまえを つくろう", "📛 Make your name")), h("div", { class: "g-muted" }, T("いろ と どうぶつを えらぶと、ならっている ことばの なまえに なるよ", "Pick a color and an animal: your name is in the language you are learning")), prev),
+    h("div", { class: "g-h sub" }, T("いろ", "Color")), row(NK_C, 0), h("div", { class: "g-h sub" }, T("どうぶつ", "Animal")), row(NK_A, 1),
+    btn(T("🔊 きいてみる", "🔊 Hear it"), "", () => { unlockAudio(); say(`${KW[z.nk[0]][lang]} ${KW[z.nk[1]][lang]}`, lang); }),
+    btn(T("✅ これに する", "✅ Use this name"), "main big", () => { if (ON?.ws) onSend({ t: "av", av: { ...myAv(), ...nickNums() } }); (back || home)(); }));
+}
+/* ---------- invite: one link or LINE message opens the game and joins the room ---------- */
+function inviteUrl(code) { return location.origin + location.pathname + "?room=" + code; }
+function inviteText(code) { return T(`トーク4の ゲームで いっしょに あそぼう！ へやばんごう ${code}\nここを おすと すぐ はいれるよ 👇\n`, `Play the Talk4 game with me! Room ${code}\nTap to join 👇\n`) + inviteUrl(code); }
+function inviteBtns(code) {
+  const copy = () => { const t = inviteText(code); (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast(T("コピーしたよ。LINE などに はりつけてね", "Copied. Paste it into a chat"))).catch(() => prompt(T("これを おくってね", "Send this"), t)); };
+  return h("div", { class: "g-row wrap g-inv" },
+    navigator.share ? btn(T("📤 しょうたいを おくる", "📤 Send invite"), "main", () => navigator.share({ text: inviteText(code) }).catch(() => {})) : null,
+    h("a", { class: "g-btn g-line", href: "https://line.me/R/share?text=" + encodeURIComponent(inviteText(code)), target: "_blank", rel: "noopener" }, T("💬 LINEで おくる", "💬 Send on LINE")),
+    btn(T("📋 コピー", "📋 Copy"), "small", copy));
+}
+function inviteCode() { try { const c = new URLSearchParams(location.search).get("room"); history.replaceState(null, "", location.pathname + location.hash); return /^\d{4}$/.test(c || "") ? c : null; } catch { return null; } }
+function inviteWelcome(code) {
+  stopTimer(); S.kids = true; save(); nickGet();
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "💌"), h("div", { class: "g-h" }, T("あそびに さそわれたよ！", "You're invited to play!")),
+      h("div", { class: "g-oncode big" }, ...code.split("").map(c => h("span", { class: "on" }, c))), h("div", { class: "g-h sub" }, T("きみの なまえ: ", "Your name: ") + nickText(nickGet()))),
+    btn(T("▶ はいる", "▶ Join"), "main big", () => { unlockAudio(); onConnect(code); }),
+    btn(T("📛 なまえを かえる", "📛 Change name"), "", () => nickPick(() => inviteWelcome(code))),
+    btn(T("🏝 しまで あそぶ", "🏝 Play on the island"), "small", home));
 }
 function onPlayers() { const old = document.querySelector(".g-onpl"); if (old && ON) old.replaceWith(onPlayersEl()); }
 function onLobby() {
   const O = ON, n = O.pl.filter(Boolean).length, host = O.p === O.host;
   screen(h("div", { class: "g-card center" }, h("div", { class: "g-muted" }, T("へやばんごう", "Room number")), h("div", { class: "g-oncode big" }, ...O.code.split("").map(c => h("span", { class: "on" }, c))),
-      h("div", { class: "g-muted" }, T("この ばんごうを ともだちや かぞくに おしえてね", "Tell this number to your friend or family"))),
-    onPlayersEl(), btModePicker(), onStampBar(),
+      h("div", { class: "g-muted" }, T("この ばんごうを ともだちや かぞくに おしえてね", "Tell this number to your friend or family")), inviteBtns(O.code)),
+    onPlayersEl(), btn(T(`📛 なまえ: ${nickText(nickGet())}`, `📛 Name: ${nickText(nickGet())}`), "small", () => nickPick(onLobby)), btModePicker(), onStampBar(),
     host ? btn(n >= 2 ? T("▶ スタート！", "▶ Start!") : T("ともだちを まっているよ…", "Waiting for a friend…"), "main big" + (n >= 2 ? "" : " off"), () => { if (n >= 2) onSend({ t: "start", n: KW.length }); })
       : h("div", { class: "g-card center g-muted" }, T("🏠の ひとが スタートするのを まってね", "Wait for 🏠 to start")),
     btn(T("🚪 へやを でる", "🚪 Leave the room"), "", () => { onLeave(); kidsOnline(); }));
@@ -2173,7 +2230,7 @@ function btPick(used) {   // a word this child knows least, and two other pictur
   return { w, o };
 }
 function btName(p) {
-  if (BT?.online) return p === ON?.p ? T("じぶん", "You") : `P${p + 1}`;
+  if (BT?.online) return nickOf(ON?.pl?.[p]?.av) || (p === ON?.p ? T("じぶん", "You") : `P${p + 1}`);
   return p === 0 ? T("きみ", "You") : `P${p + 1}`;
 }
 function btFace(p, cls = "") {
@@ -2575,16 +2632,56 @@ const TDECOR = (() => { let s = 7; const r = () => (s = (s * 9301 + 49297) % 233
   for (let k = 0; k < 46; k++) { const x = 30 + r() * (TOWN_W - 60), y = 30 + r() * (TOWN_H - 60);
     if (PLACES.some(p => Math.hypot(p.x - x, p.y - y) < 130) || Math.abs(x - 500) < 60) continue;
     out.push({ x, y, e: ["🌳", "🌲", "🌷", "🌻", "🍄", "🪨", "🌼"][Math.floor(r() * 7)] }); } return out; })();
+// the island's gates: the new action scenes up front, the older games behind one "mini games" gate
+const SCENES = [
+  { id: "water", icon: "💦", name: { ja: "みずでっぽう バトル", en: "Water-gun battle" } },
+  { id: "car", icon: "🚗", name: { ja: "ことば レース", en: "Word race" } },
+  { id: "food", icon: "🍽", name: { ja: "レストラン", en: "Restaurant" } },
+  { id: "adv", icon: "🗺", name: { ja: "ぼうけん", en: "Adventure" } },
+];
+const SCENE_IDS = SCENES.map(s => s.id);
+const MINI_IDS = ["baby", "quest", "memory", "poop", "zombie", "shop", "boutique", "family", "words"];
+const MEDAL = ["", "🥉", "🥈", "🥇"];
+const ISLAND = () => { const md = kz().medal || {}; return [...SCENES.map(s => ({ ...s, name: { ja: s.name.ja + (md[s.id] ? " " + MEDAL[md[s.id]] : ""), en: s.name.en + (md[s.id] ? " " + MEDAL[md[s.id]] : "") } })), ...PLACES.filter(p => ["battle", "online", "talk", "dress"].includes(p.id)), { id: "mini", icon: "🎪", name: { ja: "ミニゲーム", en: "Mini games" } }]; };
+// today's adventure: clear 2 different action scenes in a day for a bonus
+function sceneDaily(id) {
+  const d = S.daily; d.sc = d.sc || []; if (!d.sc.includes(id)) d.sc.push(id);
+  if (d.sc.length >= 2 && !d.claimed.includes("scene2")) { d.claimed.push("scene2"); S.coins += 60; save(); setTimeout(() => toast(T("🗺 きょうの ぼうけん たっせい！ +60🪙", "🗺 Today's adventure done! +60🪙"), 2600), 2200); }
+}
+function kidsPlace(id) {
+  if (SCENE_IDS.includes(id)) return kidsScene(id);
+  if (id === "mini") return kidsMini();
+  if (id === "dress") return wardrobe(); if (id === "boutique") return avShop(); if (id === "words") return kidsWords();
+  kidsRound(id);
+}
+function kidsMini() {
+  top(); stopTimer(); const z = kz();
+  screen(h("div", { class: "g-card" }, h("div", { class: "g-h center" }, T("🎪 ミニゲーム", "🎪 Mini games")),
+    h("div", { class: "g-grid2" }, ...PLACES.filter(p => MINI_IDS.includes(p.id)).map(p => h("button", { class: "g-tile", onclick: () => kidsPlace(p.id) }, h("span", { class: "ic" }, p.icon), h("span", {}, nm(p.name))))),
+    btn(T("🏝 しまに もどる", "🏝 Back to the island"), "", () => kidsWorld())));
+}
+let SC = null, sctok = 0;
+async function kidsScene(kind) {   // the 3D action scenes (scenes3d.js)
+  newDay(); top(); stopTimer(); unlockAudio(); kz(); fetchKana(KW, S.target);
+  const tok = ++sctok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, SCENES.find(s => s.id === kind)?.icon || "🎮"), h("b", {}, T("じゅんび ちゅう…", "Getting ready…")));
+  screen(load);
+  try { SC = SC || await import("./scenes3d.js?v=1"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
+  if (tok !== sctok || !document.body.contains(load)) return;
+  const ok = SC.startScene({ h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
+    AVSKIN, AVC, AVH, AVE, AVP, avMix, AV_DEF, prLog, island: kidsWorld, again: kidsScene, daily: sceneDaily }, kind);
+  if (ok === false) { toast(T("この スマホでは 3Dが うごかないみたい", "3D doesn't run on this phone")); kidsWorld(); }
+}
 let W3 = null, w3tok = 0;
 async function kidsWorld() {   // the 3D island: walk, jump, word obstacle course, gates to every other game
   newDay(); top(); stopTimer(); unlockAudio(); kz(); fetchKana(KW, S.target);
   const tok = ++w3tok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, "🏝"), h("b", {}, T("しまへ いくよ…", "Going to the island…")));
   screen(load);
-  try { W3 = W3 || await import("./world3d.js?v=2"); } catch (e) { return document.body.contains(load) ? kidsTown() : null; }
+  try { W3 = W3 || await import("./world3d.js?v=4"); } catch (e) { return document.body.contains(load) ? kidsTown() : null; }
   if (tok !== w3tok || !document.body.contains(load)) return;
-  const enter = id => { if (id === "dress") return wardrobe(); if (id === "boutique") return avShop(); if (id === "words") return kidsWords(); kidsRound(id); };
+  const enter = kidsPlace;
   const ok = W3.startWorld({ h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, puu, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
-    AVSKIN, AVC, AVH, AVE, AVP, avMix, places: PLACES, enter, restart: kidsWorld, town: kidsTown, words: kidsWords, wardrobe: () => wardrobe(),
+    AVSKIN, AVC, AVH, AVE, AVP, avMix, places: ISLAND(), enter, todayLine: () => { const n = Math.min(2, (S.daily.sc || []).length); return n >= 2 ? T("🗺 きょうの ぼうけんは クリア！ 🌈 アスレチックや ゲートで あそぼう", "🗺 Today's adventure is done! Play the course or the gates")
+      : T(`🗺 きょうの ぼうけん: 💦🚗🍽🗺 の ゲームを 2つ クリアしよう（${n}/2）`, `🗺 Today's adventure: clear 2 of the 💦🚗🍽🗺 games (${n}/2)`); }, restart: kidsWorld, town: kidsTown, words: kidsWords, wardrobe: () => wardrobe(),
     grown: () => { S.kids = false; save(); home(); }, prLog, parent: () => parentGate(parentView) });
   if (ok === false) kidsTown();
 }
@@ -3036,12 +3133,13 @@ $("setBtn").onclick = settings;
 $("coins").onclick = () => shop("menu");
 top();
 const bonus = newDay();
-home();
+const INV = inviteCode();
+if (INV) inviteWelcome(INV); else home();
 if (bonus) { beep("coin"); const pop = h("div", { class: "g-pop" }, h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🎁"),
     h("div", { class: "g-h" }, T(`ログインボーナス +${bonus} 🪙`, `Daily bonus +${bonus} 🪙`)), h("div", {}, T(`🔥 ${S.streak.n}日連続`, `🔥 ${S.streak.n}-day streak`)),
     h("div", { class: "g-muted" }, T("毎日来るとボーナスが増えます（最大 +300）", "Come back daily for bigger bonuses (up to +300)")), btn(T("受け取る", "Collect"), "main", () => { pop.remove(); top(); })));
   document.body.append(pop); }
-window.__t4g = { get ON() { return ON; }, get BT() { return BT; }, avSVG, AV_DEF, myAv, toks, mjPhrases, get M() { return M; }, KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; } };   // for testing
+window.__t4g = { get ON() { return ON; }, get BT() { return BT; }, avSVG, AV_DEF, myAv, toks, mjPhrases, get M() { return M; }, KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; }, kidsScene, kidsPlace, nickGet, inviteWelcome };   // for testing
 </script>
 <script src="nav.js?v=15"></script>
 </body>
