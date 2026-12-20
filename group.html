@@ -98,7 +98,11 @@ body.counter #typer[hidden]{display:none}
 /* Easy mode (かんたん): one big button; everything else lives behind ⋯ */
 body.easy:not(.more) #zoomBtn,body.easy:not(.more) #kbBtn,body.easy:not(.more) #spkBtn,body.easy:not(.more) #clearBtn,body.easy:not(.more) #setBtn,
 body.easy:not(.more) #liveBtn,body.easy:not(.more) #bargeBtn,body.easy:not(.more) #liveVoiceRow,body.easy:not(.more) #liveMeter,body.easy:not(.more) #people,body.easy:not(.more) #fullBtn,body.easy:not(.more) #typer{display:none!important}
-body:not(.easy) #moreBtn,body:not(.easy) #fullBtn{display:none}
+body:not(.easy) #moreBtn,body:not(.easy) #fullBtn,body:not(.easy) #easyBar{display:none}
+body.easy.typing:not(.more) #typer{display:flex!important}
+#easyBar{display:flex;gap:8px;align-items:center;padding-bottom:6px}
+#easyBar select{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:15px}
+#easyBar button{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:16px}
 body.easy #autoBtn{font-size:22px;padding:26px 12px;border-radius:22px;margin:6px 0 10px;background:#2f9d96;color:#fff;border-color:#2f9d96;box-shadow:0 6px 18px rgba(47,157,150,.35)}
 body.easy #autoBtn.on{background:#d8443a;border-color:#d8443a}
 body.easy .brand a{display:none}
@@ -120,6 +124,7 @@ body.easy .brand a{display:none}
 <main class="log" id="log"></main>
 <section id="counter" aria-live="polite"><div class="cpane visitor" id="cV"></div><div class="cpane staff" id="cS"></div></section>
 <div class="typer" id="typer"><input id="tin" enterkeyhint="send" autocomplete="off"><button id="tsend">→</button></div>
+<div id="easyBar"><select id="tgtSel" aria-label="translate into"></select><button id="sndBtn" aria-label="sound"></button><button id="txtBtn" aria-label="type">⌨</button></div>
 <button class="auto" id="autoBtn" hidden></button>
 <button class="auto" id="liveBtn" hidden style="margin-top:8px;border-color:#d8443a;color:#ff8a7a"></button>
 <div id="liveMeter" hidden style="height:8px;background:#2a2a2a;border-radius:4px;margin:6px 4px 0;overflow:hidden"><i style="display:block;height:100%;width:0;background:#4caf50;transition:width .1s"></i></div>
@@ -428,7 +433,7 @@ $("setBtn").onclick = () => { paintSetup(); $("setup").hidden = false; };
 /* ---------- Main screen ---------- */
 function paint() {
   try { paintLiveVoice(); } catch {}
-  $("spkBtn").textContent = autoSpeak ? ui.speakOn : ui.speakOff;
+  $("spkBtn").textContent = autoSpeak ? ui.speakOn : ui.speakOff; if ($("sndBtn")) { $("sndBtn").textContent = autoSpeak ? "🔊" : "🔇"; $("sndBtn").style.opacity = autoSpeak ? 1 : .6; }
   $("tin").placeholder = ui.typePh;
   const nav = $("people"); nav.replaceChildren(); nav.className = "people" + (people.length === 1 ? " n1" : "");
   people.forEach((p, i) => {
@@ -484,6 +489,21 @@ const EZ = (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c
   ? { off: "🎙 ここを押して話す", on: "■ 聞いています…（止めるときは押す）", empty: "ボタンを押して話すだけ。\nどの言葉でも自動で聞き分けて、日本語と相手の言葉に訳します。" }
   : { off: "🎙 Tap here and talk", on: "■ Listening… (tap to stop)", empty: "Tap the button and talk.\nAny language is detected automatically and translated." };
 const autoLang = () => counter || easy;
+let fixedTarget = null; try { fixedTarget = localStorage.getItem("t4-target") || null; } catch {}
+const TG = EZ.off.startsWith("🎙 ここ") ? { auto: "相手の言葉：自動", ttl: "訳す言語" } : { auto: "Translate into: auto", ttl: "Translate into" };
+(() => {
+  const sel = $("tgtSel"); sel.add(new Option(TG.auto, "auto"));
+  for (const k in LANG) if (k !== people[0].lang) sel.add(new Option(LANG[k].name, k));
+  sel.value = fixedTarget && LANG[fixedTarget] ? fixedTarget : "auto"; if (sel.value === "auto") fixedTarget = null;
+  if (fixedTarget) { people[1] = { ...(people[1] || { name: "" }), lang: fixedTarget }; }
+  sel.onchange = () => {
+    fixedTarget = sel.value === "auto" ? null : sel.value;
+    try { fixedTarget ? localStorage.setItem("t4-target", fixedTarget) : localStorage.removeItem("t4-target"); } catch {}
+    if (fixedTarget) { people[1] = { ...(people[1] || { name: "" }), lang: fixedTarget }; save(); }
+  };
+  $("sndBtn").onclick = () => { autoSpeak = !autoSpeak; save(); try { stopReading(); } catch {} paint(); };
+  $("txtBtn").onclick = () => { document.body.classList.toggle("typing"); if (document.body.classList.contains("typing")) { $("typer").hidden = false; $("tin").focus(); } };
+})();
 document.body.classList.toggle("easy", easy); if (easy) $("brandSub").textContent = "";
 $("moreBtn").onclick = () => document.body.classList.toggle("more");
 $("fullBtn").onclick = () => { try { sessionStorage.setItem("t4-full", "1"); } catch {} location.hash = "full"; location.reload(); };
@@ -674,7 +694,7 @@ function stopRec() { recFinish?.(); }
 async function detectAndTranslate(text) {
   let lang = null;
   try { const j = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=en&q=${encodeURIComponent(text)}`).then(r => r.json()); lang = pickLang(j[2]); } catch {}
-  if (autoLang() && lang && lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang }; save(); }
+  if (autoLang() && !fixedTarget && lang && lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang }; save(); }
   const i = people.findIndex(p => p.lang === lang);
   if (!lang) lang = people[0].lang;
   addUtterance(text, lang, i >= 0 ? label(people[i], i) : "?", i >= 0 ? COLORS[i] : "var(--muted)", true);
@@ -806,7 +826,7 @@ async function sendClip(clip, rate) {
       held = { clip: audio, out }; held.timer = holdTimer();
       return;
     }
-    if (autoLang() && out.lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang: out.lang }; save(); }   // counter mode: the visitor can speak anything; follow whoever just spoke
+    if (autoLang() && !fixedTarget && out.lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang: out.lang }; save(); }   // counter mode: the visitor can speak anything; follow whoever just spoke
     await publish(out);
   } catch (e) { st(ui.aiErr + " (" + (e.message || e) + ")"); }
 }
