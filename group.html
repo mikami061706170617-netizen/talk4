@@ -139,6 +139,27 @@ const LANG = {
   ru:{name:"Русский",g:"ru", sr:"ru-RU", tts:"ru_RU-irina-medium",    talk:"🎤 Нажмите и говорите", wait:"Перевод появится здесь", hold:"Слушаю…"},
   ko:{name:"한국어", g:"ko", sr:"ko-KR", tts:null,                    talk:"🎤 눌러서 말하기", wait:"번역이 여기에 나옵니다", hold:"듣고 있어요…"},
   zh:{name:"中文",   g:"zh-CN", sr:"zh-CN", tts:"zh_CN-huayan-medium", talk:"🎤 点击说话", wait:"翻译会显示在这里", hold:"正在听…"},
+  tw:{name:"繁體中文",g:"zh-TW",sr:"zh-TW",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  es:{name:"Español",g:"es",sr:"es-ES",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  fr:{name:"Français",g:"fr",sr:"fr-FR",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  de:{name:"Deutsch",g:"de",sr:"de-DE",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  it:{name:"Italiano",g:"it",sr:"it-IT",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  pt:{name:"Português",g:"pt",sr:"pt-BR",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  th:{name:"ไทย",g:"th",sr:"th-TH",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  vi:{name:"Tiếng Việt",g:"vi",sr:"vi-VN",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  id:{name:"Bahasa Indonesia",g:"id",sr:"id-ID",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  ms:{name:"Bahasa Melayu",g:"ms",sr:"ms-MY",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  tl:{name:"Filipino",g:"tl",sr:"fil-PH",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  hi:{name:"हिन्दी",g:"hi",sr:"hi-IN",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  ar:{name:"العربية",g:"ar",sr:"ar-SA",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  tr:{name:"Türkçe",g:"tr",sr:"tr-TR",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  uk:{name:"Українська",g:"uk",sr:"uk-UA",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  pl:{name:"Polski",g:"pl",sr:"pl-PL",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  nl:{name:"Nederlands",g:"nl",sr:"nl-NL",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  he:{name:"עברית",g:"iw",sr:"he-IL",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  mn:{name:"Монгол",g:"mn",sr:"mn-MN",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  ne:{name:"नेपाली",g:"ne",sr:"ne-NP",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
+  my:{name:"မြန်မာ",g:"my",sr:"my-MM",tts:null,talk:"🎤 Tap to speak",wait:"Translation will appear here",hold:"Listening…"},
 };
 const $ = id => document.getElementById(id);
 const st = (t) => { $("status").textContent = t; };
@@ -364,7 +385,7 @@ const UI = {
         speakOn: "🔊 Read aloud ON", speakOff: "🔇 Read aloud OFF", typePh: "Type (language detected automatically)", detected: "detected", noSr: "Voice input isn't supported here. Use ⌨ to type", micErr: "The microphone didn't start. Press again",
         listening: "Listening…", translating: "Translating…", ready: "✓ OK", aiErr: "Couldn't tell the language. Please use your own button" },
 };
-const pickLang = c => { c = (c || "").toLowerCase(); return c.startsWith("zh") ? "zh" : LANG[c.slice(0, 2)] ? c.slice(0, 2) : null; };
+const pickLang = c => { c = (c || "").toLowerCase(); if (c === "zh-tw" || c.startsWith("zh-hant")) return "tw"; if (c === "iw") return "he"; if (c === "fil") return "tl"; return c.startsWith("zh") ? "zh" : LANG[c.slice(0, 2)] ? c.slice(0, 2) : null; };
 const uiLang = (navigator.languages || [navigator.language]).map(pickLang).find(Boolean) === "ja" ? "ja" : "en";
 const ui = UI[uiLang];
 
@@ -635,6 +656,7 @@ function stopRec() { recFinish?.(); }
 async function detectAndTranslate(text) {
   let lang = null;
   try { const j = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=en&q=${encodeURIComponent(text)}`).then(r => r.json()); lang = pickLang(j[2]); } catch {}
+  if (counter && lang && lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang }; save(); }
   const i = people.findIndex(p => p.lang === lang);
   if (!lang) lang = people[0].lang;
   addUtterance(text, lang, i >= 0 ? label(people[i], i) : "?", i >= 0 ? COLORS[i] : "var(--muted)", true);
@@ -720,9 +742,9 @@ async function callAI(request, quality = "") {
 async function aiHear(wavB64, before) {
   const langs = langsInRoom();
   const recent = log.slice(-4).map(m => `${m.who} (${m.lang}): ${m.text}`).join("\n") || "(none yet)";
-  const shop = GLOSS.map(g => `${g.en} = ${langs.map(l => `${l}: ${g[l]}`).join(", ")}`).join("\n");
+  const shop = GLOSS.map(g => `${g.en} = ${langs.filter(l => g[l]).map(l => `${l}: ${g[l]}`).join(", ")}`).join("\n");
   const prompt = `You are a live interpreter in Tbilisi (meetings, classes, the shop). People in the room speak: ${langs.map(l => `${l} (${LANG[l].name})`).join(", ")}.
-1. Listen carefully and decide which of those languages is being spoken from the sounds themselves (Georgian and Russian sound very different from Japanese).
+1. Listen carefully and decide which of those languages is being spoken from the sounds themselves (Georgian and Russian sound very different from Japanese).${counter ? ` At this reception counter the visitor may speak ANY language, not only the ones listed: identify the real language and use its ISO 639-1 code in "lang" (Traditional Chinese: "tw", Simplified Chinese: "zh", Filipino: "tl"); then give the Japanese translation in "tr.ja". Ignore background chatter, TV, music and other people far from the microphone: only transcribe the person speaking closest to the device.` : ""}
 2. Transcribe the audio exactly, in that language and its own script (Georgian in Georgian letters, Russian in Cyrillic).
 3. Translate it into every OTHER language in the room. Use the conversation so far to resolve words like "it", "that", "he", but NEVER add any detail (a day, time, place, number, name or reason) that was not said. Translate the meaning so nobody can misunderstand, in natural, polite, spoken style. ${JA_HINT}
 Write numbers, prices, times and dates exactly as heard, as digits. Never guess a word to fit a topic: if a word is unclear, write what it sounds like.
@@ -766,6 +788,7 @@ async function sendClip(clip, rate) {
       held = { clip: audio, out }; held.timer = holdTimer();
       return;
     }
+    if (counter && out.lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang: out.lang }; save(); }   // counter mode: the visitor can speak anything; follow whoever just spoke
     await publish(out);
   } catch (e) { st(ui.aiErr + " (" + (e.message || e) + ")"); }
 }
@@ -1002,7 +1025,7 @@ document.addEventListener("pointerdown", unlockAudio, { passive: true });
 try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
 paint();
 let first = true; try { first = !localStorage.getItem("t4g"); } catch {}
-if (first) { paintSetup(); $("setup").hidden = false; } else warmAll();
+if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll();
 </script>
 <script src="nav.js?v=15"></script>
 </body>
