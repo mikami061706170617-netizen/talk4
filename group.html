@@ -370,7 +370,7 @@ const ui = UI[uiLang];
 
 /* ---------- People ---------- */
 const COLORS = ["var(--p0)", "var(--p1)", "var(--p2)", "var(--p3)"];
-let people = [{ name: "", lang: "ja" }, { name: "", lang: "ka" }], autoSpeak = true, log = [];
+let people = [{ name: "", lang: "ja" }, { name: "", lang: /(^#|&)counter\b/.test(location.hash) ? "en" : "ka" }], autoSpeak = true, log = [];
 try { const s = JSON.parse(localStorage.getItem("t4g") || "null"); if (s?.people?.length) people = s.people.filter(p => LANG[p.lang]).slice(0, 4); if (typeof s?.autoSpeak === "boolean") autoSpeak = s.autoSpeak; } catch {}
 const save = () => { try { localStorage.setItem("t4g", JSON.stringify({ people, autoSpeak })); } catch {} };
 const label = (p, i) => p.name?.trim() || `${i + 1}`;
