@@ -80,11 +80,26 @@ button{cursor:pointer;touch-action:manipulation}
   .typer input{padding:9px 10px}
   .tool{padding:6px 9px}
 }
+
+/* Counter mode (窓口モード): one device standing between staff and a visitor. The visitor's half is turned 180° so it reads from the other side of the counter. */
+#counter{display:none;flex:1;min-height:0;flex-direction:column;gap:10px;padding-block:6px}
+body.counter #counter{display:flex}
+body.counter #log,body.counter #people,body.counter .st{display:none}
+body.counter #typer[hidden]{display:none}
+.cpane{flex:1;min-height:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.cpane.visitor{transform:rotate(180deg);border-left:6px solid var(--p1)}
+.cpane.staff{border-left:6px solid var(--p0)}
+.cpane .cl{font-size:calc(13px * var(--z,1));letter-spacing:.06em;color:var(--muted);font-weight:700}
+.cpane .ct{flex:1;min-height:0;overflow-y:auto;font-size:calc(clamp(30px,8vw,64px) * var(--z,1));line-height:1.3;font-weight:700;overflow-wrap:anywhere;display:flex;align-items:center}
+.cpane .cr{font-size:calc(18px * var(--z,1));color:var(--gold)}
+.cpane .cs{font-size:calc(15px * var(--z,1));color:var(--muted)}
+.cpane.empty .ct{color:var(--muted);font-size:calc(clamp(20px,5vw,32px) * var(--z,1));font-weight:400}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">TALK4 <b>GROUP</b></div>
+  <button class="tool" id="cntBtn" aria-label="counter mode">🪟</button>
   <button class="tool" id="zoomBtn" aria-label="text size" style="font-weight:700">A＋</button>
   <button class="tool" id="kbBtn" aria-label="keyboard">⌨</button>
   <button class="tool" id="spkBtn"></button>
@@ -93,6 +108,7 @@ button{cursor:pointer;touch-action:manipulation}
 </header>
 <div class="st" id="status"></div>
 <main class="log" id="log"></main>
+<section id="counter" aria-live="polite"><div class="cpane visitor" id="cV"></div><div class="cpane staff" id="cS"></div></section>
 <div class="typer" id="typer"><input id="tin" enterkeyhint="send" autocomplete="off"><button id="tsend">→</button></div>
 <button class="auto" id="autoBtn" hidden></button>
 <button class="auto" id="liveBtn" hidden style="margin-top:8px;border-color:#d8443a;color:#ff8a7a"></button>
@@ -394,6 +410,7 @@ function paint() {
   paintLog();
 }
 function paintLog() {
+  try { paintCounter(); } catch {}
   const box = $("log"); box.replaceChildren();
   if (!log.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = ui.empty; box.append(e); return; }
   log.forEach((m, k) => {
@@ -426,6 +443,40 @@ const paintZoom = () => { document.documentElement.style.setProperty("--z", ZOOM
 $("zoomBtn").onclick = () => { zoom = (zoom + 1) % ZOOMS.length; try { localStorage.setItem("t4-zoom", zoom); } catch {} paintZoom(); };
 paintZoom();
 $("kbBtn").onclick = () => { $("typer").hidden = !$("typer").hidden; if (!$("typer").hidden) $("tin").focus(); };
+
+
+/* ---------- Counter mode (窓口モード) ---------- */
+// Staff = the first person in the setup. Visitor = the other language (follows whoever spoke last, so one device can serve any visitor).
+let counter = false; try { counter = sessionStorage.getItem("t4-counter") === "1" || /(^#|&)counter\b/.test(location.hash); } catch {}
+const CT = { ja: { staff: "スタッフ", visitor: "お客さま", empty: "ボタンを押して聞き取りを始めてください。話すと、お客さまの言葉に訳して表示します。", on: "🪟 窓口モード ON", hear: "聞こえた言葉" },
+             en: { staff: "Staff", visitor: "Visitor", empty: "Press start to listen. Speech is translated and shown here.", on: "🪟 Counter mode ON", hear: "Heard" } };
+function counterLangs() {
+  const staff = people[0].lang;
+  const lastV = [...log].reverse().find(m => m.lang !== staff);
+  const visitor = lastV?.lang || people.find(p => p.lang !== staff)?.lang || (staff === "ja" ? "en" : "ja");
+  return { staff, visitor };
+}
+function paneText(m, lang) {
+  if (!m) return null;
+  if (m.lang === lang) return { text: m.text, rom: "", orig: true };
+  const o = m.out.find(t => t.lang === lang);
+  return o ? { text: o.text ?? "…", rom: o.rom || "", orig: false } : { text: "…", rom: "", orig: false };
+}
+function paintCounter() {
+  document.body.classList.toggle("counter", counter);
+  $("cntBtn").style.background = counter ? "var(--gold)" : ""; $("cntBtn").style.color = counter ? "#1a1307" : "";
+  if (!counter) return;
+  const c = CT[uiLang], { staff, visitor } = counterLangs(), last = log[log.length - 1];
+  for (const [id, lang, who] of [["cV", visitor, c.visitor], ["cS", staff, c.staff]]) {
+    const box = $(id), t = paneText(last, lang); box.replaceChildren(); box.classList.toggle("empty", !t);
+    const l = document.createElement("div"); l.className = "cl"; l.textContent = `${who} · ${LANG[lang].name}`;
+    const x = document.createElement("div"); x.className = "ct"; x.lang = lang; x.textContent = t ? t.text : (id === "cS" ? c.empty : "…");
+    box.append(l, x);
+    if (t?.rom) { const r = document.createElement("div"); r.className = "cr"; r.textContent = t.rom; box.append(r); }
+    if (t && !t.orig && last.text) { const s2 = document.createElement("div"); s2.className = "cs"; s2.textContent = `${c.hear}: ${last.text}`; if (id === "cS") box.append(s2); }
+  }
+}
+$("cntBtn").onclick = () => { counter = !counter; try { sessionStorage.setItem("t4-counter", counter ? "1" : "0"); } catch {} paintCounter(); if (counter && AI.proxy && !handsFree) { $("autoBtn").hidden = false; $("autoBtn").scrollIntoView?.(); } };
 
 /* ---------- Speak a result out loud, one language after another ---------- */
 let readRun = 0;
