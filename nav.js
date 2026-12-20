@@ -46,7 +46,7 @@
     const m = location.hash.match(/[#&]k=([A-Za-z0-9-]{4,40})/);
     if (m) { set("t4c-code", m[1].toUpperCase()); set("t4-ai-tier", "paid"); history.replaceState(null, "", location.pathname + location.search);
       addEventListener("DOMContentLoaded", () => { const d = document.createElement("div"); d.textContent = ja ? "✓ 高精度AIが使えるようになりました" : "✓ Precise AI is on for this phone";
-        d.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;background:#d8ae55;color:#1a1307;font:700 15px system-ui,sans-serif;padding:10px 16px;border-radius:12px";
+        d.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;background:#2f9d96;color:#ffffff;font:700 15px system-ui,sans-serif;padding:10px 16px;border-radius:12px";
         document.body.append(d); setTimeout(() => d.remove(), 3500); }); }
   } catch {}
   const BACKUP = "https://script.google.com/macros/s/AKfycbyzD8Md1xuk8MZ7DxFgAQfOgUm9JCGfS8joqfInXLl3Iy-qPbl-S2BsZTEiqwBwykMX/exec";
@@ -69,10 +69,10 @@
   };
   function upsell() {
     const d = document.createElement("div");
-    d.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:20;background:#24211e;border:1px solid #d8ae55;border-radius:16px;padding:14px;color:#f4efe6;font:14px/1.5 'Noto Sans JP',system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)";
+    d.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:20;background:#e6f6f4;border:1px solid #2f9d96;border-radius:16px;padding:14px;color:#1d2a2b;font:14px/1.5 'Noto Sans JP',system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)";
     d.innerHTML = ja
-      ? `<b style="color:#d8ae55">お試しの「高精度AI」が終わりました</b><br>ここからは無料の標準AIで、このままずっと使えます。<br>聞き取り・訳をもっと正確にしたいときは <b>Talk4 Pro（月₾15）</b> にできます。<div style="display:flex;gap:8px;margin-top:10px"><a href="plans.html#pro" style="flex:1;text-align:center;background:#d8443a;color:#fff;border-radius:10px;padding:10px;text-decoration:none;font-weight:700">Proにする</a><button style="flex:1;background:none;border:1px solid #33302b;color:#f4efe6;border-radius:10px;padding:10px;font:inherit">無料で続ける</button></div>`
-      : `<b style="color:#d8ae55">Your free trial of the precise AI has ended</b><br>You can keep using Talk4 free with the standard AI.<br>For the most accurate listening and translation, get <b>Talk4 Pro (₾15/month)</b>.<div style="display:flex;gap:8px;margin-top:10px"><a href="plans.html#pro" style="flex:1;text-align:center;background:#d8443a;color:#fff;border-radius:10px;padding:10px;text-decoration:none;font-weight:700">Get Pro</a><button style="flex:1;background:none;border:1px solid #33302b;color:#f4efe6;border-radius:10px;padding:10px;font:inherit">Keep free</button></div>`;
+      ? `<b style="color:#2f9d96">お試しの「高精度AI」が終わりました</b><br>ここからは無料の標準AIで、このままずっと使えます。<br>聞き取り・訳をもっと正確にしたいときは <b>Talk4 Pro（月₾15）</b> にできます。<div style="display:flex;gap:8px;margin-top:10px"><a href="plans.html#pro" style="flex:1;text-align:center;background:#d8443a;color:#fff;border-radius:10px;padding:10px;text-decoration:none;font-weight:700">Proにする</a><button style="flex:1;background:none;border:1px solid #cfe9e7;color:#1d2a2b;border-radius:10px;padding:10px;font:inherit">無料で続ける</button></div>`
+      : `<b style="color:#2f9d96">Your free trial of the precise AI has ended</b><br>You can keep using Talk4 free with the standard AI.<br>For the most accurate listening and translation, get <b>Talk4 Pro (₾15/month)</b>.<div style="display:flex;gap:8px;margin-top:10px"><a href="plans.html#pro" style="flex:1;text-align:center;background:#d8443a;color:#fff;border-radius:10px;padding:10px;text-decoration:none;font-weight:700">Get Pro</a><button style="flex:1;background:none;border:1px solid #cfe9e7;color:#1d2a2b;border-radius:10px;padding:10px;font:inherit">Keep free</button></div>`;
     d.querySelector("button").onclick = () => d.remove();
     (document.body || document.documentElement).append(d);
   }
@@ -100,10 +100,10 @@
   const here = (location.pathname.split("/").pop() || "talk.html");
   const css = document.createElement("style");
   css.textContent = `body{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}
-  .t4nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;background:#1c1a18;border-top:1px solid #33302b;padding-bottom:env(safe-area-inset-bottom,0px)}
-  .t4nav a{flex:1;color:#9d968a;text-decoration:none;font:11px "Noto Sans JP",system-ui,sans-serif;padding:6px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;-webkit-tap-highlight-color:transparent}
+  .t4nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;background:#ffffff;border-top:1px solid #cfe9e7;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .t4nav a{flex:1;color:#5f7374;text-decoration:none;font:11px "Noto Sans JP",system-ui,sans-serif;padding:6px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;-webkit-tap-highlight-color:transparent}
   .t4nav a span{font-size:21px;line-height:1.1}
-  .t4nav a[aria-current="page"]{color:#d8ae55}
+  .t4nav a[aria-current="page"]{color:#2f9d96}
   .t4nav a{position:relative}.t4nav b{position:absolute;top:2px;left:50%;margin-left:6px;background:#c8553d;color:#fff;font:700 10px/1 system-ui,sans-serif;padding:2px 4px;border-radius:8px}
   @media print{.t4nav{display:none}body{padding-bottom:0!important}}`;
   document.head.append(css);
@@ -139,13 +139,13 @@
     ".tx > div", ".res li", ".res p",                                                           // record
   ].join(",");
   const css = document.createElement("style");
-  css.textContent = `.t4z{position:fixed;inset:0;z-index:99999;background:#111010;color:#f4efe6;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));font-family:"Noto Sans JP","Noto Sans Georgian","Noto Sans",system-ui,sans-serif}
+  css.textContent = `.t4z{position:fixed;inset:0;z-index:99999;background:#f2fbfa;color:#1d2a2b;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));font-family:"Noto Sans JP","Noto Sans Georgian","Noto Sans",system-ui,sans-serif}
   .t4z .txt{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;overflow:auto;font-weight:700;line-height:1.35;overflow-wrap:anywhere;transition:transform .25s}
   .t4z.turned .txt{transform:rotate(180deg)}
   .t4z .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-  .t4z button{border:1px solid #33302b;background:#24211e;color:#f4efe6;border-radius:12px;padding:12px 16px;font:inherit;font-size:17px;cursor:pointer}
-  .t4z button.ok{background:#d8ae55;color:#1a1307;border-color:#d8ae55;font-weight:700}
-  .t4z textarea{flex:1;width:100%;background:#1c1a18;color:#f4efe6;border:1px solid #d8ae55;border-radius:14px;padding:14px;font:inherit;font-size:28px;line-height:1.4;resize:none;margin-bottom:10px}
+  .t4z button{border:1px solid #cfe9e7;background:#e6f6f4;color:#1d2a2b;border-radius:12px;padding:12px 16px;font:inherit;font-size:17px;cursor:pointer}
+  .t4z button.ok{background:#2f9d96;color:#ffffff;border-color:#2f9d96;font-weight:700}
+  .t4z textarea{flex:1;width:100%;background:#ffffff;color:#1d2a2b;border:1px solid #2f9d96;border-radius:14px;padding:14px;font:inherit;font-size:28px;line-height:1.4;resize:none;margin-bottom:10px}
   [data-t4z]{cursor:zoom-in}`;
   document.head.append(css);
   const fit = (el, text) => { const n = text.length; el.style.fontSize = (n < 12 ? 15 : n < 30 ? 11 : n < 60 ? 8.5 : n < 120 ? 6.5 : 5) + "vmin"; };
@@ -232,10 +232,10 @@
   function show(html) {
     if (shown || !document.body) return; shown = true;
     const z = document.createElement("div");
-    z.style.cssText = "position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:99998;background:#2a1d10;color:#fff3dc;border:2px solid #d8ae55;border-radius:16px;padding:16px;font:600 18px/1.5 system-ui,sans-serif;box-shadow:0 8px 30px #000a";
+    z.style.cssText = "position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:99998;background:#e6f6f4;color:#1d2a2b;border:2px solid #2f9d96;border-radius:16px;padding:16px;font:600 18px/1.5 system-ui,sans-serif;box-shadow:0 8px 30px #000a";
     z.innerHTML = `<div>${html}</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"></div>`;
     const bar = z.lastElementChild, btn = (t, fn, main) => { const b = document.createElement("button"); b.textContent = t; b.onclick = fn;
-      b.style.cssText = `font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid #d8ae55;${main ? "background:#d8ae55;color:#1a1307" : "background:transparent;color:#fff3dc"}`; bar.append(b); return b; };
+      b.style.cssText = `font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid #2f9d96;${main ? "background:#2f9d96;color:#ffffff" : "background:transparent;color:#1d2a2b"}`; bar.append(b); return b; };
     if (inApp && html === T.inApp) btn(IOS ? (ja ? "Safariで開く" : "Open in Safari") : (ja ? "Chromeで開く" : "Open in Chrome"), () => {
       location.href = IOS ? "x-safari-" + location.href : "intent://" + location.href.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end"; }, true);
     const c = btn(T.copy, async () => { try { await navigator.clipboard.writeText(location.href); c.textContent = T.copied; } catch {} }, !inApp);

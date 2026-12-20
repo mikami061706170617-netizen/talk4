@@ -5,7 +5,7 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Talk4 Group</title>
-<meta name="theme-color" content="#111010">
+<meta name="theme-color" content="#f2fbfa">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
@@ -16,12 +16,12 @@
 <style>
 /* One phone in the middle of the table: conversation log on top, one big button per person at the bottom */
 :root{
-  --bg:#111010; --panel:#1c1a18; --panel2:#24211e; --fg:#f4efe6; --muted:#a39d90; --line:#33302b;
-  --gold:#d8ae55; --red:#d8443a; --ok:#5fb37a;
-  --p0:#d8ae55; --p1:#5fa8e8; --p2:#e0705f; --p3:#6cc08b;
+  --bg:#f2fbfa; --panel:#ffffff; --panel2:#e6f6f4; --fg:#1d2a2b; --muted:#5f7374; --line:#cfe9e7;
+  --gold:#2f9d96; --red:#d8443a; --ok:#5fb37a;
+  --p0:#2f9d96; --p1:#5fa8e8; --p2:#e0705f; --p3:#6cc08b;
   --font:"Noto Sans JP","Noto Sans Georgian","Noto Sans",system-ui,sans-serif;
   --display:Oswald,"Noto Sans JP","Noto Sans Georgian",sans-serif;
-  color-scheme:dark;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -55,11 +55,11 @@ button{cursor:pointer;touch-action:manipulation}
 .pb.on{animation:pulse 1s infinite;outline:3px solid #fff}
 @keyframes pulse{50%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){.pb.on,.auto.on{animation:none}}
-.auto{border:2px solid var(--gold);background:#211c12;color:var(--gold);border-radius:16px;padding:12px;font-weight:700;font-size:16px;width:100%}
+.auto{border:2px solid var(--gold);background:#e6f6f4;color:var(--gold);border-radius:16px;padding:12px;font-weight:700;font-size:16px;width:100%}
 .auto.on{animation:pulse 1s infinite}
 .typer{display:flex;gap:8px;padding-bottom:8px}
 .typer input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
-.typer button{border:none;background:var(--gold);color:#1a1307;border-radius:12px;padding:0 16px;font-weight:700}
+.typer button{border:none;background:var(--gold);color:#ffffff;border-radius:12px;padding:0 16px;font-weight:700}
 .setup{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .setup .box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow-y:auto}
 .setup h2{margin:0;font-size:18px}
@@ -69,7 +69,7 @@ button{cursor:pointer;touch-action:manipulation}
 .setup input{flex:1}
 .setup .x{border:1px solid var(--line);background:none;border-radius:10px;width:40px;height:40px}
 .setup .btns{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
-.setup .main{background:var(--gold);color:#1a1307;border:none;border-radius:999px;padding:12px 22px;font-weight:700}
+.setup .main{background:var(--gold);color:#ffffff;border:none;border-radius:999px;padding:12px 22px;font-weight:700}
 .setup .sub{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:12px 18px}
 .setup label.ck{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
 .hint{font-size:13px;color:var(--muted);line-height:1.6}
@@ -113,8 +113,8 @@ body.counter #typer[hidden]{display:none}
 <button class="auto" id="autoBtn" hidden></button>
 <button class="auto" id="liveBtn" hidden style="margin-top:8px;border-color:#d8443a;color:#ff8a7a"></button>
 <div id="liveMeter" hidden style="height:8px;background:#2a2a2a;border-radius:4px;margin:6px 4px 0;overflow:hidden"><i style="display:block;height:100%;width:0;background:#4caf50;transition:width .1s"></i></div>
-<button id="bargeBtn" hidden style="margin-top:6px;width:100%;background:none;border:1px solid #33302b;color:var(--muted);border-radius:12px;padding:8px;font:inherit;font-size:14px"></button>
-<div id="liveVoiceRow" hidden style="margin-top:6px;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap"><span id="liveVoiceLbl"></span><select id="liveVoice" style="background:#24211e;color:#f4efe6;border:1px solid #33302b;border-radius:10px;padding:6px 8px;font:inherit"></select></div>
+<button id="bargeBtn" hidden style="margin-top:6px;width:100%;background:none;border:1px solid #cfe9e7;color:var(--muted);border-radius:12px;padding:8px;font:inherit;font-size:14px"></button>
+<div id="liveVoiceRow" hidden style="margin-top:6px;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap"><span id="liveVoiceLbl"></span><select id="liveVoice" style="background:#e6f6f4;color:#1d2a2b;border:1px solid #cfe9e7;border-radius:10px;padding:6px 8px;font:inherit"></select></div>
 <nav class="people" id="people"></nav>
 
 <div class="setup" id="setup" hidden>
@@ -464,7 +464,7 @@ function paneText(m, lang) {
 }
 function paintCounter() {
   document.body.classList.toggle("counter", counter);
-  $("cntBtn").style.background = counter ? "var(--gold)" : ""; $("cntBtn").style.color = counter ? "#1a1307" : "";
+  $("cntBtn").style.background = counter ? "var(--gold)" : ""; $("cntBtn").style.color = counter ? "#ffffff" : "";
   if (!counter) return;
   const c = CT[uiLang], { staff, visitor } = counterLangs(), last = log[log.length - 1];
   for (const [id, lang, who] of [["cV", visitor, c.visitor], ["cS", staff, c.staff]]) {

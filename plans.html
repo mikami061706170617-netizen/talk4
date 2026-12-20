@@ -6,17 +6,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Talk4 Class Plans</title>
 <meta name="description" content="Learn Japanese, English, Georgian or Russian in Tbilisi or online. First class free, then group lessons ₾120 (4) or ₾200 (8) a month, private ₾75, with the Talk4 app.">
-<meta name="theme-color" content="#111010">
+<meta name="theme-color" content="#f2fbfa">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+Georgian:wght@400;700&family=Noto+Sans:wght@400;700&display=swap">
 <style>
 /* Plan sheet: thesis headline, four plan columns (free → advanced), how it works, contact */
 :root{
-  --bg:#111010; --panel:#1c1a18; --panel2:#24211e; --fg:#f4efe6; --muted:#a39d90; --line:#33302b;
-  --gold:#d8ae55; --red:#d8443a; --ok:#5fb37a;
+  --bg:#f2fbfa; --panel:#ffffff; --panel2:#e6f6f4; --fg:#1d2a2b; --muted:#5f7374; --line:#cfe9e7;
+  --gold:#2f9d96; --red:#d8443a; --ok:#5fb37a;
   --font:"Noto Sans","Noto Sans JP","Noto Sans Georgian",system-ui,sans-serif;
   --display:Oswald,"Noto Sans JP","Noto Sans Georgian",sans-serif;
-  color-scheme:dark;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -34,7 +34,7 @@ button,select{font:inherit;color:inherit}
 .hero{display:flex;flex-direction:column;gap:12px;max-width:820px}
 .hero h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(38px,7vw,76px);line-height:1;text-transform:uppercase;text-wrap:balance}
 .hero h1 em{font-style:normal;color:var(--gold)}
-.hero p{margin:0;font-size:clamp(16px,2vw,20px);color:#d6cfc2;max-width:62ch}
+.hero p{margin:0;font-size:clamp(16px,2vw,20px);color:#4a5f60;max-width:62ch}
 .langs{display:flex;gap:8px;flex-wrap:wrap}
 .langs span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -47,9 +47,9 @@ button,select{font:inherit;color:inherit}
 .plan .price{font-size:15px;color:var(--muted)}
 .plan .price b{display:block;font-family:var(--display);font-size:34px;color:var(--gold);line-height:1.1}
 .plan .can{font-size:15px}
-.plan ul{margin:0;padding-left:18px;font-size:14px;color:#d6cfc2;display:flex;flex-direction:column;gap:4px}
+.plan ul{margin:0;padding-left:18px;font-size:14px;color:#4a5f60;display:flex;flex-direction:column;gap:4px}
 .plan .cta{margin-top:auto;display:block;text-align:center;text-decoration:none;border-radius:999px;padding:13px 16px;font-weight:700;border:1px solid var(--line);background:var(--panel2);color:var(--fg)}
-.plan.free .cta,.plan .cta.main{background:var(--gold);border-color:var(--gold);color:#1a1307}
+.plan.free .cta,.plan .cta.main{background:var(--gold);border-color:var(--gold);color:#ffffff}
 .table{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px}
 .table h2,.how h2{margin:0;font-family:var(--display);font-size:24px;letter-spacing:.04em}
 .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -63,7 +63,7 @@ button,select{font:inherit;color:inherit}
 .steps div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:15px}
 .steps div::before{counter-increment:s;content:counter(s);display:block;font-family:var(--display);font-size:26px;color:var(--red)}
 .contact{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.contact a.wa{background:var(--gold);color:#1a1307;text-decoration:none;font-weight:700;border-radius:999px;padding:14px 22px}
+.contact a.wa{background:var(--gold);color:#ffffff;text-decoration:none;font-weight:700;border-radius:999px;padding:14px 22px}
 .contact .mail{user-select:all;color:var(--fg)}
 .jp{font-size:13px;color:var(--muted)}
 </style>
@@ -86,7 +86,7 @@ button,select{font:inherit;color:inherit}
     <div class="rows" id="proRows"></div>
     <p class="note" id="proNote"></p>
     <div class="contact" style="flex-wrap:wrap;gap:8px">
-      <input id="proCode" autocomplete="off" style="flex:1;min-width:160px;background:#24211e;border:1px solid #33302b;color:#f4efe6;border-radius:10px;padding:10px;font:inherit;font-size:16px">
+      <input id="proCode" autocomplete="off" style="flex:1;min-width:160px;background:#e6f6f4;border:1px solid #cfe9e7;color:#1d2a2b;border-radius:10px;padding:10px;font:inherit;font-size:16px">
       <button id="proGo" class="wa" style="border:0;cursor:pointer"></button>
     </div>
     <p class="note" id="proSt"></p>
@@ -244,7 +244,7 @@ paint();
 // Talk4 app plans (Free / Pro / Business), unlock code, and consultations for life in Georgia
 const WA = "819087080598", wa = m => `https://wa.me/${WA}?text=${encodeURIComponent(m)}`;
 const $ = id => document.getElementById(id);
-const row = (a, b, c, href, cta) => `<div class="row"><span>${a}</span><b>${b}</b><span class="note">${c}${href ? ` <a href="${href}" target="_blank" rel="noopener" style="color:#d8ae55;font-weight:700;white-space:nowrap">${cta}</a>` : ""}</span></div>`;
+const row = (a, b, c, href, cta) => `<div class="row"><span>${a}</span><b>${b}</b><span class="note">${c}${href ? ` <a href="${href}" target="_blank" rel="noopener" style="color:#2f9d96;font-weight:700;white-space:nowrap">${cta}</a>` : ""}</span></div>`;
 const PJ = {
   h: "Talk4 アプリのプラン",
   rows: [["無料", "₾0", "通訳・覚える・3〜4人・録音まとめ、全部使えます（標準のAI）。最初の約10分は高精度AIをお試しできます。"],
