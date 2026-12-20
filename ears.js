@@ -3,7 +3,7 @@
 // Every page uses the same rules, so a language that failed once goes straight to the AI next time.
 let AI = null;
 const ready = import("./config.js?v=" + Math.floor(Date.now() / 600000)).then(m => AI = m.AI).catch(() => {});
-const NAMES = { ja: "Japanese", en: "English", ka: "Georgian", ru: "Russian", ko: "Korean", zh: "Simplified Chinese" };
+const NAMES = { ja: "Japanese", en: "English", ka: "Georgian", ru: "Russian", ko: "Korean", zh: "Simplified Chinese", tw: "Traditional Chinese", es: "Spanish", fr: "French", de: "German", it: "Italian", pt: "Portuguese", th: "Thai", vi: "Vietnamese", id: "Indonesian", ms: "Malay", tl: "Filipino", hi: "Hindi", ar: "Arabic", tr: "Turkish", uk: "Ukrainian", pl: "Polish", nl: "Dutch", he: "Hebrew", mn: "Mongolian", ne: "Nepali", my: "Burmese" };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const KEY = "t4-aiears";

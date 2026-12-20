@@ -5,7 +5,7 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Talk4 通訳</title>
-<meta name="theme-color" content="#111010">
+<meta name="theme-color" content="#f2fbfa">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
@@ -17,10 +17,10 @@
 <style>
 /* Table-top layout: partner half (rotated 180°) on top, my half on bottom, settings bar between */
 :root{
-  --bg:#111010; --panel:#1c1a18; --panel2:#24211e; --fg:#f4efe6; --muted:#9d968a; --line:#33302b;
-  --gold:#d8ae55; --red:#d8443a; --ok:#5fb37a;
+  --bg:#f2fbfa; --panel:#ffffff; --panel2:#e6f6f4; --fg:#1d2a2b; --muted:#5f7374; --line:#cfe9e7;
+  --gold:#2f9d96; --red:#d8443a; --ok:#5fb37a;
   --font:"Noto Sans JP","Noto Sans Georgian","Noto Sans",system-ui,sans-serif;
-  color-scheme:dark;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -46,13 +46,13 @@ body.linked .half.them{display:none}
 .ctrl{display:flex;gap:8px;align-items:stretch}
 .mic{flex:1;border:none;border-radius:999px;background:var(--red);color:#fff;font:inherit;font-size:18px;font-weight:700;
   padding:16px 12px;cursor:pointer;touch-action:manipulation}
-.mic.on{background:var(--gold);color:#1a1307;animation:pulse 1s infinite}
+.mic.on{background:var(--gold);color:#ffffff;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.65}}
 .icon{border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:999px;min-width:54px;font-size:20px;cursor:pointer}
 .typerow{display:flex;gap:8px}
 .typerow[hidden]{display:none}
 .typerow input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:12px;font:inherit;font-size:16px}
-.typerow button{border:none;background:var(--gold);color:#1a1307;border-radius:12px;padding:0 16px;font:inherit;font-weight:700}
+.typerow button{border:none;background:var(--gold);color:#ffffff;border-radius:12px;padding:0 16px;font:inherit;font-weight:700}
 .bar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--panel);border-block:1px solid var(--line);flex-wrap:wrap}
 .bar select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:14px}
 .bar .sw{border:none;background:none;color:var(--gold);font-size:20px;cursor:pointer}
