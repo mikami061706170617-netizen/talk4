@@ -94,11 +94,21 @@ body.counter #typer[hidden]{display:none}
 .cpane .cr{font-size:calc(18px * var(--z,1));color:var(--gold)}
 .cpane .cs{font-size:calc(15px * var(--z,1));color:var(--muted)}
 .cpane.empty .ct{color:var(--muted);font-size:calc(clamp(20px,5vw,32px) * var(--z,1));font-weight:400}
+
+/* Easy mode (かんたん): one big button; everything else lives behind ⋯ */
+body.easy:not(.more) #zoomBtn,body.easy:not(.more) #kbBtn,body.easy:not(.more) #spkBtn,body.easy:not(.more) #clearBtn,body.easy:not(.more) #setBtn,
+body.easy:not(.more) #liveBtn,body.easy:not(.more) #bargeBtn,body.easy:not(.more) #liveVoiceRow,body.easy:not(.more) #liveMeter,body.easy:not(.more) #people,body.easy:not(.more) #fullBtn,body.easy:not(.more) #typer{display:none!important}
+body:not(.easy) #moreBtn,body:not(.easy) #fullBtn{display:none}
+body.easy #autoBtn{font-size:22px;padding:26px 12px;border-radius:22px;margin:6px 0 10px;background:#2f9d96;color:#fff;border-color:#2f9d96;box-shadow:0 6px 18px rgba(47,157,150,.35)}
+body.easy #autoBtn.on{background:#d8443a;border-color:#d8443a}
+body.easy .brand a{display:none}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">TALK4 <b>GROUP</b></div>
+  <div class="brand">TALK4 <b id="brandSub">GROUP</b></div>
+  <button class="tool" id="moreBtn" aria-label="more" style="font-weight:700">⋯</button>
+  <button class="tool" id="fullBtn">👥 3-4人モード</button>
   <button class="tool" id="cntBtn" aria-label="counter mode">🪟</button>
   <button class="tool" id="zoomBtn" aria-label="text size" style="font-weight:700">A＋</button>
   <button class="tool" id="kbBtn" aria-label="keyboard">⌨</button>
@@ -247,7 +257,7 @@ const sessions = {}, configs = {};
 function nativeVoices(lang) {
   const vs = speechSynthesis?.getVoices?.() || [];
   const l = v => (v.lang || "").toLowerCase().replace("_", "-");
-  const q = v => /premium|enhanced|natural|neural|siri|google|online|wavenet|multilingual/i.test(v.name) ? 2 : /compact|eloquence|espeak/i.test(v.name) ? 0 : 1;
+  const q = v => /^(?:.*\b)?(?:flo|sandy|shelley|grandma|grandpa|eddy|reed|rocko|bahh|bells|boing|bubbles|cellos|wobble|zarvox|trinoids|whisper|superstar|jester|organ|bad news|good news|albert|fred|junior|ralph|kathy|deranged|hysterical)\b/i.test(v.name) ? -1 : /premium|enhanced|natural|neural|siri|google|online|wavenet|multilingual|kyoko|o-ren|nanami|haruka|mizuki/i.test(v.name) ? 2 : /compact|eloquence|espeak/i.test(v.name) ? 0 : 1;
   const list = vs.filter(v => l(v).startsWith(lang)).sort((a, b) => q(b) - q(a));
   return lang === "zh" ? list.sort((a, b) => (l(b) === "zh-cn") - (l(a) === "zh-cn")) : list;
 }
@@ -261,7 +271,7 @@ function voicePlan(lang, g) {
   const vs = nativeVoices(lang);
   if (g === "m") { const m = vs.find(isMale); if (m) return { nv: m, pitch: 1 }; return { nv: vs[0] || null, pitch: 0.85 }; }
   const f = vs.find(v => !isMale(v)) || vs[0];
-  return { nv: f || null, pitch: f && isMale(f) ? 1.4 : 1 };
+  return { nv: f || null, pitch: f && isMale(f) ? 1.12 : 1 };
 }
 async function cachedFetch(url, onProgress) {
   let cache = null;
@@ -391,7 +401,7 @@ const ui = UI[uiLang];
 
 /* ---------- People ---------- */
 const COLORS = ["var(--p0)", "var(--p1)", "var(--p2)", "var(--p3)"];
-let people = [{ name: "", lang: "ja" }, { name: "", lang: /(^#|&)counter\b/.test(location.hash) ? "en" : "ka" }], autoSpeak = true, log = [];
+let people = [{ name: "", lang: "ja" }, { name: "", lang: /(^#|&)full\b/.test(location.hash) ? "ka" : "en" }], autoSpeak = true, log = [];
 try { const s = JSON.parse(localStorage.getItem("t4g") || "null"); if (s?.people?.length) people = s.people.filter(p => LANG[p.lang]).slice(0, 4); if (typeof s?.autoSpeak === "boolean") autoSpeak = s.autoSpeak; } catch {}
 const save = () => { try { localStorage.setItem("t4g", JSON.stringify({ people, autoSpeak })); } catch {} };
 const label = (p, i) => p.name?.trim() || `${i + 1}`;
@@ -427,13 +437,13 @@ function paint() {
     b.onclick = () => { unlockAudio(); listenFor(i); };
     nav.append(b);
   });
-  $("autoBtn").hidden = !AI.proxy; $("autoBtn").textContent = ui.auto;
+  $("autoBtn").hidden = !AI.proxy; $("autoBtn").textContent = easy ? EZ.off : ui.auto;
   paintLog();
 }
 function paintLog() {
   try { paintCounter(); } catch {}
   const box = $("log"); box.replaceChildren();
-  if (!log.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = ui.empty; box.append(e); return; }
+  if (!log.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = easy ? EZ.empty : ui.empty; e.style.whiteSpace = "pre-line"; box.append(e); return; }
   log.forEach((m, k) => {
     const el = document.createElement("div"); el.className = "msg" + (k === log.length - 1 ? " last" : ""); el.style.borderLeftColor = m.color;
     const who = document.createElement("div"); who.className = "who"; who.style.color = m.color; who.textContent = `${m.who} · ${LANG[m.lang].name}${m.detected ? " (" + ui.detected + ")" : ""}`;
@@ -469,6 +479,14 @@ $("kbBtn").onclick = () => { $("typer").hidden = !$("typer").hidden; if (!$("typ
 /* ---------- Counter mode (窓口モード) ---------- */
 // Staff = the first person in the setup. Visitor = the other language (follows whoever spoke last, so one device can serve any visitor).
 let counter = false; try { counter = sessionStorage.getItem("t4-counter") === "1" || /(^#|&)counter\b/.test(location.hash); } catch {}
+let easy = !counter && !/(^#|&)full\b/.test(location.hash) && (() => { try { return sessionStorage.getItem("t4-full") !== "1"; } catch { return true; } })();
+const EZ = (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c || ""))
+  ? { off: "🎙 ここを押して話す", on: "■ 聞いています…（止めるときは押す）", empty: "ボタンを押して話すだけ。\nどの言葉でも自動で聞き分けて、日本語と相手の言葉に訳します。" }
+  : { off: "🎙 Tap here and talk", on: "■ Listening… (tap to stop)", empty: "Tap the button and talk.\nAny language is detected automatically and translated." };
+const autoLang = () => counter || easy;
+document.body.classList.toggle("easy", easy); if (easy) $("brandSub").textContent = "";
+$("moreBtn").onclick = () => document.body.classList.toggle("more");
+$("fullBtn").onclick = () => { try { sessionStorage.setItem("t4-full", "1"); } catch {} location.hash = "full"; location.reload(); };
 const CT = { ja: { staff: "スタッフ", visitor: "お客さま", empty: "ボタンを押して聞き取りを始めてください。話すと、お客さまの言葉に訳して表示します。", on: "🪟 窓口モード ON", hear: "聞こえた言葉" },
              en: { staff: "Staff", visitor: "Visitor", empty: "Press start to listen. Speech is translated and shown here.", on: "🪟 Counter mode ON", hear: "Heard" } };
 function counterLangs() {
@@ -497,7 +515,7 @@ function paintCounter() {
     if (t && !t.orig && last.text) { const s2 = document.createElement("div"); s2.className = "cs"; s2.textContent = `${c.hear}: ${last.text}`; if (id === "cS") box.append(s2); }
   }
 }
-$("cntBtn").onclick = () => { counter = !counter; try { sessionStorage.setItem("t4-counter", counter ? "1" : "0"); } catch {} paintCounter(); if (counter && AI.proxy && !handsFree) { $("autoBtn").hidden = false; $("autoBtn").scrollIntoView?.(); } };
+$("cntBtn").onclick = () => { counter = !counter; if (counter) { easy = false; document.body.classList.remove("easy"); } try { sessionStorage.setItem("t4-counter", counter ? "1" : "0"); } catch {} paintCounter(); if (counter && AI.proxy && !handsFree) { $("autoBtn").hidden = false; $("autoBtn").scrollIntoView?.(); } };
 
 /* ---------- Speak a result out loud, one language after another ---------- */
 let readRun = 0;
@@ -656,7 +674,7 @@ function stopRec() { recFinish?.(); }
 async function detectAndTranslate(text) {
   let lang = null;
   try { const j = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=en&q=${encodeURIComponent(text)}`).then(r => r.json()); lang = pickLang(j[2]); } catch {}
-  if (counter && lang && lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang }; save(); }
+  if (autoLang() && lang && lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang }; save(); }
   const i = people.findIndex(p => p.lang === lang);
   if (!lang) lang = people[0].lang;
   addUtterance(text, lang, i >= 0 ? label(people[i], i) : "?", i >= 0 ? COLORS[i] : "var(--muted)", true);
@@ -712,7 +730,7 @@ function stopAuto() {
   const R = recording; recording = null;
   try { R?.proc.disconnect(); R?.stream.getTracks().forEach(t => t.stop()); R?.ctx.close(); } catch {}
 }
-function paintAuto() { $("autoBtn").classList.toggle("on", handsFree); $("autoBtn").textContent = handsFree ? ui.autoOn : ui.auto; paintHandsFree(); }
+function paintAuto() { $("autoBtn").classList.toggle("on", handsFree); $("autoBtn").textContent = easy ? (handsFree ? EZ.on : EZ.off) : (handsFree ? ui.autoOn : ui.auto); paintHandsFree(); }
 function paintHandsFree() {
   const on = handsFree || (typeof Live !== "undefined" && Live.on);
   $("people").style.opacity = on ? ".35" : ""; $("people").style.pointerEvents = on ? "none" : "";
@@ -744,7 +762,7 @@ async function aiHear(wavB64, before) {
   const recent = log.slice(-4).map(m => `${m.who} (${m.lang}): ${m.text}`).join("\n") || "(none yet)";
   const shop = GLOSS.map(g => `${g.en} = ${langs.filter(l => g[l]).map(l => `${l}: ${g[l]}`).join(", ")}`).join("\n");
   const prompt = `You are a live interpreter in Tbilisi (meetings, classes, the shop). People in the room speak: ${langs.map(l => `${l} (${LANG[l].name})`).join(", ")}.
-1. Listen carefully and decide which of those languages is being spoken from the sounds themselves (Georgian and Russian sound very different from Japanese).${counter ? ` At this reception counter the visitor may speak ANY language, not only the ones listed: identify the real language and use its ISO 639-1 code in "lang" (Traditional Chinese: "tw", Simplified Chinese: "zh", Filipino: "tl"); then give the Japanese translation in "tr.ja". Ignore background chatter, TV, music and other people far from the microphone: only transcribe the person speaking closest to the device.` : ""}
+1. Listen carefully and decide which of those languages is being spoken from the sounds themselves (Georgian and Russian sound very different from Japanese).${autoLang() ? ` In this mode the visitor may speak ANY language, not only the ones listed: identify the real language and use its ISO 639-1 code in "lang" (Traditional Chinese: "tw", Simplified Chinese: "zh", Filipino: "tl"); then give the Japanese translation in "tr.ja". Ignore background chatter, TV, music and other people far from the microphone: only transcribe the person speaking closest to the device.` : ""}
 2. Transcribe the audio exactly, in that language and its own script (Georgian in Georgian letters, Russian in Cyrillic).
 3. Translate it into every OTHER language in the room. Use the conversation so far to resolve words like "it", "that", "he", but NEVER add any detail (a day, time, place, number, name or reason) that was not said. Translate the meaning so nobody can misunderstand, in natural, polite, spoken style. ${JA_HINT}
 Write numbers, prices, times and dates exactly as heard, as digits. Never guess a word to fit a topic: if a word is unclear, write what it sounds like.
@@ -788,7 +806,7 @@ async function sendClip(clip, rate) {
       held = { clip: audio, out }; held.timer = holdTimer();
       return;
     }
-    if (counter && out.lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang: out.lang }; save(); }   // counter mode: the visitor can speak anything; follow whoever just spoke
+    if (autoLang() && out.lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang: out.lang }; save(); }   // counter mode: the visitor can speak anything; follow whoever just spoke
     await publish(out);
   } catch (e) { st(ui.aiErr + " (" + (e.message || e) + ")"); }
 }
@@ -1025,7 +1043,7 @@ document.addEventListener("pointerdown", unlockAudio, { passive: true });
 try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
 paint();
 let first = true; try { first = !localStorage.getItem("t4g"); } catch {}
-if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll();
+if (first && !autoLang()) { paintSetup(); $("setup").hidden = false; } else warmAll();
 </script>
 <script src="nav.js?v=15"></script>
 </body>

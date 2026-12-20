@@ -338,7 +338,7 @@ function nativeVoices(lang) {
   const vs = speechSynthesis?.getVoices?.() || [];
   const l = v => (v.lang || "").toLowerCase().replace("_", "-");
   // Natural-sounding voices first (Siri / Premium / Enhanced / Google / Neural), the robotic "compact" ones last
-  const q = v => /premium|enhanced|natural|neural|siri|google|online|wavenet|multilingual/i.test(v.name) ? 2 : /compact|eloquence|espeak/i.test(v.name) ? 0 : 1;
+  const q = v => /^(?:.*\b)?(?:flo|sandy|shelley|grandma|grandpa|eddy|reed|rocko|bahh|bells|boing|bubbles|cellos|wobble|zarvox|trinoids|whisper|superstar|jester|organ|bad news|good news|albert|fred|junior|ralph|kathy|deranged|hysterical)\b/i.test(v.name) ? -1 : /premium|enhanced|natural|neural|siri|google|online|wavenet|multilingual|kyoko|o-ren|nanami|haruka|mizuki/i.test(v.name) ? 2 : /compact|eloquence|espeak/i.test(v.name) ? 0 : 1;
   const list = vs.filter(v => l(v).startsWith(lang)).sort((a, b) => q(b) - q(a));
   return lang === "zh" ? list.sort((a, b) => (l(b) === "zh-cn") - (l(a) === "zh-cn")) : list;
 }
@@ -357,7 +357,7 @@ function voicePlan(lang, g) {
   const vs = nativeVoices(lang);
   if (g === "m") { const m = vs.find(isMale); if (m) return { nv: m, pitch: 1 }; return { nv: vs[0] || null, pitch: 0.85 }; }
   const f = vs.find(v => !isMale(v)) || vs[0];
-  return { nv: f || null, pitch: f && isMale(f) ? 1.4 : 1 };
+  return { nv: f || null, pitch: f && isMale(f) ? 1.12 : 1 };
 }
 async function cachedFetch(url, onProgress) {
   let cache = null;
