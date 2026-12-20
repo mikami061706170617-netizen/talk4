@@ -82,12 +82,12 @@
 // camera only work reliably on iPhone that way), but people only ever need the one address.
 (() => {
   const TABS = [
-    ["talk", "talk.html", "💬", "通訳"], ["words", "words.html", "📝", "覚える"], ["game", "game.html", "🎮", "ゲーム"], ["group", "group.html", "👥", "3-4人"],
+    ["group", "group.html", "🎙", "かんたん"], ["talk", "talk.html", "💬", "通訳"], ["words", "words.html", "📝", "覚える"], ["game", "game.html", "🎮", "ゲーム"],
     ["exchange", "exchange.html", "🤝", "交流"], ["class", "class.html", "📘", "教室"], ["cook", "cook.html", "🍳", "料理"], ["plans", "plans.html", "💳", "料金"],
   ];
   // Tab names follow the phone: Japanese phones see Japanese, everyone else English (same rule as the pages).
   const ja = (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c || ""));
-  const EN = { talk: "Interpret", words: "Learn", game: "Game", group: "Group", exchange: "Exchange", class: "Class", cook: "Cooking", plans: "Plans" };
+  const EN = { talk: "Interpret", words: "Learn", game: "Game", group: "Easy", exchange: "Exchange", class: "Class", cook: "Cooking", plans: "Plans" };
   // Days in a row: every day Talk4 is opened counts. Shown on the tab bar so people want to keep it going.
   let streak = 0;
   try {

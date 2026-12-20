@@ -16,7 +16,7 @@
   const FILES = { talk: "talk.html", words: "words.html", group: "group.html", exchange: "exchange.html", class: "class.html", plans: "plans.html", rec: "record.html", cook: "cook.html", game: "game.html" };
   if (/(^#|&)(t4m|k)=/.test(location.hash)) { location.replace("talk.html" + location.hash); return; }   // moved data / staff code: keep it
   const h = location.hash.slice(1), i = h.indexOf("?"), id = i < 0 ? h : h.slice(0, i), q = i < 0 ? "" : h.slice(i);
-  location.replace((FILES[id] || FILES.talk) + q);
+  location.replace((FILES[id] || FILES.group) + q);
 })();
 </script>
 </head>
