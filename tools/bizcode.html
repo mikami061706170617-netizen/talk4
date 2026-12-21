@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Talk4 お店のコードを作る</title>
+<style>body{font:16px/1.7 system-ui,sans-serif;margin:20px;max-width:640px;color:#1d2a2b}select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #2f9d96}button{background:#2f9d96;color:#fff}code,textarea{display:block;width:100%;box-sizing:border-box;background:#eaf7f6;border:1px solid #cfe9e7;border-radius:8px;padding:10px;font:14px ui-monospace,monospace;word-break:break-all}.s{margin:18px 0 6px;font-weight:700}small{color:#6b7b7c}</style></head>
+<body>
+<h1>お店のコードを作る</h1>
+<p>お客さん（お店）1軒に1つコードを作ります。このコードで、そのお店は高精度AIを月の回数まで使えます。回数を超えても止まらず、無料のAIで使い続けられます。</p>
+<p><select id="plan"><option value="light">ライト ₾49（高精度 月1,000回）</option><option value="standard" selected>スタンダード ₾99（高精度 月3,500回）</option><option value="premium">プレミアム ₾199（高精度 月6,000回）</option></select>
+<button id="go">コードを作る</button></p>
+<div id="out" hidden>
+<div class="s">① お店に渡すリンク（タブレットで1回開くだけ）</div><code id="link"></code>
+<div class="s">② AIの中継（Cloudflare の talk4-ai）の BIZ に足す1行</div><code id="line"></code>
+<small>コードそのものは中継に残しません。この1行（暗号にした形）だけを足します。</small>
+<div class="s">③ 今月の回数を見るリンク</div><code id="use"></code>
+<div class="s">記録用（コード）</div><code id="code"></code>
+</div>
+<script>
+const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => A[b % A.length]).join("");
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+document.getElementById("go").onclick = async () => {
+  const code = `BIZ-${rnd(4)}-${rnd(4)}`, plan = document.getElementById("plan").value;
+  const h = await sha("talk4-class-v1:" + code);
+  document.getElementById("code").textContent = code;
+  document.getElementById("link").textContent = `https://talk4.omeletrice.com/group.html#counter&k=${code}`;
+  document.getElementById("line").textContent = `  "${h}": "${plan}",`;
+  document.getElementById("use").textContent = `https://talk4-ai.ancient-pine-270e.workers.dev/?use=${code}`;
+  document.getElementById("out").hidden = false;
+};
+</script>
+</body></html>
