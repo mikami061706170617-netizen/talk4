@@ -522,7 +522,11 @@ function counterLangs() {
 function paneText(m, lang) {
   if (!m) return null;
   if (m.lang === lang) return { text: m.text, rom: "", orig: true };
-  const o = m.out.find(t => t.lang === lang);
+  let o = m.out.find(t => t.lang === lang);
+  if (!o) {   // the language was changed after this line was said: translate it now instead of leaving "…"
+    o = { lang, text: null, rom: "" }; m.out.push(o); const t = o;
+    translate(m.text, m.lang, lang).then(r => { t.text = r.text; t.rom = r.rom; }).catch(() => { t.text = "⚠"; }).finally(() => { try { paint(); } catch {} });
+  }
   return o ? { text: o.text ?? "…", rom: o.rom || "", orig: false } : { text: "…", rom: "", orig: false };
 }
 function paintCounter() {
