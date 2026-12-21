@@ -187,7 +187,9 @@ async function translateRaw(text, from, to) {
     if (out) return { text: out, rom: romFor(out, to, romRow[2]), srcRom: romFor(text, from, romRow[3]) };
   } catch {}
   const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sl}|${tl}`);
-  const j = await r.json(); const out = j.responseData.translatedText;
+  const j = await r.json(); const out = j.responseData?.translatedText;
+  // the free backup answers with a warning in place of a translation when its daily limit is used up
+  if (j.responseStatus != 200 || !out || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(out)) throw new Error("backup translator unavailable");
   return { text: out, rom: romFor(out, to), srcRom: romFor(text, from) };
 }
 

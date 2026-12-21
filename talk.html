@@ -311,7 +311,9 @@ async function translateRaw(text, from, to) {
     if (out) return { text: out, rom: romFor(out, to, romRow[2]), srcRom: romFor(text, from, romRow[3]) };
   } catch {}
   const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sl}|${tl}`);
-  const j = await r.json(); const out = j.responseData.translatedText;
+  const j = await r.json(); const out = j.responseData?.translatedText;
+  // the free backup answers with a warning in place of a translation when its daily limit is used up
+  if (j.responseStatus != 200 || !out || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(out)) throw new Error("backup translator unavailable");
   return { text: out, rom: romFor(out, to), srcRom: romFor(text, from) };
 }
 
@@ -826,7 +828,7 @@ async function show(o) {
     // The AI (meaning) starts at the same time as the quick word-for-word draft
     const pre = o.pre && (o.pre.to === to || (to === "ka" && o.pre.to === "en")) ? o.pre : null; o.pre = null;
     const aiP = pre ? Promise.resolve(null) : aiFor(o.text, o.lang, to, o.voice);
-    const out = pre ? (pre.to === to ? { text: pre.tr, rom: romFor(pre.tr, to) } : await translate(pre.tr, "en", "ka")) : await translate(o.text, o.lang, to);
+    const out = pre ? (pre.to === to ? { text: pre.tr, rom: romFor(pre.tr, to) } : await translate(pre.tr, "en", "ka")) : await translate(o.text, o.lang, to).catch(async e => { const b = await aiP; if (b?.text) return { text: b.text, rom: b.rom || romFor(b.text, to) }; throw e; });
     if (my !== job) return; // a newer sentence or language change took over
     L.big.textContent = out.text; L.rom.textContent = out.rom; last[listenerSide] = { text: out.text, lang: to, g: voice[speakerSide] };
     if (out.srcRom) { o.srcRom = out.srcRom; S.rom.textContent = out.srcRom; }
