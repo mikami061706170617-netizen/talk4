@@ -138,7 +138,7 @@ export function startWorld(X) {
 
   /* ---------- sounds ---------- */
   let ac = null;
-  function sfx(kind) { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.connect(g).connect(ac.destination);
+  function sfx(kind) { try { const SN = window.__snd; if (SN?.sfxOff()) return; ac = SN ? SN.audio() : (ac || new (window.AudioContext || window.webkitAudioContext)()); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.connect(g).connect(SN ? SN.sfxDest() : ac.destination);
     const f = { jump: [[320, 0], [640, .12]], boing: [[180, 0], [520, .1], [240, .3]], land: [[140, 0], [90, .08]], whoosh: [[900, 0], [200, .35]], splash: [[500, 0], [120, .3]] }[kind] || [[440, 0]];
     o.type = kind === "land" ? "sine" : "triangle"; o.frequency.setValueAtTime(f[0][0], t); for (const [fr, d] of f.slice(1)) o.frequency.exponentialRampToValueAtTime(fr, t + d);
     const len = f[f.length - 1][1] + .08; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(kind === "land" ? .12 : .16, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.start(t); o.stop(t + len + .02); } catch (e) {} }
@@ -147,7 +147,7 @@ export function startWorld(X) {
   const coinPill = h("div", { class: "g-w3pill" }, "🪙 " + S.coins);
   const qBox = h("div", { class: "g-w3q" });
   const menuB = h("button", { class: "g-w3b", "aria-label": "menu" }, "☰");
-  const topBar = h("div", { class: "g-w3top" }, coinPill, qBox, menuB);
+  const topBar = h("div", { class: "g-w3top" }, coinPill, qBox, X.sndBtn ? X.sndBtn() : "", menuB);
   const jumpB = h("button", { class: "g-w3jump" }, T("ジャンプ", "Jump"));
   const actB = h("button", { class: "g-w3act" });
   const stick = h("div", { class: "g-w3stick" }, h("div", { class: "g-w3knob" })); stick.style.cssText = "left:90px;bottom:auto;top:calc(100% - 120px);opacity:.55";
@@ -299,7 +299,7 @@ export function startWorld(X) {
   const FIX = 1 / 60; let stepAcc = 0;
   function frame(now) {
     if (!alive) return; if (!document.body.contains(cv)) return stop();
-    const dt = Math.min(.1, (now - last) / 1000); last = now; clock += dt; fpsN++;
+    const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = Math.max(last, now); clock += dt; fpsN++;
     stepAcc += dt; while (stepAcc >= FIX) { stepAcc -= FIX; W3D.auto?.(FIX); physics(FIX); }
     // the character
     const sp = Math.hypot(P.v.x, P.v.z); P.walk += dt * sp * 2.2;
@@ -349,7 +349,7 @@ export function startWorld(X) {
   window.addEventListener("resize", resize); resize();
   cam.position.set(P.p.x + Math.sin(camYaw) * 8, 4.5, P.p.z + Math.cos(camYaw) * 8);
   function stop() { if (!alive) return; alive = false; window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); window.removeEventListener("resize", resize);
-    try { scene.traverse(o => { o.geometry?.dispose?.(); }); renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} try { ac?.close(); } catch (e) {} if (RUN?.stop === stop) RUN = null; }
+    try { scene.traverse(o => { o.geometry?.dispose?.(); }); renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} try { if (!window.__snd) ac?.close(); } catch (e) {} if (RUN?.stop === stop) RUN = null; }
   RUN = { stop };
   requestAnimationFrame(frame);
   if (!z.toldW3) { z.toldW3 = 1; X.save(); X.toast(T("ひだりを さわって あるく・みぎを なぞると まわりが みえる", "Touch the left side to walk, drag the right side to look around"), 3500); }

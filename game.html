@@ -412,6 +412,7 @@ body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{a
 .g-schp{display:flex;gap:4px;align-items:center;background:rgba(40,30,60,.85);color:#fff;border-radius:999px;padding:6px 10px;pointer-events:none;font-size:18px}
 .g-schp i{width:22px;height:14px;border-radius:4px;background:#555;display:block}.g-schp i.on{background:#FF5252}
 .g-scrank{background:rgba(255,255,255,.94);border-radius:999px;padding:7px 12px;font-weight:900;font-size:17px;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.g-scact.jump{background:radial-gradient(circle at 35% 30%,#C5E1A5,#558B2F);font-size:40px;color:#fff}
 .g-scact.water{background:radial-gradient(circle at 35% 30%,#B3E5FC,#0288D1);font-size:40px}.g-scact.boost{background:radial-gradient(circle at 35% 30%,#FFAB91,#E64A19);color:#fff;font-size:16px;font-weight:900}.g-scact.off{filter:grayscale(.8);opacity:.7}
 .g-sclr{position:absolute;left:14px;bottom:calc(30px + env(safe-area-inset-bottom,0px));display:flex;gap:12px}.g-sclrb{width:84px;height:84px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.85);font-size:34px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2)}
 .g-scmenu{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}.g-scmenu:empty{display:none}
@@ -497,6 +498,14 @@ body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{a
 .g-njgo .g-njcount{font-size:72px;font-weight:900;color:var(--coral);animation:gPuff .7s}
 @keyframes gPuff{0%{transform:scale(.5);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:.9}}
 .g-btav .g-avsvg,.g-tend .g-btav .g-avsvg{width:100%;height:100%}
+.g-vol{flex:1;accent-color:var(--accent,#1aa3b8);height:30px}.g-sw input{width:26px;height:26px;margin-right:6px}.g-sndcard .g-row{padding:6px 0;font-size:17px}
+.g-wsc{display:flex;gap:8px;padding:9px 12px;align-items:center}.g-wscs{display:flex;gap:6px}.g-wsci{font-weight:900}.g-wsci.me{color:#E65100}
+.g-wpod{display:flex;flex-direction:column;gap:6px;margin:8px 0}.g-wpodr{display:flex;justify-content:space-between;align-items:center;background:#F5F5F5;border-radius:14px;padding:8px 14px;font-size:18px}.g-wpodr.me{background:#FFF3C4;box-shadow:0 0 0 3px #FFC93C inset}
+.g-stkbook{max-width:460px;width:100%;max-height:86vh;overflow:auto}.g-stkrow{margin:10px 0}.g-stkh{font-weight:900;margin-bottom:6px}.g-stkgrid{display:flex;flex-wrap:wrap;gap:6px}
+.g-stk{width:52px;height:52px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:30px;background:#ECEFF1;color:#B0BEC5;border:0;font-weight:900}.g-stk.on{background:#FFF8E1;box-shadow:0 3px 0 #E0B53A;color:inherit}
+.g-wtile{position:relative}.g-wtile.bonus{box-shadow:0 0 0 3px #FFC93C,0 6px 0 rgba(0,0,0,.12)}.g-wmeta{font-size:13px;opacity:.75}.g-wbonus{font-size:12px;font-weight:900;color:#E65100}
+.g-scrow3{display:flex;gap:8px;margin-top:6px;pointer-events:none}.g-scrow3 .g-w3b{width:42px;height:42px;font-size:19px}
+@media (max-width:380px){.g-scrow2 .g-w3pill{padding:8px 10px;font-size:15px}.g-scpow i{width:16px}}
 </style>
 </head>
 <body>
@@ -505,6 +514,7 @@ body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{a
     <span class="g-pill coin" id="coins">🪙 0</span>
     <span class="g-pill" id="streakPill">🔥 1</span>
     <span class="g-pill" id="lvPill">🛒</span>
+    <button class="g-pill" id="bgmBtn" aria-label="music">🎵</button>
     <button class="g-pill" id="setBtn" aria-label="settings">⚙</button>
   </div>
   <div id="screen"></div>
@@ -710,6 +720,7 @@ let AIcfg = null; const aiReady = import("./config.js").then(m => AIcfg = m.AI).
    AI customer conversation, unlimited review.
    ===================================================================== */
 const { LESSONS } = await import("./lessons.js");
+const SND = await import("./sound.js?v=1");
 
 // Payment: fill in when a provider is ready (hosted checkout link → Apple Pay / cards show there).
 // provider "flitt" or "stripe": link = the hosted payment page for the plan. Empty → the Talk4 plans page.
@@ -805,6 +816,31 @@ let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 
 for (const id of FREE_MENU) S.owned[id] = true;
 S.dex = S.dex || {}; S.fame = S.fame || 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+/* ---------- sound: music, effects, and clean speech ---------- */
+S.snd = SND.init(S.snd || {}, () => save()); window.__snd = SND;
+// cut the faint hiss after a downloaded voice finishes and soften both ends, so nothing crackles after the words
+function cleanPCM(pcm, rate) {
+  try {
+    const n = pcm.length, win = Math.max(1, Math.round(rate * .01)), nw = Math.floor(n / win); if (nw < 4) return pcm;
+    let dc = 0; for (let i = 0; i < n; i++) dc += pcm[i]; dc /= n;
+    const rms = new Float32Array(nw); let peak = 0;
+    for (let w = 0; w < nw; w++) { let s = 0; for (let i = w * win; i < (w + 1) * win; i++) { const v = pcm[i] - dc; s += v * v; } rms[w] = Math.sqrt(s / win); if (rms[w] > peak) peak = rms[w]; }
+    const th = Math.max(.006, peak * .07); let a = 0, b = nw - 1; while (a < nw && rms[a] < th) a++; while (b > a && rms[b] < th) b--;
+    const s0 = Math.max(0, (a - 2) * win), s1 = Math.min(n, (b + 9) * win), out = new Float32Array(s1 - s0 + Math.round(rate * .08));
+    const fi = Math.round(rate * .008), fo = Math.round(rate * .07);
+    for (let i = 0; i < s1 - s0; i++) { let g = 1; if (i < fi) g = i / fi; const left = s1 - s0 - i; if (left < fo) g *= left / fo; out[i] = (pcm[s0 + i] - dc) * g; }
+    return out;
+  } catch { return pcm; }
+}
+{ const _p = playPCM; playPCM = (pcm, rate, speed) => { const c = cleanPCM(pcm, rate); SND.duck(c.length / rate / (speed || 1) + .4); return _p(c, rate, speed); }; }
+{ const _s = say; say = (text, lang, slow) => { SND.duck(Math.min(4, 1 + String(text || "").length * .07)); return _s(text, lang, slow); }; }
+// while the microphone listens the music is silent; afterwards the sound engine is made fresh (no crackle on phones)
+{ const _l = listenOnce; listenOnce = (...a) => { SND.hold(true); let r; try { r = _l(...a); } catch (e) { SND.hold(false); throw e; } Promise.resolve(r).finally(() => setTimeout(() => SND.hold(false), 250)); return r; }; }
+{ const _u = unlockAudio; unlockAudio = () => { _u(); SND.resume(); }; }
+document.addEventListener("pointerdown", () => SND.resume(), { passive: true });
+function bgmIcon() { return S.snd.bgm ? "🎵" : "🔇"; }
+function sndBtn(cls = "g-w3b") { const b = h("button", { class: cls, "aria-label": "music" }, bgmIcon()); b.onclick = e => { e.stopPropagation(); SND.resume(); SND.toggleBgm(); document.querySelectorAll("[aria-label=music]").forEach(x => x.textContent = bgmIcon()); toast(S.snd.bgm ? T("🎵 おんがく オン", "🎵 Music on") : T("🔇 おんがく オフ", "🔇 Music off"), 1000); }; return b; }
 const paid = () => { try { return (localStorage.getItem("t4c-tier") || "none") !== "none" || localStorage.getItem("t4-ai-tier") === "paid"; } catch { return false; } };
 const T = (ja, en) => S.mine === "ja" ? ja : en;
 const nm = o => (o && (o[S.mine] || o.en || o.ja)) || "";
@@ -842,9 +878,9 @@ S.aiPacks = S.aiPacks || {};    // AI customers made per level/language (cached)
 /* ---------- small helpers ---------- */
 function toast(t, ms = 1800) { const e = h("div", { class: "g-toast" }, t); document.body.append(e); setTimeout(() => e.classList.add("out"), ms); setTimeout(() => e.remove(), ms + 400); }
 let bctx = null;
-function beep(kind) { try { bctx = bctx || new (window.AudioContext || window.webkitAudioContext)(); const t = bctx.currentTime;
+function beep(kind) { try { if (SND.sfxOff()) return; bctx = SND.audio(); const dst = SND.sfxDest(); const t = bctx.currentTime;
   const tones = kind === "ok" ? [[880, 0], [1320, .09]] : kind === "coin" ? [[1568, 0], [2093, .06]] : kind === "up" ? [[523, 0], [659, .1], [784, .2], [1047, .3]] : [[220, 0], [180, .12]];
-  for (const [f, d] of tones) { const o = bctx.createOscillator(), g = bctx.createGain(); o.type = kind === "ng" ? "square" : "triangle"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.18, t + d + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d + .16); o.connect(g).connect(bctx.destination); o.start(t + d); o.stop(t + d + .2); } } catch {} }
+  for (const [f, d] of tones) { const o = bctx.createOscillator(), g = bctx.createGain(); o.type = kind === "ng" ? "square" : "triangle"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.18, t + d + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d + .16); o.connect(g).connect(dst); o.start(t + d); o.stop(t + d + .2); } } catch {} }
 const vib = ms => { try { navigator.vibrate?.(ms); } catch {} };
 const okPhrase = p => p && ALL.every(l => p[l]) && !ALL.some(l => /__|＿＿/.test(p[l]));
 const keyOf = (p, lang) => lang + "|" + p[lang];
@@ -950,7 +986,8 @@ const dueList = () => Object.entries(S.srs).filter(([, v]) => v.due <= today()).
 function miss(item, lang) { const k = keyOf(item.a, lang); S.srs[k] = { due: addDays(today(), 1), i: 0, item: { k: item.k, q: item.q || null, a: item.a, wrong: item.wrong, L: item.L }, lang }; S.mastery[k] = Math.max(0, (S.mastery[k] || 0) - 1); save(); }
 function hit(item, lang) { const k = keyOf(item.a, lang); S.mastery[k] = Math.min(5, (S.mastery[k] || 0) + 1); save(); }
 function top() { $("coins").textContent = "🪙 " + fmt(S.coins); $("streakPill").textContent = "🔥 " + (S.streak.n || 0); $("lvPill").textContent = STAGES[cur()].icon + " Lv" + (cur() + 1); }
-function screen(...kids) { const s = $("screen"); s.innerHTML = ""; s.append(...kids.filter(k => k != null && k !== false)); window.scrollTo(0, 0); }
+function screen(...kids) { const s = $("screen"); s.innerHTML = ""; s.append(...kids.filter(k => k != null && k !== false)); window.scrollTo(0, 0); 
+  if (!kids.some(k => k?.classList?.contains("g-w3") || k?.classList?.contains("g-w3load"))) SND.play(S.kids ? "town" : "food"); }
 const btn = (label, cls, fn) => h("button", { class: "g-btn " + (cls || ""), onclick: fn }, label);
 const langName = l => FLAG[l] + " " + LNAME[l][S.mine === "ja" ? "ja" : "en"];
 const imgFor = i => `game/shop${i}.webp`;
@@ -1363,12 +1400,19 @@ function settings() {
   mineSel.onchange = () => { S.mine = mineSel.value; if (S.target === S.mine || (!paid() && !FREE_LANGS.includes(S.target))) S.target = S.mine === "en" ? "ja" : "en"; save(); settings(); };
   const kana = h("input", { type: "checkbox" }); kana.checked = !!S.kana; kana.onchange = () => { S.kana = kana.checked; save(); };
   const kids = h("input", { type: "checkbox" }); kids.checked = !!S.kids; kids.onchange = () => { S.kids = kids.checked; save(); };
+  const bgmC = h("input", { type: "checkbox" }); bgmC.checked = !!S.snd.bgm; bgmC.onchange = () => { SND.resume(); SND.set("bgm", bgmC.checked); document.querySelectorAll("[aria-label=music]").forEach(x => x.textContent = bgmIcon()); };
+  const sfxC = h("input", { type: "checkbox" }); sfxC.checked = !!S.snd.sfx; sfxC.onchange = () => { SND.set("sfx", sfxC.checked); beep("ok"); };
+  const volR = h("input", { type: "range", min: "0", max: "100", value: String(Math.round(S.snd.vol * 100)), class: "g-vol" }); volR.oninput = () => SND.set("vol", volR.value / 100); volR.onchange = () => beep("coin");
   const motion = h("input", { type: "checkbox" }); motion.checked = S.motion !== false; motion.onchange = () => { S.motion = motion.checked; save(); document.body.classList.toggle("still", !S.motion); };
   screen(h("div", { class: "g-h" }, T("⚙ 設定", "⚙ Settings")),
     h("div", { class: "g-card" }, h("div", { class: "g-h sub" }, T("自分の言葉（説明の言葉）", "My language (for explanations)")), mineSel,
       S.mine === "ja" ? h("label", { class: "g-row" }, kana, T(" 読み方をカタカナで出す", " Show readings in katakana")) : null,
       h("label", { class: "g-row" }, motion, T(" 絵を少し動かす", " Gentle animation")),
       h("label", { class: "g-row" }, kids, T(" 👶 こどもモード（幼稚園の子も遊べる）", " 👶 Kids mode (for young children)"))),
+    h("div", { class: "g-card g-sndcard" }, h("div", { class: "g-h sub" }, T("🎵 おと", "🎵 Sound")),
+      h("label", { class: "g-row g-sw" }, bgmC, T(" 🎵 おんがく（BGM）", " 🎵 Music")),
+      h("label", { class: "g-row g-sw" }, sfxC, T(" 🔔 こうかおん", " 🔔 Sound effects")),
+      h("label", { class: "g-row" }, T("🔈 おおきさ ", "🔈 Volume "), volR, " 🔊")),
     h("div", { class: "g-card" }, h("div", { class: "g-muted" }, T(`お店のお金 🪙${fmt(S.coins)} · 遊んだ回数 ${S.played} · 連続 ${S.streak.n}日（最高 ${S.streak.best}日）`, `Coins 🪙${fmt(S.coins)} · shifts ${S.played} · streak ${S.streak.n} days (best ${S.streak.best})`))),
     btn(T("🏠 ホームへ", "🏠 Home"), "", home));
 }
@@ -1419,8 +1463,31 @@ const KW = [
   ["🌙","thing","つき","tsuki","moon","ムーン","луна","მთვარე","달","dal","月亮","yuèliang"],
   ["⭐","thing","ほし","hoshi","star","スター","звезда","ვარსკვლავი","별","byeol","星星","xīngxing"],
   ["🌸","thing","はな","hana","flower","フラワー","цветок","ყვავილი","꽃","kkot","花","huā"],
+  ["🚢","sea","ふね","fune","ship","シップ","корабль","გემი","배","bae","船","chuán"],
+  ["🗝️","sea","かぎ","kagi","key","キー","ключ","გასაღები","열쇠","yeolsoe","钥匙","yàoshi"],
+  ["🗺️","sea","ちず","chizu","map","マップ","карта","რუკა","지도","jido","地图","dìtú"],
+  ["🦀","sea","かに","kani","crab","クラブ","краб","კიბორჩხალა","게","ge","螃蟹","pángxiè"],
+  ["🐙","sea","たこ","tako","octopus","オクトパス","осьминог","რვაფეხა","문어","muneo","章鱼","zhāngyú"],
+  ["💎","sea","ダイヤ","daiya","diamond","ダイヤモンド","алмаз","ალმასი","다이아몬드","daiamondeu","钻石","zuànshí"],
+  ["🏝️","sea","しま","shima","island","アイランド","остров","კუნძული","섬","seom","岛","dǎo"],
+  ["🚀","space","ロケット","roketto","rocket","ロケット","ракета","რაკეტა","로켓","roket","火箭","huǒjiàn"],
+  ["🪐","space","わくせい","wakusei","planet","プラネット","планета","პლანეტა","행성","haengseong","行星","xíngxīng"],
+  ["👽","space","うちゅうじん","uchūjin","alien","エイリアン","инопланетянин","უცხოპლანეტელი","외계인","oegyein","外星人","wàixīngrén"],
+  ["🌍","space","ちきゅう","chikyū","earth","アース","Земля","დედამიწა","지구","jigu","地球","dìqiú"],
+  ["👻","night","おばけ","obake","ghost","ゴースト","привидение","მოჩვენება","유령","yuryeong","鬼","guǐ"],
+  ["🦇","night","こうもり","kōmori","bat","バット","летучая мышь","ღამურა","박쥐","bakjwi","蝙蝠","biānfú"],
+  ["🕯️","night","ろうそく","rōsoku","candle","キャンドル","свеча","სანთელი","양초","yangcho","蜡烛","làzhú"],
+  ["🎃","night","かぼちゃ","kabocha","pumpkin","パンプキン","тыква","გოგრა","호박","hobak","南瓜","nánguā"],
+  ["🕷️","night","くも","kumo","spider","スパイダー","паук","ობობა","거미","geomi","蜘蛛","zhīzhū"],
+  ["🦖","jungle","きょうりゅう","kyōryū","dinosaur","ダイナソー","динозавр","დინოზავრი","공룡","gongnyong","恐龙","kǒnglóng"],
+  ["🐒","jungle","さる","saru","monkey","モンキー","обезьяна","მაიმუნი","원숭이","wonsungi","猴子","hóuzi"],
+  ["🐍","jungle","へび","hebi","snake","スネーク","змея","გველი","뱀","baem","蛇","shé"],
+  ["🌳","jungle","き","ki","tree","ツリー","дерево","ხე","나무","namu","树","shù"],
+  ["🌋","jungle","かざん","kazan","volcano","ボルケーノ","вулкан","ვულკანი","화산","hwasan","火山","huǒshān"],
+  ["🦋","jungle","ちょうちょ","chōcho","butterfly","バタフライ","бабочка","პეპელა","나비","nabi","蝴蝶","húdié"],
+  ["🐊","jungle","わに","wani","crocodile","クロコダイル","крокодил","ნიანგი","악어","ageo","鳄鱼","èyú"],
 ].map(([e, c, ja, jr, en, ke, ru, ka, ko, kr, zh, zr]) => ({ e, c, ja, jr, en, ru, ka, ko, kr, zh, zr, kana: { en: ke } }));
-const KCATS = [["food", { ja: "たべもの", en: "Food" }], ["animal", { ja: "どうぶつ", en: "Animals" }], ["color", { ja: "いろ", en: "Colors" }], ["num", { ja: "かず", en: "Numbers" }], ["thing", { ja: "いろいろ", en: "Things" }]];
+const KCATS = [["food", { ja: "たべもの", en: "Food" }], ["animal", { ja: "どうぶつ", en: "Animals" }], ["color", { ja: "いろ", en: "Colors" }], ["num", { ja: "かず", en: "Numbers" }], ["thing", { ja: "いろいろ", en: "Things" }], ["sea", { ja: "うみ・かいぞく", en: "Sea & pirates" }], ["space", { ja: "うちゅう", en: "Space" }], ["night", { ja: "よる・おばけ", en: "Night & ghosts" }], ["jungle", { ja: "ジャングル", en: "Jungle" }]];
 const KN = 5;   // words per round
 
 /* ---------- my character: free faces, hats bought with coins ---------- */
@@ -1428,8 +1495,8 @@ const KFACES = ["🧒", "👧", "👦", "🐱", "🐶", "🦖", "🤖", "🐼"];
 const KHATS = [["cap", "🧢", 50], ["bow", "🎀", 80], ["helmet", "⛑", 120], ["grad", "🎓", 200], ["tophat", "🎩", 300], ["crown", "👑", 500]];
 const kz = () => { S.kz = S.kz || {}; const z = S.kz; z.face = z.face || "🧒"; z.hats = z.hats || {}; z.baby = z.baby || { xp: 0 }; z.quest = z.quest || { ch: 0, pos: 0 }; z.poop = z.poop || 0; z.zom = z.zom || 0; return z; };
 function avatarEl(cls = "") { return avEl(myAv(), "full", "g-ava " + cls); }
-function puu() { try { bctx = bctx || new (window.AudioContext || window.webkitAudioContext)(); const t = bctx.currentTime, o = bctx.createOscillator(), g = bctx.createGain(); o.type = "sawtooth";
-  o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(60, t + .35); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .4); o.connect(g).connect(bctx.destination); o.start(t); o.stop(t + .42); } catch {} }
+function puu() { try { if (SND.sfxOff()) return; bctx = SND.audio(); const t = bctx.currentTime, o = bctx.createOscillator(), g = bctx.createGain(); o.type = "sawtooth";
+  o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(60, t + .35); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .4); o.connect(g).connect(SND.sfxDest()); o.start(t); o.stop(t + .42); } catch {} }
 function popFx(txt, el) { const r = (el || document.body).getBoundingClientRect(), f = h("div", { class: "g-kpop" }, txt); f.style.left = (r.left + r.width / 2) + "px"; f.style.top = (r.top + Math.min(r.height, 300) / 2) + "px"; document.body.append(f); setTimeout(() => f.remove(), 1200); }
 
 /* ---------- the worlds ---------- */
@@ -2048,16 +2115,17 @@ function plazaNet() {
   const O = ON;
   return { me: O.p, code: O.code, send: d => onSend({ t: "g", d }), busy: () => !!(O.ws?.busy || O.ws?.q?.length > 2),
     ids: () => [0, 1, 2, 3].filter(i => O.pl[i]), av: p => onSafeAv(O.pl[p]?.av), name: p => nickOf(O.pl[p]?.av) || `P${p + 1}`, col: p => ON_COL[p] || "#888",
-    invite: () => inviteBtns(O.code), onG: null, onRoster: null };
+    invite: () => inviteBtns(O.code), onG: null, onRoster: null, where: {} };
 }
 function kidsOnline() {
-  stopTimer(); unlockAudio(); kz(); onLeave();
+  stopTimer(); unlockAudio(); kz(); onLeave(); LASTW = "plaza";
   screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🌐"),
       h("div", { class: "g-h" }, T("みんなで あそぶ", "Play together")),
       h("div", {}, T("ともだちや かぞくと、おなじ ことばを さがす きょうそう！", "Race friends or family to find the same word!")),
       h("div", { class: "g-onnote" }, T("🔒 へやばんごうは しっている ひとにだけ おしえてね。なまえや チャットは なくて、キャラと スタンプだけで あそぶよ。", "🔒 Only share the room number with people you know. No names or chat: just characters and stamps."))),
     btn(T("🎡 ひろばで あそぶ", "🎡 Go to the plaza"), "main big", () => onConnect(null, 0, true)),
     h("div", { class: "g-muted center" }, T("ひろばを つくって、📤で しょうたいを おくると みんなが はいって これるよ", "Make a plaza, send the invite with 📤, and everyone can walk right in")),
+    btn(T("🌍 ひとりで せかいへ", "🌍 Worlds (alone)"), "", worldsMenu),
     btn(T("🏠 へやを つくる", "🏠 Make a room"), "", () => onConnect(null, 0)),
     btn(T("🔢 ばんごうを いれる", "🔢 Enter a number"), "coral big", onPad),
     btn(T("🏘 まちに もどる", "🏘 Back to town"), "", home));
@@ -2078,7 +2146,7 @@ function onConnect(code, tries = 0, plaza = false) {
   const create = !code || plaza === "re2"; if (!code) code = String(1000 + Math.floor(Math.random() * 9000));
   screen(h("div", { class: "g-card center" }, h("div", { class: "g-big spin" }, back ? "🎡" : "🌐"), h("div", { class: "g-h" }, back ? T("ひろばに もどっているよ…", "Going back to the plaza…") : T("つないでいるよ…", "Connecting…"))), btn(T("◀ やめる", "◀ Cancel"), "", () => { onLeave(); kidsOnline(); }));
   let ws; try { ws = new RoomLink(code, create); } catch { return onFail("net"); }
-  const me = ON = { ws, code, p: -1, host: -1, pl: [], st: "lobby", sc: [], coins: 0, q: null, gotR: -1, firstToday: !S.daily.kids, bye: false, autoPlaza: !!plaza && create };
+  const me = ON = { ws, code, p: -1, host: -1, pl: [], st: "lobby", sc: [], coins: 0, q: null, gotR: -1, firstToday: !S.daily.kids, bye: false, autoPlaza: !!plaza && create, back };
   const tmo = setTimeout(() => { if (ON === me && me.p < 0) { onLeave(); onFail("net"); } }, 9000);
   ws.onmessage = e => { if (ON !== me) return; let m; try { m = JSON.parse(e.data); } catch { return; }
     if (m.t === "err") { clearTimeout(tmo); onLeave();
@@ -2595,7 +2663,7 @@ function njEnd() {
 /* ---------- online glue ---------- */
 function btOnStart(mode) {
   const O = ON; if (!O) return;
-  if (mode === "plaza") { if (BT?.kind === "plaza") return; O.st = "game"; O.inPlaza = true; setTimeout(() => { if (ON === O) O.inPlazaOk = true; }, 20000); clearTimeout(BT?.eng?.timer); BT = { kind: "plaza", online: true, G: null, eng: null, key: "" }; PLZ = plazaNet(); kidsScene("plaza", PLZ); return; }
+  if (mode === "plaza") { if (BT?.kind === "plaza") return; O.st = "game"; O.inPlaza = true; setTimeout(() => { if (ON === O) O.inPlazaOk = true; }, 20000); clearTimeout(BT?.eng?.timer); BT = { kind: "plaza", online: true, G: null, eng: null, key: "" }; PLZ = plazaNet(); kidsScene(O.back && LASTW ? LASTW : "plaza", PLZ); return; }
   if (!["sugo", "ninja"].includes(mode)) return;
   O.st = "game"; clearTimeout(BT?.eng?.timer);
   const slots = [0, 1, 2, 3].map(i => !!O.pl[i]);
@@ -2608,7 +2676,7 @@ function btBeat() {   // the 🏠 phone sends the whole game again now and then,
 }
 function btOnG(p, d) {
   if (!BT?.online || !d || typeof d !== "object") return;
-  if (BT.kind === "plaza") { try { PLZ?.onG?.(p, d); } catch (e) {} return; }
+  if (BT.kind === "plaza") { if (d.k === 10 && PLZ) PLZ.where[p] = d.w | 0; try { PLZ?.onG?.(p, d); } catch (e) { console.warn(e); } return; }
   if (d.k === 1) { if (p !== ON.host || BT.eng || !btValid(d, BT.kind)) return; BT.G = d; btShow(); return; }
   if (BT.eng && (d.k === 2 || d.k === 3)) BT.eng.input(p, d);
 }
@@ -2663,7 +2731,7 @@ const SCENES = [
 const SCENE_IDS = SCENES.map(s => s.id);
 const MINI_IDS = ["baby", "quest", "memory", "poop", "zombie", "shop", "boutique", "family", "words"];
 const MEDAL = ["", "🥉", "🥈", "🥇"];
-const ISLAND = () => { const md = kz().medal || {}; return [...SCENES.map(s => ({ ...s, name: { ja: s.name.ja + (md[s.id] ? " " + MEDAL[md[s.id]] : ""), en: s.name.en + (md[s.id] ? " " + MEDAL[md[s.id]] : "") } })), ...PLACES.filter(p => ["battle", "online", "talk", "dress"].includes(p.id)), { id: "mini", icon: "🎪", name: { ja: "ミニゲーム", en: "Mini games" } }]; };
+const ISLAND = () => { const md = kz().medal || {}; return [...SCENES.map(s => ({ ...s, name: { ja: s.name.ja + (md[s.id] ? " " + MEDAL[md[s.id]] : ""), en: s.name.en + (md[s.id] ? " " + MEDAL[md[s.id]] : "") } })), { id: "worlds", icon: "🌍", name: { ja: "ぼうけんの せかい", en: "Adventure worlds" } }, ...PLACES.filter(p => ["battle", "online", "talk", "dress"].includes(p.id)), { id: "mini", icon: "🎪", name: { ja: "ミニゲーム", en: "Mini games" } }]; };
 // today's adventure: clear 2 different action scenes in a day for a bonus
 function sceneDaily(id) {
   const d = S.daily; d.sc = d.sc || []; if (!d.sc.includes(id)) d.sc.push(id);
@@ -2672,6 +2740,7 @@ function sceneDaily(id) {
 function kidsPlace(id) {
   if (SCENE_IDS.includes(id)) return kidsScene(id);
   if (id === "mini") return kidsMini();
+  if (id === "worlds") return worldsMenu(); if (WLD_IDS.includes(id)) return kidsScene(id);
   if (id === "dress") return wardrobe(); if (id === "boutique") return avShop(); if (id === "words") return kidsWords();
   kidsRound(id);
 }
@@ -2681,28 +2750,71 @@ function kidsMini() {
     h("div", { class: "g-grid2" }, ...PLACES.filter(p => MINI_IDS.includes(p.id)).map(p => h("button", { class: "g-tile", onclick: () => kidsPlace(p.id) }, h("span", { class: "ic" }, p.icon), h("span", {}, nm(p.name))))),
     btn(T("🏝 しまに もどる", "🏝 Back to the island"), "", () => kidsWorld())));
 }
+/* ---------- 🌍 worlds to play in (alone or together): today's bonus world, stickers to collect ---------- */
+const WLDS = [
+  { id: "pirate", icon: "🏴‍☠️", cat: "sea", name: { ja: "かいぞくの しま", en: "Pirate island" } },
+  { id: "space", icon: "🚀", cat: "space", name: { ja: "うちゅう ステーション", en: "Space station" } },
+  { id: "ghost", icon: "👻", cat: "night", name: { ja: "おばけ やしき", en: "Ghost house" } },
+  { id: "dino", icon: "🦖", cat: "jungle", name: { ja: "きょうりゅうの もり", en: "Dino jungle" } },
+];
+const WLD_IDS = WLDS.map(w => w.id);
+let LASTW = "plaza";
+const dayNum = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+const bonusWorld = () => WLDS[dayNum() % WLDS.length].id;
+const wBonus = id => id === bonusWorld() ? 2 : 1;
+function stickersOf(id) { const z = kz(); z.stk = z.stk || {}; z.stk[id] = z.stk[id] || []; return z.stk[id]; }
+function sticker(id, w) {   // finding a word of this world for the first time puts its sticker in your book
+  const W = WLDS.find(x => x.id === id); if (!W || w.c !== W.cat) return; const got = stickersOf(id); if (got.includes(w.e)) return;
+  got.push(w.e); const all = KW.filter(x => x.c === W.cat).length; save();
+  setTimeout(() => { toast(T(`📒 シール ゲット！ ${w.e}  (${got.length}/${all})`, `📒 New sticker! ${w.e}  (${got.length}/${all})`), 2200); beep("coin"); }, 900);
+  if (got.length === all) setTimeout(() => { S.coins += 100; save(); toast(T(`🏆 ${W.name.ja}の シールを ぜんぶ あつめた！ +100🪙`, `🏆 All ${W.name.en} stickers! +100🪙`), 3200); beep("up"); }, 3300);
+}
+function stickerBook(back) {
+  const sh = h("div", { class: "g-pop" }, h("div", { class: "g-card g-stkbook" }, h("div", { class: "g-h center" }, T("📒 シールちょう", "📒 Sticker book")),
+    h("div", { class: "g-muted center" }, T("せかいで ことばを みつけると シールが もらえるよ", "Find words in the worlds to get stickers")),
+    ...WLDS.map(W => { const got = stickersOf(W.id), all = KW.filter(x => x.c === W.cat);
+      return h("div", { class: "g-stkrow" }, h("div", { class: "g-stkh" }, `${W.icon} ${nm(W.name)}  ${got.length}/${all.length}`),
+        h("div", { class: "g-stkgrid" }, ...all.map(w => got.includes(w.e) ? h("button", { class: "g-stk on", onclick: () => { unlockAudio(); say(w[S.target], S.target); } }, w.e) : h("span", { class: "g-stk" }, "？")))); }),
+    btn(T("◀ とじる", "◀ Close"), "", () => sh.remove())));
+  document.body.append(sh);
+}
+function worldsMenu() {
+  top(); stopTimer(); const z = kz(), md = z.wmedal || {}, bw = bonusWorld();
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🌍"), h("div", { class: "g-h" }, T("ぼうけんの せかい", "Adventure worlds")),
+      h("div", { class: "g-muted" }, T("ことばを きいて えを さがす きょうそう！ ひとりでも、みんなとでも あそべるよ", "Hear a word, find its picture! Play alone or with others"))),
+    h("div", { class: "g-grid2" }, ...WLDS.map(W => h("button", { class: "g-tile g-wtile" + (W.id === bw ? " bonus" : ""), onclick: () => { unlockAudio(); say(nm(W.name), S.mine === "ja" ? "ja" : "en"); kidsScene(W.id); } },
+      h("span", { class: "ic" }, W.icon), h("span", {}, nm(W.name)), h("span", { class: "g-wmeta" }, (md[W.id] ? ["🥉", "🥈", "🥇"][md[W.id] - 1] : "") + ` 📒${stickersOf(W.id).length}/${KW.filter(x => x.c === W.cat).length}`),
+      W.id === bw ? h("span", { class: "g-wbonus" }, T("✨ きょうは コイン2ばい", "✨ Double coins today")) : null))),
+    btn(T("📒 シールちょう", "📒 Sticker book"), "", () => stickerBook()),
+    btn(T("🌐 みんなで あそぶ", "🌐 Play together"), "coral big", kidsOnline),
+    btn(T("🏝 しまに もどる", "🏝 Back to the island"), "", () => kidsWorld()));
+}
 let SC = null, sctok = 0;
+const SCENE_MUSIC = { plaza: "plaza" };
 async function kidsScene(kind, net) {   // the 3D action scenes (scenes3d.js); the 🎡 plaza also gets the room link
   if (kind === "plaza" && (!net || PLZ !== net)) return kidsOnline();
   newDay(); top(); stopTimer(); unlockAudio(); kz(); fetchKana(KW, S.target);
-  const tok = ++sctok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, (kind === "plaza" ? "🎡" : SCENES.find(s => s.id === kind)?.icon) || "🎮"), h("b", {}, T("じゅんび ちゅう…", "Getting ready…")));
+  SND.play(SCENE_MUSIC[kind] || kind);
+  const tok = ++sctok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, (kind === "plaza" ? "🎡" : (SCENES.find(s => s.id === kind) || WLDS.find(s => s.id === kind))?.icon) || "🎮"), h("b", {}, T("じゅんび ちゅう…", "Getting ready…")));
   screen(load);
-  try { SC = SC || await import("./scenes3d.js?v=2"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
+  try { SC = SC || await import("./scenes3d.js?v=3"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
   if (tok !== sctok || !document.body.contains(load)) return;
   if (net && PLZ !== net) return;
+  if (net) LASTW = kind;
   const ok = SC.startScene({ h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
-    AVSKIN, AVC, AVH, AVE, AVP, avMix, AV_DEF, prLog, island: net ? () => { onLeave(); kidsWorld(); } : kidsWorld, again: kidsScene, daily: sceneDaily, net }, kind);
+    AVSKIN, AVC, AVH, AVE, AVP, avMix, AV_DEF, prLog, sndBtn, music: SND.play, wBonus, sticker, stickers: stickerBook, worlds: worldsMenu, go: k => PLZ ? kidsScene(k, PLZ) : kidsOnline(), island: net ? () => { onLeave(); kidsWorld(); } : kidsWorld, again: kidsScene, daily: sceneDaily, net }, kind);
   if (ok === false) { toast(T("この スマホでは 3Dが うごかないみたい", "3D doesn't run on this phone")); kidsWorld(); }
 }
 let W3 = null, w3tok = 0;
 async function kidsWorld() {   // the 3D island: walk, jump, word obstacle course, gates to every other game
   newDay(); top(); stopTimer(); unlockAudio(); kz(); fetchKana(KW, S.target);
+  SND.play("island");
   const tok = ++w3tok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, "🏝"), h("b", {}, T("しまへ いくよ…", "Going to the island…")));
   screen(load);
-  try { W3 = W3 || await import("./world3d.js?v=4"); } catch (e) { return document.body.contains(load) ? kidsTown() : null; }
+  try { W3 = W3 || await import("./world3d.js?v=5"); } catch (e) { return document.body.contains(load) ? kidsTown() : null; }
   if (tok !== w3tok || !document.body.contains(load)) return;
   const enter = kidsPlace;
-  const ok = W3.startWorld({ h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, puu, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
+  const ok = W3.startWorld({ sndBtn, h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, puu, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
     AVSKIN, AVC, AVH, AVE, AVP, avMix, places: ISLAND(), enter, todayLine: () => { const n = Math.min(2, (S.daily.sc || []).length); return n >= 2 ? T("🗺 きょうの ぼうけんは クリア！ 🌈 アスレチックや ゲートで あそぼう", "🗺 Today's adventure is done! Play the course or the gates")
       : T(`🗺 きょうの ぼうけん: 💦🚗🍽🗺 の ゲームを 2つ クリアしよう（${n}/2）`, `🗺 Today's adventure: clear 2 of the 💦🚗🍽🗺 games (${n}/2)`); }, restart: kidsWorld, town: kidsTown, words: kidsWords, wardrobe: () => wardrobe(),
     grown: () => { S.kids = false; save(); home(); }, prLog, parent: () => parentGate(parentView) });
@@ -3153,6 +3265,7 @@ function avShopEnd() {
 /* ---------- start ---------- */
 document.body.classList.toggle("still", S.motion === false);
 $("setBtn").onclick = settings;
+{ const mb = $("bgmBtn"); mb.textContent = bgmIcon(); mb.onclick = e => sndBtn().onclick(e); }
 $("coins").onclick = () => shop("menu");
 top();
 const bonus = newDay();
@@ -3162,7 +3275,7 @@ if (bonus) { beep("coin"); const pop = h("div", { class: "g-pop" }, h("div", { c
     h("div", { class: "g-h" }, T(`ログインボーナス +${bonus} 🪙`, `Daily bonus +${bonus} 🪙`)), h("div", {}, T(`🔥 ${S.streak.n}日連続`, `🔥 ${S.streak.n}-day streak`)),
     h("div", { class: "g-muted" }, T("毎日来るとボーナスが増えます（最大 +300）", "Come back daily for bigger bonuses (up to +300)")), btn(T("受け取る", "Collect"), "main", () => { pop.remove(); top(); })));
   document.body.append(pop); }
-window.__t4g = { get ON() { return ON; }, get BT() { return BT; }, avSVG, AV_DEF, myAv, toks, mjPhrases, get M() { return M; }, KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; }, kidsScene, kidsPlace, nickGet, inviteWelcome };   // for testing
+window.__t4g = { get ON() { return ON; }, get BT() { return BT; }, avSVG, AV_DEF, myAv, toks, mjPhrases, get M() { return M; }, KW, WORLDS, kz, S, ITEMS, LEVELS, STAGES, LESSON_STAGE, fameInfo, RARES, get G() { return G; }, kidsScene, kidsPlace, nickGet, inviteWelcome, cleanPCM, SND, kidsWorld, get PLZ() { return PLZ; } };   // for testing
 </script>
 <script src="nav.js?v=15"></script>
 </body>
