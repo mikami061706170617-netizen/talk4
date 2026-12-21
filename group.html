@@ -94,6 +94,23 @@ body.counter #typer[hidden]{display:none}
 .cpane .cr{font-size:calc(18px * var(--z,1));color:var(--gold)}
 .cpane .cs{font-size:calc(15px * var(--z,1));color:var(--muted)}
 .cpane.empty .ct{color:var(--muted);font-size:calc(clamp(20px,5vw,32px) * var(--z,1));font-weight:400}
+/* Counter mode, hotel look: ivory, eucalyptus and deep sage. The app's own menus step back so the two screens lead. */
+body.counter{background:#f6f2ec}
+body.counter .t4nav{display:none}
+body.counter #liveBtn{display:none!important}
+body.counter #counter{gap:14px}
+body.counter .cpane{border:0;border-radius:26px;background:#fffdfa;padding:18px 22px;box-shadow:0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
+body.counter .cpane.staff{box-shadow:inset 5px 0 0 #3e6b5b,0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
+body.counter .cpane.visitor{box-shadow:inset 5px 0 0 #9cc3b5,0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
+body.counter .cpane .cl{color:#8a8f88;letter-spacing:.2em;font-weight:600;text-transform:uppercase;font-size:calc(11px * var(--z,1))}
+body.counter .cpane .ct{color:#1f2d29;font-weight:600}
+body.counter .cpane .cr{color:#3e6b5b}
+body.counter .cpane .cs{color:#8a8f88}
+body.counter .cpane.empty .ct{color:#a3a69f;font-weight:400}
+body.counter .typer input{background:#fffdfa;border-color:#e6dfd4}
+body.counter #tsend{background:#3e6b5b;border-color:#3e6b5b;color:#fff}
+body.counter #autoBtn{background:#3e6b5b;border-color:#3e6b5b;color:#fff;border-radius:16px}
+body.counter header.top .brand b{color:#3e6b5b}
 </style>
 </head>
 <body>
