@@ -512,8 +512,8 @@ $("kbBtn").onclick = () => { $("typer").hidden = !$("typer").hidden; if (!$("typ
 /* ---------- Counter mode (窓口モード) ---------- */
 // Staff = the first person in the setup. Visitor = the other language (follows whoever spoke last, so one device can serve any visitor).
 let counter = false; try { counter = sessionStorage.getItem("t4-counter") === "1" || /(^#|&)counter\b/.test(location.hash); } catch {}
-const CT = { ja: { staff: "スタッフ", visitor: "お客さま", empty: "ボタンを押して聞き取りを始めてください。話すと、お客さまの言葉に訳して表示します。", on: "🪟 窓口モード ON", hear: "聞こえた言葉" },
-             en: { staff: "Staff", visitor: "Visitor", empty: "Press start to listen. Speech is translated and shown here.", on: "🪟 Counter mode ON", hear: "Heard" } };
+const CT = { ja: { staff: "スタッフ", visitor: "お客さま", empty: "下の「置いておくだけ通訳」を押すと聞き取りを始めます。話した言葉は、お互いの言葉に訳して表示します。", on: "🪟 窓口モード ON", hear: "聞こえた言葉" },
+             en: { staff: "Staff", visitor: "Visitor", empty: "Tap Hands-free below to start listening. Each side sees the other in their own language.", on: "🪟 Counter mode ON", hear: "Heard" } };
 function counterLangs() {
   const staff = people[0].lang;
   const lastV = [...log].reverse().find(m => m.lang !== staff);
