@@ -6,7 +6,7 @@
 <body>
 <h1>お店のコードを作る</h1>
 <p>お客さん（お店）1軒に1つコードを作ります。このコードで、そのお店は高精度AIを月の回数まで使えます。回数を超えても止まらず、無料のAIで使い続けられます。</p>
-<p><select id="plan"><option value="light">ライト ₾49（高精度 月1,000回）</option><option value="standard" selected>スタンダード ₾99（高精度 月3,500回）</option><option value="premium">プレミアム ₾199（高精度 月6,000回）</option></select>
+<p><select id="plan"><option value="trial">お試し（高精度 7日・100回）</option><option value="light">ライト ₾49（高精度 月1,000回）</option><option value="standard" selected>スタンダード ₾99（高精度 月3,500回）</option><option value="premium">プレミアム ₾199（高精度 月6,000回）</option></select>
 <button id="go">コードを作る</button></p>
 <div id="out" hidden>
 <div class="s">① お店に渡すリンク（タブレットで1回開くだけ）</div><code id="link"></code>
@@ -20,7 +20,9 @@ const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => A[b % A.length]).join("");
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
 document.getElementById("go").onclick = async () => {
-  const code = `BIZ-${rnd(4)}-${rnd(4)}`, plan = document.getElementById("plan").value;
+  const code = `BIZ-${rnd(4)}-${rnd(4)}`, pick = document.getElementById("plan").value;
+  const end = new Date(Date.now() + 4 * 3600e3 + 6 * 86400e3).toISOString().slice(0, 10);   // trial: today + 6 = 7 days (Tbilisi)
+  const plan = pick === "trial" ? `trial:${end}` : pick;
   const h = await sha("talk4-class-v1:" + code);
   document.getElementById("code").textContent = code;
   document.getElementById("link").textContent = `https://talk4.omeletrice.com/group.html#counter&k=${code}`;

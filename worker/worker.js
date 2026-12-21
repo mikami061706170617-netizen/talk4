@@ -12,7 +12,8 @@ const PLAN_HASHES = new Set(["01eb10662c29428f7c00b592ae4cfa3fe08c9946cfb4b80d13
 // ---------- Shop plans (hotels, restaurants): unlimited use; the precise AI up to a monthly number of turns ----------
 // After the monthly number, the shop keeps translating with the standard AI, so even the heaviest user
 // can never cost more than the plan earns. Prices: Light ₾49, Standard ₾99, Premium ₾199 a month.
-const PLANS = { light: 1000, standard: 3500, premium: 6000 };   // precise-AI turns per month (one person speaking once = one turn)
+const PLANS = { light: 1000, standard: 3500, premium: 6000, trial: 100 };   // precise-AI turns per month (one person speaking once = one turn)
+// Trial: 100 precise-AI turns in all (not per month), until its last day ("trial:2027-01-05"); after that the standard AI.
 // New customer: make a code on tools/bizcode.html and paste the line it gives here ("hash": "plan").
 // Only the hash is kept here, never the code itself (this code is public).
 const BIZ = {
@@ -22,9 +23,12 @@ const month_ = () => day_().slice(0, 7);   // Tbilisi month, e.g. 2027-01
 // its own tally and saves it every 10 turns or every minute; the shared count is re-read once a minute.
 // The count can run a few turns behind; that only matters to the last few turns before the monthly number.
 const USE = new Map();
-async function bizTurn_(env, ctx, hash, quota) {
+// "trial:2027-01-05" → { plan: "trial", until: "2027-01-05" }; "standard" → { plan: "standard" }
+const bizPlan_ = v => { const [plan, until] = String(v || "").split(":"); return { plan, until: until || "" }; };
+const bizKey_ = (hash, plan) => "biz_" + hash + "_" + (plan === "trial" ? "all" : month_());
+async function bizTurn_(env, ctx, hash, quota, plan) {
   if (!env.T4) return { ok: true, used: 0 };
-  const k = "biz_" + hash + "_" + month_(), now = Date.now();
+  const k = bizKey_(hash, plan), now = Date.now();
   let u = USE.get(k);
   if (!u || now - u.read > 60e3) {
     let n = u ? u.n : 0; try { n = Number(await env.T4.get(k) || 0); } catch (e) {}
@@ -206,10 +210,10 @@ export default {
       // A shop can see its month: GET ?use=CODE → plan, turns used, monthly number
       const c = new URL(req.url).searchParams.get("use");
       if (c) {
-        const h = await sha_("talk4-class-v1:" + c.trim().toUpperCase().replace(/\s+/g, "")), plan = BIZ[h];
-        if (!plan) return json_({ error: { message: "unknown code" } });
-        let used = 0; try { used = Number(await env.T4.get("biz_" + h + "_" + month_()) || 0); } catch (e) {}
-        return json_({ plan, month: month_(), used, quota: PLANS[plan] || 0 });
+        const h = await sha_("talk4-class-v1:" + c.trim().toUpperCase().replace(/\s+/g, "")), b = bizPlan_(BIZ[h]);
+        if (!BIZ[h]) return json_({ error: { message: "unknown code" } });
+        let used = 0; try { used = Number(await env.T4.get(bizKey_(h, b.plan)) || 0); } catch (e) {}
+        return json_({ plan: b.plan, until: b.until || undefined, month: b.plan === "trial" ? undefined : month_(), used, quota: PLANS[b.plan] || 0 });
       }
       return json_({ ok: true, service: "talk4-ai", v: 9, host: "cloudflare", last: LAST });
     }
@@ -222,7 +226,9 @@ export default {
       const codeHash = body.code ? await sha_("talk4-class-v1:" + String(body.code).trim().toUpperCase().replace(/\s+/g, "")) : "";
       if (codeHash && PLAN_HASHES.has(codeHash)) tier = "paid";
       else if (codeHash && BIZ[codeHash]) {   // shop plan: precise AI up to the month's number, then the standard AI (never stops)
-        const r = await bizTurn_(env, ctx, codeHash, PLANS[BIZ[codeHash]] || 0);
+        const b = bizPlan_(BIZ[codeHash]);
+        const open = !b.until || day_() <= b.until;   // a trial past its last day: standard AI only
+        const r = open ? await bizTurn_(env, ctx, codeHash, PLANS[b.plan] || 0, b.plan) : { ok: false };
         if (r.ok) tier = "paid";
       }
       else if (codeHash && STAFF_HASHES.has(codeHash) && await underLimit_(env, "staff_", STAFF_DAILY_LIMIT)) tier = "paid";
