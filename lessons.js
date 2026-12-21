@@ -40,7 +40,7 @@ export const LESSONS = [
       ja: { ja: "日本語は相手によって言葉を変えます。「ありがとう」は友だちに、お店やお客さんには「ありがとうございます」。", en: "Japanese changes with who you talk to: \"arigatō\" for friends, \"arigatō gozaimasu\" for customers and strangers." },
       en: { ja: "英語は「Hi」でも失礼になりません。お店では「Hi! How are you?」とよく言います。", en: "\"Hi\" is fine almost everywhere. In shops you'll often hear \"Hi! How are you?\"" },
       ru: { ja: "「Здравствуйте」は丁寧な形。友だちには短く「Привет（プリヴェット）」。", en: "\"Zdravstvuyte\" is polite. With friends just say \"Privet\"." },
-      ka: { ja: "「ガマルジョバ」は「勝利」という言葉から来ています。返事は「ガゲマルジョス」（あなたにも勝利を）。", en: "\"Gamarjoba\" comes from the word for victory. The reply is \"gagimarjos\" — victory to you too." },
+      ka: { ja: "「ガマルジョバ」は「勝利」という言葉から来ています。返事は「ガギマルジョス」（あなたにも勝利を）。", en: "\"Gamarjoba\" comes from the word for victory. The reply is \"gagimarjos\" — victory to you too." },
     },
     homework: { ja: "今日会った人3人に、学んだ言葉で「こんにちは」と「ありがとう」を言う", en: "Say hello and thank you in the new language to three people today" },
   },

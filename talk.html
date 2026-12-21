@@ -84,7 +84,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <div class="lang"><span id="themLabel"></span><button class="gbtn" id="themG" aria-label="voice"></button></div>
   <div class="said" id="themSaid"><div class="big wait" id="themBig"></div><div class="rom" id="themRom"></div><div class="small" id="themSmall"></div></div>
   <div class="typerow" id="themType"><input id="themInput" enterkeyhint="send"><button id="themSend">OK</button></div>
-  <div class="ctrl"><button class="mic" id="themMic"></button><button class="icon" id="themKb" aria-label="keyboard">⌨</button><button class="icon" id="themQ" aria-label="?">？</button><button class="icon" id="themRe" aria-label="replay">🔊</button></div>
+  <div class="ctrl"><button class="mic" id="themMic"></button><button class="icon" id="themKb" aria-label="keyboard">⌨</button><button class="icon" id="themQ" aria-label="question" title="Make it a question">？</button><button class="icon" id="themRe" aria-label="replay">🔊</button></div>
 </section>
 
 <div class="bar">
@@ -103,7 +103,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </div>
 
 <section class="half me" id="meHalf">
-  <div class="ctrl"><button class="mic" id="meMic"></button><button class="icon" id="meKb" aria-label="キーボード">⌨</button><button class="icon" id="meQ" aria-label="?">？</button><button class="icon" id="meRe" aria-label="もう一度読む">🔊</button></div>
+  <div class="ctrl"><button class="mic" id="meMic"></button><button class="icon" id="meKb" aria-label="キーボード">⌨</button><button class="icon" id="meQ" aria-label="疑問文にする" title="疑問文にして訳し直す">？</button><button class="icon" id="meRe" aria-label="もう一度読む">🔊</button></div>
   <div class="typerow" id="meType"><input id="meInput" enterkeyhint="send" placeholder="文字で入力"><button id="meSend">訳す</button></div>
   <div class="said" id="meSaid"><div class="big wait" id="meBig"></div><div class="rom" id="meRom"></div><div class="small" id="meSmall"></div></div>
   <div class="lang"><span id="meLabel"></span><button class="gbtn" id="meG" aria-label="声"></button></div>
@@ -582,6 +582,9 @@ async function aiTranslate(text, from, to, draft, voice, plain) {
 // ---------- Conversation log: everything said and its translation, kept on this phone ----------
 let convo = (() => { try { return JSON.parse(localStorage.getItem("talk4-log") || "[]"); } catch { return []; } })();
 function logIt(from, text, to, tr) {
+  // the same sentence translated again (language changed or sides swapped) replaces its entry instead of adding a copy
+  const i = convo.findIndex(e => Date.now() - e.t < 10 * 60000 && ((e.from === from && e.text === text) || (e.text === tr && e.tr === text)));
+  if (i >= 0) convo.splice(i, 1);
   convo.unshift({ t: Date.now(), from, text, to, tr }); convo = convo.slice(0, 200);
   try { localStorage.setItem("talk4-log", JSON.stringify(convo)); } catch {}
 }
@@ -617,7 +620,7 @@ const paintAiAll = () => { $("aiAllBtn").textContent = (UIL ? "🎧 AI " : "🎧
 paintAiAll();
 $("aiAllBtn").onclick = () => { aiAll = !aiAll; try { localStorage.setItem("t4-aiall2", aiAll ? "1" : "0"); } catch {} paintAiAll();
   st(aiAll ? "🎧 AIが声を直接聞きます（名前・聞き取りにくい言葉に強い。1秒ほど遅くなります）" : "📱 スマホの音声入力に戻しました（速い）"); };
-$("nmBtn").onclick = () => { $("nm").hidden = false; nmPaint(); $("nmIn").focus(); };
+$("nmBtn").onclick = () => { $("nm").hidden = false; nmPaint(); };   // no keyboard at once, so the explanation can be read first
 $("nmClose").onclick = () => { $("nm").hidden = true; };
 const nmAdd = async () => {
   const v = $("nmIn").value.trim(); if (!v) return;

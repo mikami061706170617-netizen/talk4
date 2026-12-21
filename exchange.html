@@ -74,18 +74,18 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .card .q{font-size:clamp(28px,6.5vw,56px);font-weight:700;line-height:1.25;overflow-wrap:anywhere;text-wrap:balance}
 .card .r{font-size:clamp(16px,3vw,24px);color:var(--gold);overflow-wrap:anywhere}
 .card .m{font-size:clamp(15px,2.4vw,20px);color:var(--muted);overflow-wrap:anywhere}
-.card .help{font-size:14px;color:#c9c1b3;border-top:1px dashed var(--line);padding-top:10px;line-height:1.6}
+.card .help{font-size:14px;color:#5f7374;border-top:1px dashed var(--line);padding-top:10px;line-height:1.6}
 .stars{font-size:28px;color:var(--gold);letter-spacing:4px;min-height:34px}
-.stars .off{color:#3d3830}
+.stars .off{color:#cfe3e1}
 .heard{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
-.answer{background:#141c24;border:1px solid #2f4a63;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;text-align:left}
+.answer{background:#eef5fb;border:1px solid #b9d3ea;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;text-align:left}
 .answer .t{font-size:18px;font-weight:700;overflow-wrap:anywhere}
-.answer .x{font-size:15px;color:#8cc4f2;overflow-wrap:anywhere}
+.answer .x{font-size:15px;color:#2c6aa0;overflow-wrap:anywhere}
 .steps{display:flex;gap:6px;justify-content:center;font-size:13px;color:var(--muted)}
 .steps span{padding:4px 10px;border:1px solid var(--line);border-radius:999px}
 .steps span.on{border-color:var(--gold);color:var(--gold)}
 .steps span.ok{color:var(--ok);border-color:var(--ok)}
-.judge{background:#16201a;border:1px solid #2e5a3c;border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.judge{background:#eef8f1;border:1px solid #b5dcc1;border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px}
 .judge .big{font-size:18px;font-weight:700}
 .kw{display:flex;flex-wrap:wrap;gap:6px}
 .kw button{border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:999px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}
@@ -631,7 +631,9 @@ async function sessionView() {
     if (alts[0]) { const t = await translate(alts[0], a.native, lang); S.answer = { text: t.text, tr: alts[0], helped: true }; say(t.text, lang); sessionView(); }
   };
   const next = () => {
-    if (S.score) { S.stars[a.i] += starsFor(S.score.s); }
+    // count the stars the player saw: the AI's mark for the answer, or the pronunciation mark when there was no AI mark
+    const J = S.judge, js = J && J.score != null ? (J.score >= 80 ? 3 : J.score >= 50 ? 2 : J.score >= 20 ? 1 : 0) : null;
+    if (js != null || S.score) S.stars[a.i] += Math.max(js ?? 0, S.score ? starsFor(S.score.s) : 0);
     S.count[a.i]++; S.k++; S.score = null; S.answer = null; S.judge = null; sessionView();
   };
   const rows = [
