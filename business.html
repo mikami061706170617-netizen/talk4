@@ -6,7 +6,7 @@
 <title>Talk4 窓口モード｜ホテル・飲食店・受付の多言語通訳</title>
 <meta name="description" content="受付に置くだけの通訳。話すとお客さまの言葉に訳して大きく表示・読み上げ。27言語を自動で聞き分け。いまあるタブレットで使えます。">
 <meta name="theme-color" content="#1f2d29">
-<meta property="og:image" content="media/biz/store.jpg">
+<meta property="og:image" content="media/biz/oldtown.jpg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+JP:wght@400;600&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Sans:wght@300;400;500;700&display=swap">
 <style>
@@ -35,7 +35,7 @@ section{padding:96px 0}
 .bar a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.6);padding-bottom:2px}
 
 .hero{position:relative;min-height:100vh;min-height:100svh;color:#fff;display:flex;align-items:center;overflow:hidden}
-.hero .bg{position:absolute;inset:0;background:url(media/biz/store.jpg) center/cover;transform:scale(1.04)}
+.hero .bg{position:absolute;inset:0;background:url(media/biz/oldtown.jpg) center 45%/cover;transform:scale(1.04)}
 .hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(18,30,26,.92) 0%,rgba(18,30,26,.78) 45%,rgba(18,30,26,.35) 100%)}
 .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-top:90px;padding-bottom:70px;width:100%}
 .hero .eyebrow{color:var(--sage)}
@@ -79,7 +79,7 @@ section{padding:96px 0}
 .feat b{display:block;font:600 18px/1.6 "Noto Serif JP",serif;color:var(--green);margin:12px 0 8px;letter-spacing:.04em}
 .feat p{margin:0;font-size:15px;color:#47524d}
 
-.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .scene{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/4;color:#fff}
 .scene img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .scene:hover img{transform:scale(1.05)}
@@ -138,7 +138,7 @@ summary:before{content:"Q.";color:var(--green);margin-right:10px;font-family:"Co
 details p{margin:10px 0 0}
 
 .final{position:relative;color:#fff;text-align:center;padding:130px 22px;overflow:hidden}
-.final .bg{position:absolute;inset:0;background:url(media/biz/oldtown.jpg) center 60%/cover}
+.final .bg{position:absolute;inset:0;background:url(media/biz/terrace-night.jpg) center 70%/cover}
 .final:before{content:"";position:absolute;inset:0;z-index:1;background:rgba(18,30,26,.72)}
 .final .in{position:relative;z-index:2}
 .final h2{font-size:clamp(24px,4vw,38px)}
@@ -157,7 +157,7 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
   .split,.more,.story{grid-template-columns:1fr;gap:34px}
   .split .photo{aspect-ratio:4/5;max-height:520px}
   .feat{grid-template-columns:1fr}
-  .scenes{grid-template-columns:1fr 1fr}
+  .scenes{grid-template-columns:1fr}.scene{aspect-ratio:16/10}
   .steps{grid-template-columns:1fr 1fr}
   .collage{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
   .band .in{padding:40px 26px}
@@ -275,8 +275,7 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
     <div class="scenes rv" style="margin-top:40px">
       <div class="scene"><img src="media/biz/terrace.jpg" alt="" loading="lazy"><span lang="ja">ホテル・ゲストハウスのフロント</span><span lang="en">Hotel and guesthouse front desks</span></div>
       <div class="scene"><img src="media/biz/inside.jpg" alt="" loading="lazy"><span lang="ja">飲食店のレジ・注文・案内</span><span lang="en">Restaurant counters and ordering</span></div>
-      <div class="scene"><img src="media/biz/oldtown.jpg" alt="" loading="lazy"><span lang="ja">観光案内所・ツアーの受付</span><span lang="en">Tourist info and tour desks</span></div>
-      <div class="scene"><img src="media/biz/store.jpg" alt="" loading="lazy"><span lang="ja">お店・施設の受付窓口</span><span lang="en">Any reception desk</span></div>
+      <div class="scene"><img src="media/biz/river.jpg" alt="" loading="lazy"><span lang="ja">観光案内所・ツアーの受付</span><span lang="en">Tourist info and tour desks</span></div>
     </div>
   </div>
 </section>
@@ -474,7 +473,8 @@ let en = q !== "ja"; setLang(en);
 document.getElementById("tg").onclick = e => { e.preventDefault(); en = !en; setLang(en); };
 // fade sections in as they scroll into view
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("on"); io.unobserve(x.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
-for (const el of document.querySelectorAll(".rv")) io ? io.observe(el) : el.classList.add("on");
+const all = !io || new URLSearchParams(location.search).has("all");
+for (const el of document.querySelectorAll(".rv")) all ? el.classList.add("on") : io.observe(el);
 </script>
 </body>
 </html>
