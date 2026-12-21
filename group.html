@@ -221,7 +221,9 @@ async function translateRaw(text, from, to) {
     if (out) return { text: out, rom: romFor(out, to, romRow[2]), srcRom: romFor(text, from, romRow[3]) };
   } catch {}
   const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sl}|${tl}`);
-  const j = await r.json(); const out = j.responseData.translatedText;
+  const j = await r.json(); const out = j.responseData?.translatedText;
+  // the free backup answers with a warning in place of a translation when its daily limit is used up
+  if (j.responseStatus != 200 || !out || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(out)) throw new Error("backup translator unavailable");
   return { text: out, rom: romFor(out, to), srcRom: romFor(text, from) };
 }
 
@@ -469,8 +471,8 @@ $("kbBtn").onclick = () => { $("typer").hidden = !$("typer").hidden; if (!$("typ
 /* ---------- Counter mode (窓口モード) ---------- */
 // Staff = the first person in the setup. Visitor = the other language (follows whoever spoke last, so one device can serve any visitor).
 let counter = false; try { counter = sessionStorage.getItem("t4-counter") === "1" || /(^#|&)counter\b/.test(location.hash); } catch {}
-const CT = { ja: { staff: "スタッフ", visitor: "お客さま", empty: "ボタンを押して聞き取りを始めてください。話すと、お客さまの言葉に訳して表示します。", on: "🪟 窓口モード ON", hear: "聞こえた言葉" },
-             en: { staff: "Staff", visitor: "Visitor", empty: "Press start to listen. Speech is translated and shown here.", on: "🪟 Counter mode ON", hear: "Heard" } };
+const CT = { ja: { staff: "スタッフ", visitor: "お客さま", empty: "下の「🎙 置いておくだけ通訳」を押すと聞き取りが始まります。話すと、お客さまの言葉に訳して表示します。", emptyNoAi: "下の自分のボタンを押して話すと、お客さまの言葉に訳して表示します。", on: "🪟 窓口モード ON", hear: "聞こえた言葉" },
+             en: { staff: "Staff", visitor: "Visitor", empty: "Press \"🎙 Hands-free\" below to start listening. Speech is translated and shown here.", emptyNoAi: "Press your button below and speak. It is translated and shown here.", on: "🪟 Counter mode ON", hear: "Heard" } };
 function counterLangs() {
   const staff = people[0].lang;
   const lastV = [...log].reverse().find(m => m.lang !== staff);
@@ -486,12 +488,14 @@ function paneText(m, lang) {
 function paintCounter() {
   document.body.classList.toggle("counter", counter);
   $("cntBtn").style.background = counter ? "var(--gold)" : ""; $("cntBtn").style.color = counter ? "#ffffff" : "";
+  $("people").style.display = counter && !AI.proxy ? "flex" : "";   // without the AI helper the person buttons are the only way to start
+  if (counter && AI.proxy && !handsFree) $("autoBtn").hidden = false;
   if (!counter) return;
   const c = CT[uiLang], { staff, visitor } = counterLangs(), last = log[log.length - 1];
   for (const [id, lang, who] of [["cV", visitor, c.visitor], ["cS", staff, c.staff]]) {
     const box = $(id), t = paneText(last, lang); box.replaceChildren(); box.classList.toggle("empty", !t);
     const l = document.createElement("div"); l.className = "cl"; l.textContent = `${who} · ${LANG[lang].name}`;
-    const x = document.createElement("div"); x.className = "ct"; x.lang = lang; x.textContent = t ? t.text : (id === "cS" ? c.empty : "…");
+    const x = document.createElement("div"); x.className = "ct"; x.lang = lang; x.textContent = t ? t.text : (id === "cS" ? (AI.proxy ? c.empty : c.emptyNoAi || c.empty) : "…");
     box.append(l, x);
     if (t?.rom) { const r = document.createElement("div"); r.className = "cr"; r.textContent = t.rom; box.append(r); }
     if (t && !t.orig && last.text) { const s2 = document.createElement("div"); s2.className = "cs"; s2.textContent = `${c.hear}: ${last.text}`; if (id === "cS") box.append(s2); }
@@ -659,7 +663,7 @@ async function detectAndTranslate(text) {
   if (counter && lang && lang !== people[0].lang) { people[1] = { ...(people[1] || { name: "" }), lang }; save(); }
   const i = people.findIndex(p => p.lang === lang);
   if (!lang) lang = people[0].lang;
-  addUtterance(text, lang, i >= 0 ? label(people[i], i) : "?", i >= 0 ? COLORS[i] : "var(--muted)", true);
+  addUtterance(text, lang, i >= 0 ? label(people[i], i) : (LANG[lang]?.name || "?"), i >= 0 ? COLORS[i] : "var(--muted)", true);
 }
 $("tsend").onclick = () => { unlockAudio(); const v = $("tin").value; $("tin").value = ""; if (v.trim()) detectAndTranslate(v); };
 $("tin").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) $("tsend").click(); });
@@ -774,7 +778,7 @@ function holdTimer() {   // someone is talking right now: give them time; otherw
     const h = held; held = null; queue = queue.then(() => publish(h.out)); }, 4000);
 }
 const publish = out => { const i = people.findIndex(p => p.lang === out.lang);
-  return addUtterance(out.text, out.lang, i >= 0 ? label(people[i], i) : "?", i >= 0 ? COLORS[i] : "var(--muted)", true, out); };
+  return addUtterance(out.text, out.lang, i >= 0 ? label(people[i], i) : (LANG[out.lang]?.name || "?"), i >= 0 ? COLORS[i] : "var(--muted)", true, out); };
 async function sendClip(clip, rate) {
   let audio = clip, before = "";
   if (held) { clearTimeout(held.timer); audio = held.clip.concat(clip); before = held.out.text; held = null; }
@@ -834,7 +838,7 @@ async function liveCheck(c, clip, langs) {
     const out = await aiHear(toWav(clip, Live.rate));
     if (!out?.text || !LANG[out.lang] || !langs.includes(out.lang)) return;
     c.checked = true; c.text = out.text; c.lang = out.lang;
-    const i = people.findIndex(p => p.lang === out.lang); c.who = (i >= 0 ? label(people[i], i) : "?") + " ✓"; c.color = i >= 0 ? COLORS[i] : c.color;
+    const i = people.findIndex(p => p.lang === out.lang); c.who = (i >= 0 ? label(people[i], i) : (LANG[out.lang]?.name || "?")) + " ✓"; c.color = i >= 0 ? COLORS[i] : c.color;
     c.out = langs.filter(l => l !== out.lang).map(l => ({ lang: l, text: out.tr?.[l] ? Names.postNames(restore(protect(out.tr[l]), l), l) : (c.out.find(o => o.lang === l)?.text ?? null), rom: "" }));
     c.out.forEach(t => { if (t.text) t.rom = romFor(t.text, t.lang); });
     paintLog();
@@ -887,7 +891,7 @@ async function liveConnect(passP) {
       if (sc.inputTranscription?.text) { c.raw = (c.raw || "") + sc.inputTranscription.text; c.text = noNoise(c.raw); }
       if (sc.outputTranscription?.text) { c.rawOut = (c.rawOut || "") + sc.outputTranscription.text; c.outText = noNoise(c.rawOut); }
       c.lang = scriptLang(c.text, langs); const i = people.findIndex(p => p.lang === c.lang);
-      c.who = i >= 0 ? label(people[i], i) : "?"; c.color = i >= 0 ? COLORS[i] : "var(--muted)";
+      c.who = i >= 0 ? label(people[i], i) : (LANG[c.lang]?.name || "?"); c.color = i >= 0 ? COLORS[i] : "var(--muted)";
       const others = langs.filter(l => l !== c.lang), spoken = others.length === 1 ? others[0] : liveRoute()[c.lang];
       const keep = Object.fromEntries((c.out || []).map(o => [o.lang, o]));
       c.out = [{ lang: spoken, text: (c.outText || "").trim() || null, rom: "" }, ...others.filter(l => l !== spoken).map(l => keep[l] || { lang: l, text: null, rom: "" })];
@@ -989,7 +993,7 @@ Live.start = async () => {
         if (!Live.on || !out?.text || !LANG[out.lang] || Live.gotAt > v) { if (Live.on) st(ui.listening); return; }
         const i = people.findIndex(p => p.lang === out.lang);
         Live.mute = true;
-        try { await addUtterance(out.text, out.lang, (i >= 0 ? label(people[i], i) : "?") + " ✓", i >= 0 ? COLORS[i] : "var(--muted)", true, out); }
+        try { await addUtterance(out.text, out.lang, (i >= 0 ? label(people[i], i) : (LANG[out.lang]?.name || "?")) + " ✓", i >= 0 ? COLORS[i] : "var(--muted)", true, out); }
         finally { Live.mute = false; Live.lastVoice = 0; if (Live.on) st(ui.listening); }
       }).catch(() => { if (Live.on) st(ui.listening); });
     }

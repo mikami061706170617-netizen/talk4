@@ -23,7 +23,7 @@ h1{font-size:17px;margin:0;letter-spacing:.04em;white-space:nowrap}h1 b{color:va
 .langs label{display:block;font-size:11px;color:var(--muted);margin:0 0 2px 4px}
 select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 8px;font-size:16px}
 #swap{background:none;border:0;font-size:20px;padding:14px 4px 0}
-#main{flex:1;min-height:0;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:#141211;padding:8px}
+#main{flex:1;min-height:0;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px}
 .empty{color:var(--muted);text-align:center;padding:26px 12px;line-height:1.8;font-size:15px}
 .m{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-left:5px solid var(--gold)}
 .m.you{border-left-color:var(--blue)}
@@ -32,10 +32,10 @@ select{width:100%;background:var(--card);border:1px solid var(--line);border-rad
 .m .tr{font-size:calc(25px*var(--z,1));font-weight:700;line-height:1.35;word-break:break-word}
 .m .rom{font-size:calc(14px*var(--z,1));color:var(--gold);margin-top:2px}
 .m .back{font-size:calc(14px*var(--z,1));color:var(--muted);margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);line-height:1.5}
-.m .back.warn{color:#ffb86b}
+.m .back.warn{color:#b0620e}
 .m .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.m .acts button{background:#26231f;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:14px;white-space:nowrap}
-.m .num{font-size:calc(14px*var(--z,1));color:#ffb86b;margin-top:6px}
+.m .acts button{background:#e6f6f4;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:14px;white-space:nowrap}
+.m .num{font-size:calc(14px*var(--z,1));color:#b0620e;margin-top:6px}
 #show{position:fixed;inset:0;background:#fff;color:#111;z-index:30;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}
 #show.open{display:flex}
 #show .big{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.3;word-break:break-word;overflow-y:auto}
@@ -45,7 +45,7 @@ select{width:100%;background:var(--card);border:1px solid var(--line);border-rad
 .item{display:flex;width:100%;text-align:left;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;margin-bottom:6px;font-size:17px}
 .item small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .dg{background:var(--card);border-radius:10px;padding:9px 11px;margin-bottom:5px;font-size:15px;line-height:1.5}
-.dg.ng{border-left:4px solid var(--red)}.dg.ok{border-left:4px solid var(--ok)}.dg.wn{border-left:4px solid #ffb86b}
+.dg.ng{border-left:4px solid var(--red)}.dg.ok{border-left:4px solid var(--ok)}.dg.wn{border-left:4px solid #e0973a}
 .favrow{display:flex;gap:6px;align-items:stretch}.favrow .ph{flex:1}.favrow .x{flex:none;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px;padding:0 12px;color:var(--muted)}
 textarea.out{width:100%;height:42dvh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:15px}
 .badge{font-size:11px;border:1px solid var(--ok);color:var(--ok);border-radius:6px;padding:0 5px}
@@ -328,7 +328,7 @@ function paint() {
   if (S.scene === "class") return paintClass();
   if (S.scene === "tx") return paintTx();
   const box = $("main"); box.replaceChildren();
-  if (!S.log.length) { box.append(h("div", { class: "empty" }, "下の黄色いボタンを押して日本語で話すと、相手の言葉に訳して読み上げます。", h("br"), "相手には青いボタンを押して話してもらってください。", h("br"), "「📋 定型文」には、確認済みの正しい訳が入っています。", h("br"), "訳した文は「👁 大きく見せる」で相手に見せたり、「⭐ 保存」で自分の定型文にできます。")); return; }
+  if (!S.log.length) { box.append(h("div", { class: "empty" }, "下の緑色のボタンを押して日本語で話すと、相手の言葉に訳して読み上げます。", h("br"), "相手には青いボタンを押して話してもらってください。", h("br"), "「📋 定型文」には、確認済みの正しい訳が入っています。", h("br"), "訳した文は「👁 大きく見せる」で相手に見せたり、「⭐ 保存」で自分の定型文にできます。")); return; }
   for (const m of S.log) {
     const warn = m.mine && m.back && m.sim < 0.29; const last = m === S.log[S.log.length - 1];
     box.append(h("div", { class: "m" + (m.mine ? "" : " you") },

@@ -78,6 +78,7 @@ const LANG = {
   ko:{name:"한국어", g:"ko", sr:"ko-KR", tts:null,                    talk:"🎤 눌러서 말하기", wait:"번역이 여기에 나옵니다", hold:"듣고 있어요…"},
   zh:{name:"中文",   g:"zh-CN", sr:"zh-CN", tts:"zh_CN-huayan-medium", talk:"🎤 点击说话", wait:"翻译会显示在这里", hold:"正在听…"},
 };
+const JA_NAME = { ja: "日本語", en: "英語", ka: "ジョージア語", ru: "ロシア語", ko: "韓国語", zh: "中国語" };
 const $ = id => document.getElementById(id);
 const st = t => { $("status").textContent = t; };
 
@@ -138,7 +139,9 @@ async function translateRaw(text, from, to) {
     if (out) return { text: out, rom: romFor(out, to, romRow[2]), srcRom: romFor(text, from, romRow[3]) };
   } catch {}
   const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sl}|${tl}`);
-  const j = await r.json(); const out = j.responseData.translatedText;
+  const j = await r.json(); const out = j.responseData?.translatedText;
+  // the free backup answers with a warning in place of a translation when its daily limit is used up
+  if (j.responseStatus != 200 || !out || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(out)) throw new Error("backup translator unavailable");
   return { text: out, rom: romFor(out, to), srcRom: romFor(text, from) };
 }
 
@@ -441,7 +444,7 @@ $("mic").onclick = async () => {
 };
 function list() {
   $("count").textContent = (words.length ? `${words.length}  ` : "") + streakText(); const box = $("list"); box.innerHTML = "";
-  if (!words.length) { box.append(h("p", { class: "lead" }, T("まだありません。訳の下の ⭐ を押すとここに入ります。", "Nothing yet. Tap ⭐ under a translation to keep it here."))); return; }
+  if (!words.length) { $("quiz").hidden = true; $("quiz").innerHTML = ""; box.append(h("p", { class: "lead" }, T("まだありません。訳の下の ⭐ を押すとここに入ります。", "Nothing yet. Tap ⭐ under a translation to keep it here."))); return; }
   words.forEach((w, i) => {
     const play = h("button", { "aria-label": "play" }, "🔊"); play.onclick = () => { unlockAudio(); say(w.t, w.lang); };
     const del = h("button", { "aria-label": "delete" }, "✕"); del.onclick = () => { words.splice(i, 1); keep("t4w-words", words); list(); };
@@ -474,7 +477,7 @@ function card() {
   good.onclick = () => { practised(); w.n++; keep("t4w-words", words); qi++; card(); };
   bad.onclick = () => { practised(); w.n = Math.max(0, w.n - 1); keep("t4w-words", words); words.splice(qi % words.length, 1); words.splice(Math.min(words.length, (qi % (words.length + 1)) + 2), 0, w); qi++; card(); };
   $("count").textContent = (words.length ? words.length + "  " : "") + streakText();
-  Q.append(h("div", { class: "lead" }, `${(qi % words.length) + 1} / ${words.length} · ` + T(`${LANG[w.lang].name}で言うと？`, `Say it in ${LANG[w.lang].name}`)), h("div", { class: "q" }, w.a), ans, h("div", { class: "row", style: "justify-content:center" }, show, good, bad));
+  Q.append(h("div", { class: "lead" }, `${(qi % words.length) + 1} / ${words.length} · ` + T(`${JA_NAME[w.lang] || LANG[w.lang].name}で言うと？`, `Say it in ${LANG[w.lang].name}`)), h("div", { class: "q" }, w.a), ans, h("div", { class: "row", style: "justify-content:center" }, show, good, bad));
 }
 
 /* ---------- Word packs ---------- */
