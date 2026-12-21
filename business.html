@@ -170,6 +170,34 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
   .tbl td:nth-child(3){margin-top:6px;color:#47524d}
 }
 @media (max-width:480px){.steps{grid-template-columns:1fr}.facts{gap:18px}.facts b{font-size:26px}}
+
+/* pricing explained */
+.q3{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 34px}
+.q3 span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 18px;font-size:14px;font-weight:500}
+.q3 b{color:var(--green);margin-right:6px}
+.step-h{display:flex;align-items:baseline;gap:12px;margin:46px 0 8px}
+.step-h i{font:600 34px/1 "Cormorant Garamond",serif;color:var(--sage);font-style:normal}
+.step-h h3{margin:0;font-size:21px;font-weight:600}
+.step-p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.pc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pc>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;display:flex;flex-direction:column;gap:6px;position:relative}
+.pc>div.pick{border:2px solid var(--green);background:#f3f7f2}
+.pc .nm{font-weight:600;font-size:16px}
+.pc .pr{font:600 34px/1.1 "Noto Sans",sans-serif;color:var(--deep)}.pc .pr small{font-size:13px;font-weight:400;color:var(--muted);margin-left:3px}
+.pc .who{font-size:13px;color:var(--green);font-weight:500;line-height:1.6}
+.pc .day{font-size:13px;background:var(--mist);border-radius:10px;padding:6px 10px;line-height:1.6}
+.pc ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.7}
+.pc .tag{position:absolute;top:-11px;left:16px;margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;font-size:14px;line-height:1.85;margin-top:14px}
+.box b{color:var(--green)}
+.exs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.exs>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.exs h4{margin:0 0 8px;font-size:16px;font-weight:600}
+.exs .ln{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-bottom:1px dashed var(--line);padding:5px 0}
+.exs .tot{display:flex;justify-content:space-between;gap:10px;font-weight:600;padding-top:8px;font-size:15px}
+.exs .tot b{color:var(--green)}
+@media (max-width:1000px){.pc{grid-template-columns:repeat(2,minmax(0,1fr))}.exs{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.pc{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -332,27 +360,27 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
       <div class="eyebrow">Pricing</div>
       <h2 lang="ja">料金</h2>
       <h2 lang="en">Pricing</h2>
-      <p class="sub" lang="ja">1窓口（1台）あたりの月額です。</p>
-      <p class="sub" lang="en">Per counter (one device), per month.</p>
+      <p class="sub" lang="ja">かかるのは「毎月の使用料」と、必要なときだけ「最初の機材代」の2つです。<br>次の3つを順番に決めれば、金額が分かります。</p>
+      <p class="sub" lang="en">You pay a monthly fee, plus hardware once if you need it.<br>Answer three questions and you know the price.</p>
     </div>
-    <div class="tbl rv"><table>
-      <tr><th><span lang="ja">プラン</span><span lang="en">Plan</span></th><th><span lang="ja">月額</span><span lang="en">Monthly</span></th><th><span lang="ja">内容</span><span lang="en">What you get</span></th></tr>
-      <tr><td><span lang="ja">無料</span><span lang="en">Free</span></td><td>₾0</td><td><span lang="ja">窓口モードを含む全機能（標準AI）。静かな場所で、まず試すために。</span><span lang="en">Every feature including Counter Mode (standard AI). For quiet places and first tries.</span></td></tr>
-      <tr><td><span lang="ja">お試し</span><span lang="en">Trial</span></td><td><span lang="ja">₾0（7日間）</span><span lang="en">₾0 (7 days)</span></td><td><span lang="ja">高精度AIを100回まで。そのあとも標準AIで使えます。</span><span lang="en">Up to 100 precise-AI turns, then the standard AI.</span></td></tr>
-      <tr><td><span lang="ja">ライト</span><span lang="en">Light</span></td><td>₾49</td><td><span lang="ja">高精度AI 月1,000回（1日約30回）。小さな宿・カフェ向け。</span><span lang="en">1,000 precise-AI turns a month (about 30 a day). Small hotels and cafés.</span></td></tr>
-      <tr class="pick"><td><span lang="ja">スタンダード</span><span lang="en">Standard</span><span class="tag" lang="ja">おすすめ</span><span class="tag" lang="en">RECOMMENDED</span></td><td>₾99</td><td><span lang="ja">高精度AI 月3,500回（1日約115回）。ホテルのフロント・忙しいレストラン向け。</span><span lang="en">3,500 precise-AI turns a month (about 115 a day). Hotel front desks, busy restaurants.</span></td></tr>
-      <tr><td><span lang="ja">プレミアム</span><span lang="en">Premium</span></td><td>₾199</td><td><span lang="ja">高精度AI 月6,000回＋QR注文・オンライン決済・HACCPの記録・勤怠とシフト。飲食店向け。</span><span lang="en">6,000 precise-AI turns a month, plus QR ordering, online payment, HACCP records, attendance and shifts. For restaurants.</span></td></tr>
-    </table></div>
-    <p class="note" lang="ja">高精度AIは、店のざわざわの中でも聞き取れるAIです。決まった回数を超えても止まらず、標準AIに切り替わって使い続けられます。日本のお店は円でご案内します。</p>
-    <p class="note" lang="en">The precise AI hears well even in a noisy room. Past the monthly number it never stops: it switches to the standard AI and keeps working.</p>
+    <div class="q3 rv"><span><b>1</b><span lang="ja">1日に何回くらい話す？</span><span lang="en">How much do you talk a day?</span></span><span><b>2</b><span lang="ja">タブレットはある？</span><span lang="en">Do you have a tablet?</span></span><span><b>3</b><span lang="ja">合計はいくら？</span><span lang="en">What is the total?</span></span></div>
 
-    <div class="center rv" style="margin-top:70px">
-      <div class="eyebrow">Hardware</div>
-      <h2 lang="ja">機材（マイク・タブレット）</h2>
-      <h2 lang="en">Hardware (microphone, tablet)</h2>
-      <p class="sub" lang="ja">お店にあるタブレット・スマホでそのまま使えます。機材代は月額とは別です。</p>
-      <p class="sub" lang="en">Use the tablet or phone you already have. Hardware is paid separately from the plan.</p>
+    <div class="step-h rv"><i>1</i><h3><span lang="ja">毎月の使用料（プラン）を選ぶ</span><span lang="en">Pick a monthly plan</span></h3></div>
+    <p class="step-p rv" lang="ja">「1回」＝お客さまかスタッフが1回話して、それを訳すこと。1日に何回くらい話すかで選びます。1窓口（1台）あたりの金額です。</p>
+    <p class="step-p rv" lang="en">One turn = a guest or staff member says something once and it is translated. Pick by how many turns a day. Prices are per counter (one device).</p>
+    <div class="pc rv">
+      <div><div class="nm"><span lang="ja">無料</span><span lang="en">Free</span></div><div class="pr">₾0</div><div class="who"><span lang="ja">まず試したいお店・静かな場所</span><span lang="en">Trying it out, quiet places</span></div><div class="day"><span lang="ja">回数の上限なし（標準AI）</span><span lang="en">No limit (standard AI)</span></div><ul><li><span lang="ja">窓口モードを含む全機能</span><span lang="en">Every feature incl. Counter Mode</span></li><li><span lang="ja">標準AIで通訳</span><span lang="en">Translated by the standard AI</span></li></ul></div>
+      <div><div class="nm"><span lang="ja">お試し</span><span lang="en">Trial</span></div><div class="pr">₾0<small><span lang="ja">7日間</span><span lang="en">7 days</span></small></div><div class="who"><span lang="ja">買う前に本番で試したいお店</span><span lang="en">Try it for real before you buy</span></div><div class="day"><span lang="ja">高精度AIを7日で100回まで</span><span lang="en">100 precise-AI turns over 7 days</span></div><ul><li><span lang="ja">高精度AI 100回</span><span lang="en">100 precise-AI turns</span></li><li><span lang="ja">使い切ったら標準AIで続く</span><span lang="en">Then the standard AI keeps going</span></li></ul></div>
+      <div><div class="nm"><span lang="ja">ライト</span><span lang="en">Light</span></div><div class="pr">₾49<small><span lang="ja">／月</span><span lang="en">/ month</span></small></div><div class="who"><span lang="ja">小さな宿・カフェ</span><span lang="en">Small hotels and cafés</span></div><div class="day"><span lang="ja">1日30回くらいまで</span><span lang="en">About 30 a day</span></div><ul><li><span lang="ja">高精度AI 月1,000回</span><span lang="en">1,000 precise-AI turns a month</span></li></ul></div>
+      <div class="pick"><span class="tag" lang="ja">おすすめ</span><span class="tag" lang="en">RECOMMENDED</span><div class="nm"><span lang="ja">スタンダード</span><span lang="en">Standard</span></div><div class="pr">₾99<small><span lang="ja">／月</span><span lang="en">/ month</span></small></div><div class="who"><span lang="ja">ホテルのフロント・忙しいレストラン</span><span lang="en">Hotel front desks, busy restaurants</span></div><div class="day"><span lang="ja">1日115回くらいまで</span><span lang="en">About 115 a day</span></div><ul><li><span lang="ja">高精度AI 月3,500回</span><span lang="en">3,500 precise-AI turns a month</span></li></ul></div>
+      <div><div class="nm"><span lang="ja">プレミアム</span><span lang="en">Premium</span></div><div class="pr">₾199<small><span lang="ja">／月</span><span lang="en">/ month</span></small></div><div class="who"><span lang="ja">飲食店（お店の仕組みも一緒に）</span><span lang="en">Restaurants (with shop tools)</span></div><div class="day"><span lang="ja">1日200回くらいまで</span><span lang="en">About 200 a day</span></div><ul><li><span lang="ja">高精度AI 月6,000回</span><span lang="en">6,000 precise-AI turns a month</span></li><li><span lang="ja">QR注文・オンライン決済</span><span lang="en">QR ordering, online payment</span></li><li><span lang="ja">HACCPの記録</span><span lang="en">HACCP records</span></li><li><span lang="ja">勤怠とシフト</span><span lang="en">Attendance and shifts</span></li></ul></div>
     </div>
+    <div class="box rv" lang="ja"><b>高精度AIとは？</b> 店のざわざわの中でも聞き取れるAIです。無料プランの標準AIは、静かな場所なら十分ですが、うるさい所では聞き間違えることがあります。<br><b>回数を使い切ったら？</b> 止まりません。その月の残りは標準AIに切り替わって、そのまま使えます。追加の料金はかかりません。</div>
+    <div class="box rv" lang="en"><b>What is the precise AI?</b> An AI that hears well even in a noisy room. The free plan's standard AI is fine in quiet places but can mishear in noise.<br><b>What if I use them all?</b> It never stops. For the rest of the month it switches to the standard AI and keeps working, with no extra charge.</div>
+
+    <div class="step-h rv"><i>2</i><h3><span lang="ja">機材を決める（最初だけ）</span><span lang="en">Choose hardware (once)</span></h3></div>
+    <p class="step-p rv" lang="ja">お店にタブレットかスマホがあれば、買わなくて大丈夫です。設定と説明（₾150）だけで始められます。年払いなら設定は無料です。</p>
+    <p class="step-p rv" lang="en">If you already have a tablet or phone, you don't need to buy anything. Just setup and training (₾150), free with a yearly plan.</p>
     <div class="tbl rv"><table>
       <tr><th><span lang="ja">選び方</span><span lang="en">Option</span></th><th><span lang="ja">料金</span><span lang="en">Price</span></th><th><span lang="ja">内容</span><span lang="en">What's included</span></th></tr>
       <tr><td><span lang="ja">お店の端末を使う</span><span lang="en">Your own device</span></td><td><span lang="ja">設定 ₾150</span><span lang="en">Setup ₾150</span></td><td><span lang="ja">設定・よく使う言葉の登録・スタッフへの説明1時間（ライト以上）。年払いなら無料。</span><span lang="en">Setup, your common phrases, 1 hour of staff training (Light and up). Free with a yearly plan.</span></td></tr>
@@ -361,8 +389,17 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
       <tr><td><span lang="ja">セットを買う（11インチ）</span><span lang="en">Buy a kit (11")</span></td><td>₾1,490</td><td><span lang="ja">同じ内容で大きい画面。ホテルのフロント向け。</span><span lang="en">The same with a bigger screen, for hotel front desks.</span></td></tr>
       <tr><td><span lang="ja">セットを借りる</span><span lang="en">Rent a kit</span></td><td><span lang="ja">月 ₾59／₾109</span><span lang="en">₾59 / ₾109 a month</span></td><td><span lang="ja">8.7インチ／11インチ。ライト以上で、12か月分を前払い。設定 ₾150。</span><span lang="en">8.7" / 11". Light and up, 12 months paid in advance. Setup ₾150.</span></td></tr>
     </table></div>
-    <p class="note" lang="ja">お試しの7日間はお店の端末で使えます。デモのときはこちらの機材をお見せします。プレミアムのQR注文はお客さまのスマホで注文するので、追加の機材は要りません。</p>
-    <p class="note" lang="en">The 7-day trial runs on your own device. At the demo we bring our kit. Premium QR ordering runs on the guest's phone, so it needs no extra hardware.</p>
+
+    <div class="step-h rv"><i>3</i><h3><span lang="ja">合計の例</span><span lang="en">Example totals</span></h3></div>
+    <p class="step-p rv" lang="ja">よくある3つの例です。最初の月だけ機材代がかかり、2か月目からは月額だけです。</p>
+    <p class="step-p rv" lang="en">Three common examples. Hardware is paid in the first month only; after that it's just the monthly fee.</p>
+    <div class="exs rv">
+      <div><h4><span lang="ja">小さなカフェ（お店のスマホを使う）</span><span lang="en">Small café (using its own phone)</span></h4><div class="ln"><span><span lang="ja">ライト（月額）</span><span lang="en">Light (monthly)</span></span><span>₾49</span></div><div class="ln"><span><span lang="ja">設定・説明（最初だけ）</span><span lang="en">Setup and training (once)</span></span><span>₾150</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en">First month</span></span><b>₾199</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en">From month 2, each month</span></span><span>₾49</span></div></div>
+      <div><h4><span lang="ja">ホテルのフロント（11インチのセットを買う）</span><span lang="en">Hotel front desk (buying the 11" kit)</span></h4><div class="ln"><span><span lang="ja">スタンダード（月額）</span><span lang="en">Standard (monthly)</span></span><span>₾99</span></div><div class="ln"><span><span lang="ja">11インチのセット（設定込み・最初だけ）</span><span lang="en">11" kit incl. setup (once)</span></span><span>₾1,490</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en">First month</span></span><b>₾1,589</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en">From month 2, each month</span></span><span>₾99</span></div></div>
+      <div><h4><span lang="ja">レストラン（お店のタブレット＋マイク）</span><span lang="en">Restaurant (own tablet + microphone)</span></h4><div class="ln"><span><span lang="ja">プレミアム（月額）</span><span lang="en">Premium (monthly)</span></span><span>₾199</span></div><div class="ln"><span><span lang="ja">マイク（最初だけ）</span><span lang="en">Microphone (once)</span></span><span>₾159</span></div><div class="ln"><span><span lang="ja">設定・説明（最初だけ）</span><span lang="en">Setup and training (once)</span></span><span>₾150</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en">First month</span></span><b>₾508</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en">From month 2, each month</span></span><span>₾199</span></div></div>
+    </div>
+    <p class="note" lang="ja">まずは無料のお試し（7日間）を、お店の端末でどうぞ。デモのときはこちらの機材をお見せします。プレミアムのQR注文はお客さまのスマホで注文するので、追加の機材は要りません。日本のお店は円でご案内します。</p>
+    <p class="note" lang="en">Start with the free 7-day trial on your own device. At the demo we bring our kit. Premium QR ordering runs on the guest's phone, so it needs no extra hardware.</p>
   </div>
 </section>
 
