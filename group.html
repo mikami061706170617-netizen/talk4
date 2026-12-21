@@ -1095,9 +1095,11 @@ if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll
   const fit = () => {
     for (const x of document.querySelectorAll("#counter .ct")) {
       x.style.fontSize = ""; x.classList.remove("fit");
+      x.style.alignItems = "flex-start";   // measure from the top: centred text that spills over the top is not counted in scrollHeight
       let size = parseFloat(getComputedStyle(x).fontSize), n = 0;
-      while (x.scrollHeight > x.clientHeight + 1 && size > 16 && n++ < 30) { size *= 0.92; x.style.fontSize = size + "px"; }
-      if (x.scrollHeight > x.clientHeight + 1) x.classList.add("fit");   // still too long at the smallest size: start at the top and scroll
+      while (x.scrollHeight > x.clientHeight && size > 16 && n++ < 30) { size *= 0.92; x.style.fontSize = size + "px"; }
+      x.style.alignItems = "";
+      if (x.scrollHeight > x.clientHeight) x.classList.add("fit");   // still too long at the smallest size: start at the top and scroll
     }
     if (/debug/.test(location.search)) { let d = document.getElementById("t4fit"); if (!d) { d = document.createElement("pre"); d.id = "t4fit"; d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99;background:#eef;font:11px monospace;margin:0;padding:4px"; document.body.append(d); } d.textContent = [...document.querySelectorAll("#counter .ct")].map(x => `${x.scrollHeight}/${x.clientHeight} ${getComputedStyle(x).fontSize} n=${++fit.n || (fit.n = 1)}`).join(" | "); }
   };
