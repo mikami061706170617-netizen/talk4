@@ -114,6 +114,8 @@ body.counter #autoBtn{background:#3e6b5b;border-color:#3e6b5b;color:#fff;border-
 body.counter header.top .brand b{color:#3e6b5b}
 body.counter .tool{background:#fffdfa;border-color:#e6dfd4;color:#1f2d29}
 body.counter #cntBtn{background:#3e6b5b!important;border-color:#3e6b5b}
+@media (max-width:700px){body.counter header.top{gap:6px;flex-wrap:nowrap}body.counter #spkBtn{font-size:0;padding-left:10px;padding-right:10px}body.counter #spkBtn::before{content:attr(data-icon);font-size:16px}}
+body.counter .t4z{background:#f6f2ec;color:#1f2d29}body.counter .t4z textarea{border-color:#3e6b5b;background:#fffdfa}body.counter .t4z button{background:#fffdfa;border-color:#e6dfd4;color:#1f2d29}body.counter .t4z button.ok{background:#3e6b5b;border-color:#3e6b5b;color:#fff}
 .cpane.empty{max-width:none;margin:0}
 /* Interpreter character (the orb): sits where the two screens meet, looks at both sides, talks while a translation plays */
 #counter{position:relative}
@@ -456,6 +458,7 @@ $("setBtn").onclick = () => { paintSetup(); $("setup").hidden = false; };
 function paint() {
   try { paintLiveVoice(); } catch {}
   $("spkBtn").textContent = autoSpeak ? ui.speakOn : ui.speakOff;
+  $("spkBtn").dataset.icon = autoSpeak ? "🔊" : "🔇"; $("spkBtn").setAttribute("aria-label", $("spkBtn").textContent);
   $("tin").placeholder = ui.typePh;
   const nav = $("people"); nav.replaceChildren(); nav.className = "people" + (people.length === 1 ? " n1" : "");
   people.forEach((p, i) => {
