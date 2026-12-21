@@ -12,7 +12,9 @@ const PLAN_HASHES = new Set(["01eb10662c29428f7c00b592ae4cfa3fe08c9946cfb4b80d13
 // ---------- Shop plans (hotels, restaurants): unlimited use; the precise AI up to a monthly number of turns ----------
 // After the monthly number, the shop keeps translating with the standard AI, so even the heaviest user
 // can never cost more than the plan earns. Prices: Light ₾49, Standard ₾99, Premium ₾199 a month.
-const PLANS = { light: 1000, standard: 3500, premium: 6000, trial: 100 };   // precise-AI turns per month (one person speaking once = one turn)
+const PLANS = { light: 1000, standard: 3500, premium: 6000, trial: 100 };
+const PRO_MONTH = 600;          // personal Pro / class codes: precise AI per month, then the standard AI (₾15 never runs at a loss)
+const COUNTER_FREE_DAILY = 100; // counter mode with no code: the paid key with the light AI (Google's terms: no guests' words on the free key), all shops together per day   // precise-AI turns per month (one person speaking once = one turn)
 // Trial: 100 precise-AI turns in all (not per month), until its last day ("trial:2027-01-05"); after that the standard AI.
 // New customer: make a code on tools/bizcode.html and paste the line it gives here ("hash": "plan").
 // Only the hash is kept here, never the code itself (this code is public).
@@ -215,7 +217,7 @@ export default {
         let used = 0; try { used = Number(await env.T4.get(bizKey_(h, b.plan)) || 0); } catch (e) {}
         return json_({ plan: b.plan, until: b.until || undefined, month: b.plan === "trial" ? undefined : month_(), used, quota: PLANS[b.plan] || 0 });
       }
-      return json_({ ok: true, service: "talk4-ai", v: 9, host: "cloudflare", last: LAST });
+      return json_({ ok: true, service: "talk4-ai", v: 10, host: "cloudflare", last: LAST });
     }
     try {
       const body = JSON.parse(await req.text() || "{}");
@@ -224,7 +226,7 @@ export default {
       if (!paidKey) return json_({ error: { message: "GEMINI_KEY is not set" } });
       let tier = "free";
       const codeHash = body.code ? await sha_("talk4-class-v1:" + String(body.code).trim().toUpperCase().replace(/\s+/g, "")) : "";
-      if (codeHash && PLAN_HASHES.has(codeHash)) tier = "paid";
+      if (codeHash && PLAN_HASHES.has(codeHash)) { if ((await bizTurn_(env, ctx, codeHash, PRO_MONTH, "pro")).ok) tier = "paid"; }
       else if (codeHash && BIZ[codeHash]) {   // shop plan: precise AI up to the month's number, then the standard AI (never stops)
         const b = bizPlan_(BIZ[codeHash]);
         const open = !b.until || day_() <= b.until;   // a trial past its last day: standard AI only
@@ -233,7 +235,11 @@ export default {
       }
       else if (codeHash && STAFF_HASHES.has(codeHash) && await underLimit_(env, "staff_", STAFF_DAILY_LIMIT)) tier = "paid";
       else if (body.trial && body.task && await underLimit_(env, "trial_", TRIAL_DAILY_LIMIT)) tier = "trial";
-      const key = tier === "free" ? freeKey : paidKey;
+      const shop = !!(codeHash && BIZ[codeHash]) || !!body.counter;   // a shop's guests speak here: never the free key
+      if (tier === "free" && shop) {
+        if (!(codeHash && BIZ[codeHash]) && !await underLimit_(env, "cfree_", COUNTER_FREE_DAILY)) return json_({ error: { message: "free counter limit" }, t4: "free" });
+      }
+      const key = tier === "free" && !shop ? freeKey : paidKey;
       if (body.task === "speak") return json_(await speak_(body, key, tier));
       if (body.task === "live") return json_(await live_(body, env, tier, paidKey));
       const request = body.task ? buildTask_(body) : (body.request || {});
@@ -242,7 +248,7 @@ export default {
       const list = await pickModels_(key), lite = list.filter(m => /lite/.test(m)), full = list.filter(m => !/lite/.test(m));
       const high = body.quality === "high" || body.task === "listen";
       let res = await call_(tier !== "free" && high ? full.concat(lite) : lite.concat(full), request, key);
-      if (tier !== "free" && freeKey !== paidKey && [429, 403, 500, 503].includes(res.status)) {
+      if (tier !== "free" && !shop && freeKey !== paidKey && [429, 403, 500, 503].includes(res.status)) {
         if (request.generationConfig?.thinkingConfig) request.generationConfig.thinkingConfig.thinkingLevel = "minimal";
         res = await call_(lite.concat(full), request, freeKey); tier = "free";
       }
