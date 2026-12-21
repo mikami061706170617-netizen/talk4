@@ -650,19 +650,31 @@ function say(text, lang, slow = false) {
   text = text.replace(/＿＿|__/g, lang === "ja" ? "、" : ", ");
   speechSynthesis?.cancel?.(); try { playing?.stop(); } catch {}
   // Georgian: the downloaded voice sometimes reads only the punctuation ("period"); the AI voice reads it properly
-  if (lang === "ka") { speakAI(text, slow); return; }
+  if (lang === "ka" && !S.kids) { speakAI(text, slow, lang); return; }
   const plan = voicePlan(lang, "f");
   if (!plan.id) {
-    if (!plan.nv && speechSynthesis?.getVoices?.().length) { speakAI(text, slow); return; }   // no voice for this language here
+    if (!plan.nv && speechSynthesis?.getVoices?.().length) { speakAI(text, slow, lang); return; }   // no voice for this language here
     const u = new SpeechSynthesisUtterance(text); u.lang = LANG[lang].sr; if (plan.nv) u.voice = plan.nv; u.rate = slow ? 0.6 : 0.95; u.volume = 1;
     let started = false; u.onstart = () => { started = true; }; speechSynthesis.speak(u);
-    setTimeout(() => { if (!started && !speechSynthesis.speaking) { speechSynthesis.cancel(); speakAI(text, slow); } }, 1500);
+    setTimeout(() => { if (!started && !speechSynthesis.speaking) { speechSynthesis.cancel(); speakAI(text, slow, lang); } }, 1500);
     return;
   }
-  synth(text, plan.id).then(({ pcm, rate }) => playPCM(pcm, rate, slow ? 0.75 : 1)).catch(() => speakAI(text, slow));
+  synth(text, plan.id).then(({ pcm, rate }) => playPCM(pcm, rate, slow ? 0.75 : 1)).catch(() => speakAI(text, slow, lang));
+}
+// Kids mode: the phone's own voice only. If this phone has no voice for the language, it stays silent.
+function kidsVoice(text, slow, lang) {
+  try {
+    const code = { ka: "ka-GE", en: "en-US", ja: "ja-JP", ru: "ru-RU", ko: "ko-KR", zh: "zh-CN", de: "de-DE", tr: "tr-TR" };
+    const u = new SpeechSynthesisUtterance(text), tag = code[lang] || "en-US";
+    const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(tag.slice(0, 2)));
+    if (!v && /[\u10A0-\u10FF]/.test(text)) { st("🔇"); return; }
+    if (v) u.voice = v; u.lang = v ? v.lang : tag; u.rate = slow ? 0.75 : 0.95;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch { st("🔇"); }
 }
 // Last resort for every language: the AI reads it (no voice on this phone, or its voice stays silent)
-async function speakAI(text, slow) {
+async function speakAI(text, slow, lang) {
+  if (S.kids) { kidsVoice(text, slow, lang); return; }   // kids mode never sends anything to the AI (Google's terms: not for under-18s)
   const proxy = (AIcfg || (await aiReady, AIcfg))?.proxy; if (!proxy) { st("🔇"); return; }
   try {
     st("🔊 …");
@@ -892,7 +904,7 @@ function reading(p, lang) {
 }
 let kanaBusy = false;
 async function fetchKana(phrases, lang) {   // katakana readings for Japanese speakers, made by the AI once and kept
-  if (S.mine !== "ja" || !S.kana || lang === "ja" || kanaBusy) return;
+  if (S.kids || S.mine !== "ja" || !S.kana || lang === "ja" || kanaBusy) return;
   const need = [...new Set(phrases.filter(p => !p.kana?.[lang] && !KANA[lang + "|" + p[lang]]).map(p => p[lang]))].slice(0, 40);
   if (!need.length) return;
   await aiReady; if (!AIcfg?.proxy) return; kanaBusy = true;
@@ -938,6 +950,7 @@ function distractors(item, lang, n = 2) {
 /* ---------- AI customers: new orders at your level (keeps the content going up to Eiken Grade 2) ---------- */
 async function aiItems(stage, lang, n = 8) {
   const key = `${stage}|${S.mine}|${lang}`; const have = S.aiPacks[key] || [];
+  if (S.kids) return have.length ? shuffle(have).slice(0, n) : null;   // kids mode: no AI
   await aiReady; if (!AIcfg?.proxy) return have.length ? shuffle(have).slice(0, n) : null;
   const lv = LEVELS[stage], seenQ = have.slice(-30).map(x => x.q?.[lang]).filter(Boolean);
   const shape = `[{"q":{"${lang}":"","${S.mine}":""},"a":{"${lang}":"","${S.mine}":""},"wrong":[{"${lang}":"","${S.mine}":""},{"${lang}":"","${S.mine}":""}]}]`;
