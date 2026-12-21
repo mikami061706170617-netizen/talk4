@@ -1027,6 +1027,26 @@ paint();
 let first = true; try { first = !localStorage.getItem("t4g"); } catch {}
 if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll();
 </script>
+<script>
+/* Counter mode: a long sentence shrinks until it fits its half of the screen (no scrolling, the first line is never cut off) */
+(() => {
+  const st = document.createElement("style");
+  st.textContent = "#counter>.cpane{width:100%}#counter .ct.fit{align-items:flex-start}";
+  document.head.append(st);
+  const fit = () => {
+    for (const x of document.querySelectorAll("#counter .ct")) {
+      x.style.fontSize = ""; x.classList.remove("fit");
+      let size = parseFloat(getComputedStyle(x).fontSize), n = 0;
+      while (x.scrollHeight > x.clientHeight + 1 && size > 16 && n++ < 30) { size *= 0.92; x.style.fontSize = size + "px"; }
+      if (x.scrollHeight > x.clientHeight + 1) x.classList.add("fit");   // still too long at the smallest size: start at the top and scroll
+    }
+  };
+  const box = document.getElementById("counter"); if (!box) return;
+  let t; const later = () => { cancelAnimationFrame(t); t = requestAnimationFrame(fit); };
+  new MutationObserver(later).observe(box, { childList: true, subtree: true, characterData: true });
+  if (window.ResizeObserver) new ResizeObserver(later).observe(box);
+})();
+</script>
 <script src="nav.js?v=15"></script>
 </body>
 </html>
