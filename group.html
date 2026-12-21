@@ -641,7 +641,7 @@ async function aiMeaning(text, lang, targets) {
 Conversation so far:\n${recent}
 Last line: ${text}
 Reply ONLY JSON {${want.map(l => `"${l}":""`).join(",")},${Names.learnAsk}}`;
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000), t0 = Date.now();
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), lang === "ka" || targets.includes("ka") ? 14000 : 9000), t0 = Date.now();   // the careful (Georgian) AI can take 6-7 s
   const dbg = x => { if (!/debug/.test(location.search)) return; let d = document.getElementById("t4dbg"); if (!d) { d = document.createElement("pre"); d.id = "t4dbg"; d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99;background:#ffe;font:11px monospace;white-space:pre-wrap;max-height:40vh;overflow:auto;margin:0;padding:4px"; document.body.append(d); } d.textContent = (Date.now() - t0) + "ms " + x; };
   try {
     const r = await fetch(AI.proxy, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "text/plain;charset=utf-8" },
