@@ -2,8 +2,8 @@
 // No names, no chat, no free text: only avatar looks, picture answers and preset stamps.
 // Storage: one D1 table (binding DB). Clients poll over HTTPS; every change is a versioned row update.
 const ORIGINS = ["https://talk4.omeletrice.com", "http://localhost:8099", "http://127.0.0.1:8099"];
-const MODES = ["race", "sugo", "ninja"];
-const ROUNDS = 6, STAMPS = 6, ROUND_MS = 15000, GAP_MS = 2600, GONE_MS = 9000, LOG_MAX = 80;
+const MODES = ["race", "sugo", "ninja", "plaza"];
+const ROUNDS = 6, STAMPS = 6, ROUND_MS = 15000, GAP_MS = 2600, GONE_MS = 15000, LOG_MAX = 80;
 
 function okOrigin(o) { return !o || ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.talk4[a-z0-9-]*\.pages\.dev$/.test(o); }
 function cors(origin) { return { "Access-Control-Allow-Origin": origin || "*", "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400", "Vary": "Origin" }; }
@@ -92,7 +92,7 @@ class Game {
     }
     if (m.t === "mode" && p === g.host && g.st === "lobby" && MODES.includes(m.mode)) { g.mode = m.mode; this.lobby(); return; }
     if (m.t === "start" && p === g.host && g.st === "lobby" && g.mode && g.mode !== "race") {
-      if (this.players().length < 2) return;
+      if (this.players().length < (g.mode === "plaza" ? 1 : 2)) return;
       g.st = "game"; this.emit({ t: "gstart", mode: g.mode }); return;
     }
     // board game and ninja: the host's phone runs the game; the room only passes numbers along
@@ -169,7 +169,7 @@ async function handle(db, code, body) {
       } else {
         if (!live(s, now)) return { res: { err: "noroom" } };
         new Game(s).tick(now);
-        if (s.g.st !== "lobby") return { res: { err: "started" } };
+        if (s.g.st !== "lobby" && !(s.g.st === "game" && s.g.mode === "plaza")) return { res: { err: "started" } };
       }
       const p = s.g.pl.findIndex((x) => !x);
       if (p < 0) return { res: { err: "full" } };
@@ -179,6 +179,7 @@ async function handle(db, code, body) {
       const G = new Game(s);
       G.emit({ t: "hi", p }, p);
       G.lobby();
+      if (s.g.st === "game") G.emit({ t: "gstart", mode: s.g.mode }, p);   // the plaza is always open: walk right in
       return { save: s, res: { p, tok: t, ev: events(s, p, start), after: s.seq } };
     });
   }
