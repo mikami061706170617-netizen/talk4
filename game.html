@@ -421,6 +421,7 @@ body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{a
 .g-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.g-grid2 .g-tile{display:flex;flex-direction:column;align-items:center;gap:4px}.g-grid2 .ic{font-size:34px}
 .g-hintp{animation:gHintP 1s ease-in-out infinite}@keyframes gHintP{50%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(255,235,59,.7)}}
 .g-w3stick.hint::after{content:"👆";position:absolute;left:50%;top:55%;font-size:44px;animation:gStickH 1.4s ease-in-out infinite}@keyframes gStickH{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-10%,-30%)}}
+.g-plbar{position:absolute;right:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,52px);gap:8px;z-index:3}.g-plb{width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.93);font-size:26px;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.18);padding:0;display:flex;align-items:center;justify-content:center}.g-plb:active{transform:scale(.9)}.g-w3:has(.g-w3sheet) .g-plbar{display:none}.g-pic.lbl{flex-direction:column;gap:2px}.g-pic.lbl .lb{font-size:14px;font-weight:800;line-height:1.1}@media (max-height:640px){.g-plbar{gap:4px;grid-template-columns:repeat(2,44px);bottom:calc(140px + env(safe-area-inset-bottom,0px))}.g-plb{width:44px;height:44px;font-size:22px}}
 .g-w3load{height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .g-w3load .g-big{animation:gSpin 2s linear infinite}
 @media (prefers-reduced-motion:reduce){.g-w3big,.g-w3pill.pop,.g-w3load .g-big{animation:none}}
@@ -2040,14 +2041,24 @@ function onSafeAv(av) {   // only keep known looks from another player
   return out;
 }
 function onAvEl(av, cls) { const s = h("span", { class: "g-avwrap " + (cls || "") }); try { s.innerHTML = avSVG(onSafeAv(av), "full"); } catch { s.innerHTML = avSVG(AV_DEF, "full"); } return s; }
-function onLeave() { if (ON?.ws) { ON.bye = true; try { ON.ws.close(); } catch {} } ON = null; if (BT?.online) { clearTimeout(BT.eng?.timer); BT = null; } }
+function onLeave() { if (ON?.ws) { ON.bye = true; try { ON.ws.close(); } catch {} } ON = null; PLZ = null; if (BT?.online) { clearTimeout(BT.eng?.timer); BT = null; } }
+// the 🎡 plaza's link to the room: only numbers go out (where I stand, which phrase, which balloon); names and looks come from the room list
+let PLZ = null;
+function plazaNet() {
+  const O = ON;
+  return { me: O.p, code: O.code, send: d => onSend({ t: "g", d }), busy: () => !!(O.ws?.busy || O.ws?.q?.length > 2),
+    ids: () => [0, 1, 2, 3].filter(i => O.pl[i]), av: p => onSafeAv(O.pl[p]?.av), name: p => nickOf(O.pl[p]?.av) || `P${p + 1}`, col: p => ON_COL[p] || "#888",
+    invite: () => inviteBtns(O.code), onG: null, onRoster: null };
+}
 function kidsOnline() {
   stopTimer(); unlockAudio(); kz(); onLeave();
   screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🌐"),
       h("div", { class: "g-h" }, T("みんなで あそぶ", "Play together")),
       h("div", {}, T("ともだちや かぞくと、おなじ ことばを さがす きょうそう！", "Race friends or family to find the same word!")),
       h("div", { class: "g-onnote" }, T("🔒 へやばんごうは しっている ひとにだけ おしえてね。なまえや チャットは なくて、キャラと スタンプだけで あそぶよ。", "🔒 Only share the room number with people you know. No names or chat: just characters and stamps."))),
-    btn(T("🏠 へやを つくる", "🏠 Make a room"), "main big", () => onConnect(null, 0)),
+    btn(T("🎡 ひろばで あそぶ", "🎡 Go to the plaza"), "main big", () => onConnect(null, 0, true)),
+    h("div", { class: "g-muted center" }, T("ひろばを つくって、📤で しょうたいを おくると みんなが はいって これるよ", "Make a plaza, send the invite with 📤, and everyone can walk right in")),
+    btn(T("🏠 へやを つくる", "🏠 Make a room"), "", () => onConnect(null, 0)),
     btn(T("🔢 ばんごうを いれる", "🔢 Enter a number"), "coral big", onPad),
     btn(T("🏘 まちに もどる", "🏘 Back to town"), "", home));
 }
@@ -2061,18 +2072,23 @@ function onPad() {
   draw();
   screen(h("div", { class: "g-card center" }, h("div", { class: "g-h" }, T("へやばんごうを いれてね", "Type the room number")), box), keys, btn(T("◀ もどる", "◀ Back"), "", kidsOnline));
 }
-function onConnect(code, tries = 0) {
+function onConnect(code, tries = 0, plaza = false) {
   onLeave();
-  const create = !code; if (create) code = String(1000 + Math.floor(Math.random() * 9000));
-  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big spin" }, "🌐"), h("div", { class: "g-h" }, T("つないでいるよ…", "Connecting…"))), btn(T("◀ やめる", "◀ Cancel"), "", () => { onLeave(); kidsOnline(); }));
+  const back = plaza === "re" || plaza === "re2";   // back to the plaza after the phone slept or another app (like LINE) was open
+  const create = !code || plaza === "re2"; if (!code) code = String(1000 + Math.floor(Math.random() * 9000));
+  screen(h("div", { class: "g-card center" }, h("div", { class: "g-big spin" }, back ? "🎡" : "🌐"), h("div", { class: "g-h" }, back ? T("ひろばに もどっているよ…", "Going back to the plaza…") : T("つないでいるよ…", "Connecting…"))), btn(T("◀ やめる", "◀ Cancel"), "", () => { onLeave(); kidsOnline(); }));
   let ws; try { ws = new RoomLink(code, create); } catch { return onFail("net"); }
-  const me = ON = { ws, code, p: -1, host: -1, pl: [], st: "lobby", sc: [], coins: 0, q: null, gotR: -1, firstToday: !S.daily.kids, bye: false };
+  const me = ON = { ws, code, p: -1, host: -1, pl: [], st: "lobby", sc: [], coins: 0, q: null, gotR: -1, firstToday: !S.daily.kids, bye: false, autoPlaza: !!plaza && create };
   const tmo = setTimeout(() => { if (ON === me && me.p < 0) { onLeave(); onFail("net"); } }, 9000);
   ws.onmessage = e => { if (ON !== me) return; let m; try { m = JSON.parse(e.data); } catch { return; }
-    if (m.t === "err") { clearTimeout(tmo); onLeave(); if (m.e === "busy" && create && tries < 5) return onConnect(null, tries + 1); return onFail(m.e); }
+    if (m.t === "err") { clearTimeout(tmo); onLeave();
+      if (m.e === "busy" && create && tries < 5) return plaza === "re2" ? onConnect(code, tries + 1, "re") : onConnect(null, tries + 1, plaza);
+      if (plaza === "re" && m.e === "noroom" && tries < 5) return onConnect(code, tries + 1, "re2");   // everyone had left: open the same plaza again
+      return onFail(m.e); }
     onMsg(m); };
   ws.onclose = () => { clearTimeout(tmo); if (ON !== me || me.bye) return; ON = null;
-    if (me.err === "busy" && create && tries < 5) return onConnect(null, tries + 1);
+    if (me.err === "busy" && create && tries < 5) return onConnect(null, tries + 1, plaza);
+    if (me.inPlaza && tries < 4) return onConnect(code, me.inPlazaOk ? 0 : tries + 1, "re");
     onFail(me.err || "lost"); };
   ws.onopen = () => {};
 }
@@ -2088,7 +2104,8 @@ function onMsg(m) {
   const O = ON;
   if (m.t === "hi") { O.p = m.p; onSend({ t: "av", av: { ...myAv(), ...nickNums() } }); return; }
   if (m.t === "lobby") { O.host = m.host; O.pl = m.pl; if (typeof m.mode === "string") O.mode = m.mode;
-    if (m.st === "lobby") { O.st = "lobby"; O.sc = []; O.coins = 0; if (BT?.online) { clearTimeout(BT.eng?.timer); BT = null; }
+    if (m.st === "lobby" && O.autoPlaza && O.p === O.host) { if (!O.autoSent) { O.autoSent = true; onSend({ t: "mode", mode: "plaza" }); onSend({ t: "start", n: KW.length }); } return; }
+    if (m.st === "lobby") { O.st = "lobby"; O.sc = []; O.coins = 0; if (BT?.online) { clearTimeout(BT.eng?.timer); BT = null; PLZ = null; }
       if (O.p === O.host && O.mode != null && BT_WANT && O.mode !== BT_WANT && !O.wantSent) { O.wantSent = true; O.mode = BT_WANT; onSend({ t: "mode", mode: BT_WANT }); }
       onLobby(); }
     else { onPlayers(); btOnRoster(); } return; }
@@ -2163,7 +2180,7 @@ function onLobby() {
   screen(h("div", { class: "g-card center" }, h("div", { class: "g-muted" }, T("へやばんごう", "Room number")), h("div", { class: "g-oncode big" }, ...O.code.split("").map(c => h("span", { class: "on" }, c))),
       h("div", { class: "g-muted" }, T("この ばんごうを ともだちや かぞくに おしえてね", "Tell this number to your friend or family")), inviteBtns(O.code)),
     onPlayersEl(), btn(T(`📛 なまえ: ${nickText(nickGet())}`, `📛 Name: ${nickText(nickGet())}`), "small", () => nickPick(onLobby)), btModePicker(), onStampBar(),
-    host ? btn(n >= 2 ? T("▶ スタート！", "▶ Start!") : T("ともだちを まっているよ…", "Waiting for a friend…"), "main big" + (n >= 2 ? "" : " off"), () => { if (n >= 2) onSend({ t: "start", n: KW.length }); })
+    host ? btn(n >= (O.mode === "plaza" ? 1 : 2) ? T("▶ スタート！", "▶ Start!") : T("ともだちを まっているよ…", "Waiting for a friend…"), "main big" + (n >= (O.mode === "plaza" ? 1 : 2) ? "" : " off"), () => { if (n >= (O.mode === "plaza" ? 1 : 2)) onSend({ t: "start", n: KW.length }); })
       : h("div", { class: "g-card center g-muted" }, T("🏠の ひとが スタートするのを まってね", "Wait for 🏠 to start")),
     btn(T("🚪 へやを でる", "🚪 Leave the room"), "", () => { onLeave(); kidsOnline(); }));
 }
@@ -2212,7 +2229,7 @@ function onEnd() {
 let BT = null, BT_WANT = "";
 const BT_WIN = 5, NJ_MAXR = 15;
 const BT_FACES = ["👩", "👨", "👵", "👴", "🧒", "👧", "🐱", "🐶"];
-const BT_MODES = [["race", "🔎", { ja: "ことば きょうそう", en: "Word race" }], ["sugo", "🎲", { ja: "ことば すごろく", en: "Word board game" }], ["ninja", "🥷", { ja: "にんじゃ がっせん", en: "Ninja battle" }]];
+const BT_MODES = [["race", "🔎", { ja: "ことば きょうそう", en: "Word race" }], ["sugo", "🎲", { ja: "ことば すごろく", en: "Word board game" }], ["ninja", "🥷", { ja: "にんじゃ がっせん", en: "Ninja battle" }], ["plaza", "🎡", { ja: "ひろば", en: "Plaza" }]];
 // squares: 0 plain, 1 coins, 2 birthday, 3 pet, 4 house, 5 car, 6 school, 7 rocket, 8 nap, 9 present, 10 goal
 const SG_SQ = [0, 1, 3, 0, 7, 2, 0, 8, 4, 1, 0, 9, 5, 0, 7, 1, 2, 0, 6, 8, 9, 0, 1, 10];
 const SG_IC = ["", "🪙", "🎂", "🐶", "🏠", "🚗", "🎓", "🚀", "😴", "🎁", "🏁"];
@@ -2577,7 +2594,9 @@ function njEnd() {
 
 /* ---------- online glue ---------- */
 function btOnStart(mode) {
-  const O = ON; if (!O || !["sugo", "ninja"].includes(mode)) return;
+  const O = ON; if (!O) return;
+  if (mode === "plaza") { if (BT?.kind === "plaza") return; O.st = "game"; O.inPlaza = true; setTimeout(() => { if (ON === O) O.inPlazaOk = true; }, 20000); clearTimeout(BT?.eng?.timer); BT = { kind: "plaza", online: true, G: null, eng: null, key: "" }; PLZ = plazaNet(); kidsScene("plaza", PLZ); return; }
+  if (!["sugo", "ninja"].includes(mode)) return;
   O.st = "game"; clearTimeout(BT?.eng?.timer);
   const slots = [0, 1, 2, 3].map(i => !!O.pl[i]);
   BT = { kind: mode, online: true, G: null, eng: null, key: "" };
@@ -2589,11 +2608,13 @@ function btBeat() {   // the 🏠 phone sends the whole game again now and then,
 }
 function btOnG(p, d) {
   if (!BT?.online || !d || typeof d !== "object") return;
+  if (BT.kind === "plaza") { try { PLZ?.onG?.(p, d); } catch (e) {} return; }
   if (d.k === 1) { if (p !== ON.host || BT.eng || !btValid(d, BT.kind)) return; BT.G = d; btShow(); return; }
   if (BT.eng && (d.k === 2 || d.k === 3)) BT.eng.input(p, d);
 }
 function btOnRoster() {   // someone left or the 🏠 changed during a game
   const O = ON; if (!BT?.online || !O) return;
+  if (BT.kind === "plaza") { try { PLZ?.onRoster?.(); } catch (e) {} return; }
   if (O.p === O.host && !BT.eng && BT.G) { BT.eng = btEngine(BT.kind, BT.G); btBeat(); BT.eng.resume(); }
   if (BT.eng) for (let i = 0; i < 4; i++) if (BT.G.pl[i] && !O.pl[i]) BT.eng.drop(i);
 }
@@ -2661,14 +2682,16 @@ function kidsMini() {
     btn(T("🏝 しまに もどる", "🏝 Back to the island"), "", () => kidsWorld())));
 }
 let SC = null, sctok = 0;
-async function kidsScene(kind) {   // the 3D action scenes (scenes3d.js)
+async function kidsScene(kind, net) {   // the 3D action scenes (scenes3d.js); the 🎡 plaza also gets the room link
+  if (kind === "plaza" && (!net || PLZ !== net)) return kidsOnline();
   newDay(); top(); stopTimer(); unlockAudio(); kz(); fetchKana(KW, S.target);
-  const tok = ++sctok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, SCENES.find(s => s.id === kind)?.icon || "🎮"), h("b", {}, T("じゅんび ちゅう…", "Getting ready…")));
+  const tok = ++sctok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, (kind === "plaza" ? "🎡" : SCENES.find(s => s.id === kind)?.icon) || "🎮"), h("b", {}, T("じゅんび ちゅう…", "Getting ready…")));
   screen(load);
-  try { SC = SC || await import("./scenes3d.js?v=1"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
+  try { SC = SC || await import("./scenes3d.js?v=2"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
   if (tok !== sctok || !document.body.contains(load)) return;
+  if (net && PLZ !== net) return;
   const ok = SC.startScene({ h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
-    AVSKIN, AVC, AVH, AVE, AVP, avMix, AV_DEF, prLog, island: kidsWorld, again: kidsScene, daily: sceneDaily }, kind);
+    AVSKIN, AVC, AVH, AVE, AVP, avMix, AV_DEF, prLog, island: net ? () => { onLeave(); kidsWorld(); } : kidsWorld, again: kidsScene, daily: sceneDaily, net }, kind);
   if (ok === false) { toast(T("この スマホでは 3Dが うごかないみたい", "3D doesn't run on this phone")); kidsWorld(); }
 }
 let W3 = null, w3tok = 0;

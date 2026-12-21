@@ -13,6 +13,10 @@ const PH = {
   thanks: { en: "Thank you!", ja: "ありがとう！", ru: "Спасибо!", ka: "გმადლობთ!", ko: "감사합니다!", zh: "谢谢！" },
   yummy: { en: "Yummy!", ja: "おいしい！", ru: "Вкусно!", ka: "გემრიელია!", ko: "맛있어요!", zh: "好吃！" },
   no: { en: "No!", ja: "ちがうよ！", ru: "Нет!", ka: "არა!", ko: "아니요!", zh: "不对！" },
+  hello: { en: "Hello!", ja: "こんにちは！", ru: "Привет!", ka: "გამარჯობა!", ko: "안녕하세요!", zh: "你好！" },
+  play: { en: "Let's play!", ja: "あそぼう！", ru: "Давай играть!", ka: "მოდი ვითამაშოთ!", ko: "같이 놀자!", zh: "一起玩吧！" },
+  nice: { en: "Nice!", ja: "いいね！", ru: "Классно!", ka: "მაგარია!", ko: "좋아!", zh: "太棒了！" },
+  bye: { en: "Bye-bye!", ja: "バイバイ！", ru: "Пока!", ka: "ნახვამდის!", ko: "안녕!", zh: "拜拜！" },
   go: { en: "Ready, go!", ja: "よーい、どん！", ru: "Внимание, марш!", ka: "მზად, წავედით!", ko: "준비, 출발!", zh: "预备，开始！" },
 };
 const PK = {   // katakana for the fixed part (shown only to Japanese speakers)
@@ -21,10 +25,15 @@ const PK = {   // katakana for the fixed part (shown only to Japanese speakers)
   thanks: { en: "サンキュー", ru: "スパシーバ", ka: "グマドロブト", ko: "カムサハムニダ", zh: "シェイシェイ" },
   yummy: { en: "ヤミー", ru: "フクースナ", ka: "ゲムリエリア", ko: "マシッソヨ", zh: "ハオチー" },
   no: { en: "ノー", ru: "ニェット", ka: "アラ", ko: "アニヨ", zh: "ブードゥイ" },
+  hello: { en: "ハロー", ru: "プリヴェート", ka: "ガマルジョバ", ko: "アンニョンハセヨ", zh: "ニーハオ" },
+  play: { en: "レッツ プレイ", ru: "ダヴァイ イグラーチ", ka: "モディ ヴィタマショト", ko: "カチ ノルジャ", zh: "イーチー ワン バ" },
+  nice: { en: "ナイス", ru: "クラースナ", ka: "マガリア", ko: "チョア", zh: "タイ バン ラ" },
+  bye: { en: "バイバイ", ru: "パカー", ka: "ナフヴァムディス", ko: "アンニョン", zh: "バイバイ" },
 };
 const GL = {   // what the phrase means, for the child
   please: { ja: "〜を ください", en: "… please" }, what: { ja: "なにに しますか？", en: "What would you like?" }, thanks: { ja: "ありがとう", en: "Thank you" },
   yummy: { ja: "おいしい", en: "Yummy" }, no: { ja: "ちがうよ", en: "No" },
+  hello: { ja: "こんにちは", en: "Hello" }, play: { ja: "あそぼう", en: "Let's play" }, nice: { ja: "いいね", en: "Nice" }, bye: { ja: "バイバイ", en: "Bye-bye" },
 };
 
 export function startScene(X, kind) {
@@ -98,7 +107,7 @@ export function startScene(X, kind) {
   function hurt(why) {
     if (P.hurt > 0 || ended) return false; pow--; misses++; P.hurt = 1.4; drawPow(); sfx("hurt"); X.vib?.(60); powEl.classList.remove("shake"); void powEl.offsetWidth; powEl.classList.add("shake");
     if (why) X.toast(why);
-    if (pow <= 0) setTimeout(fail, 500); return true;
+    if (pow <= 0) setTimeout(ST.onOut || fail, 500); return true;
   }
 
   /* ---------- input: stick on the left, taps on the right ---------- */
@@ -128,7 +137,7 @@ export function startScene(X, kind) {
       X.btn(T("▶ つづける", "▶ Keep playing"), "main", () => sh.remove()), X.btn(T("🏝 しまに もどる", "🏝 Back to the island"), "", () => { stop(); X.island(); })); wrap.append(sh); };
 
   /* ---------- the end ---------- */
-  const NAMES = { water: T("💦 みずでっぽう バトル", "💦 Water-gun battle"), car: T("🚗 ことば レース", "🚗 Word race"), food: T("🍽 レストラン", "🍽 Restaurant"), adv: T("🗺 ぼうけん", "🗺 Adventure") };
+  const NAMES = { plaza: T("🎡 ひろば", "🎡 Plaza"), water: T("💦 みずでっぽう バトル", "💦 Water-gun battle"), car: T("🚗 ことば レース", "🚗 Word race"), food: T("🍽 レストラン", "🍽 Restaurant"), adv: T("🗺 ぼうけん", "🗺 Adventure") };
   function fail() {
     if (ended) return; ended = true; X.beep("ng"); X.save();
     const sh = h("div", { class: "g-w3sheet" }, h("div", { class: "g-big center" }, kind === "car" ? "⛽" : "💤"),
@@ -498,6 +507,200 @@ export function startScene(X, kind) {
     ST.bounds.box[2] = -40;
   }
 
+  /* ===== 🎡 plaza (online, family and friends only): walk together, say hello with voiced phrases,
+     water-balloon fight (soaked → back at the fountain), word quiz at the fountain fills your balloons, food stand ===== */
+  if (kind === "plaza") {
+    const N = X.net, R = 17; ST.bounds = { r: R - .5 }; ST.speed = 6;
+    ground("#8BD66E", 120);
+    mesh(new THREE.CylinderGeometry(R, R, .2, 56), "#B7E59A", 0, .02, 0);
+    { const rg = mesh(new THREE.RingGeometry(5.5, 7, 48), "#EADBB8", 0, .13, 0); rg.rotation.x = -Math.PI / 2; }
+    for (let i = 0; i < 30; i++) { const an = i / 30 * Math.PI * 2; tree(Math.sin(an) * (R + 2.5), Math.cos(an) * (R + 2.5), .9 + (i % 3) * .2); }
+    for (let i = 0; i < 48; i++) { const an = i / 48 * Math.PI * 2; mesh(rbox(.3, .9, .3, .06), i % 2 ? "#FFFFFF" : "#64B5F6", Math.sin(an) * R, .45, Math.cos(an) * R); }
+    // the fountain in the middle: answer its word quiz to fill your water balloons
+    mesh(new THREE.CylinderGeometry(2.4, 2.6, .6, 32), "#B0BEC5", 0, .3, 0); const wtr = mesh(new THREE.CylinderGeometry(2.2, 2.2, .1, 32), "#4FC3F7", 0, .62, 0);
+    mesh(new THREE.CylinderGeometry(.18, .3, 1.8, 10), "#E0E0E0", 0, 1.2, 0);
+    const jet = mesh(new THREE.SphereGeometry(.5, 14, 10), new THREE.MeshBasicMaterial({ color: "#B3E5FC", transparent: true, opacity: .8 }), 0, 2.3, 0);
+    ST.solids.push({ x: 0, z: 0, r: 2.7 });
+    const fSign = emojiSprite("💧", "#29B6F6", 1.3); fSign.position.set(0, 3.5, 0); scene.add(fSign);
+    for (const [x, zz, ry] of [[-9, 5, .6], [9, 5, -.6], [-9.5, -5, 2.4], [9.5, -5, -2.4]]) { const b = new THREE.Group(); b.position.set(x, 0, zz); b.rotation.y = ry; scene.add(b);
+      mesh(rbox(2.4, .2, .7, .06), "#A1887F", 0, .55, 0, b); mesh(rbox(2.4, .6, .15, .06), "#A1887F", 0, .95, -.3, b); for (const sx of [-1, 1]) mesh(rbox(.15, .5, .6, .04), "#6D4C41", sx, .25, 0, b);
+      ST.solids.push({ x, z: zz, r: 1.1 }); }
+    // the food stand: order in the language you are learning, then eat together
+    const SX = 0, SZ = -11.5, stall = new THREE.Group(); stall.position.set(SX, 0, SZ); scene.add(stall);
+    mesh(rbox(4, 1.1, 1.3, .12), "#FFFFFF", 0, .55, 0, stall); mesh(rbox(4.2, .2, 1.5, .06), "#FF8A65", 0, 1.15, 0, stall);
+    for (const sx of [-1, 1]) mesh(new THREE.CylinderGeometry(.08, .08, 1.8, 8), "#BDBDBD", sx * 1.9, 2, .5, stall);
+    for (let i = 0; i < 6; i++) mesh(rbox(.72, .15, 1.6, .04), i % 2 ? "#FFFFFF" : "#EF5350", -1.8 + i * .72, 2.95, .2, stall);
+    const cook = npc("bear"); cook.root.position.set(SX, 0, SZ - 1.1);
+    const stSign = labelSprite(T("🍔 たべもの やさん", "🍔 Food stand"), "#FF7043", 3.6); stSign.position.set(SX, 3.7, SZ); scene.add(stSign);
+    ST.solids.push({ box: [SX - 2.1, SX + 2.1, SZ - 1.8, SZ + .7] });
+    const FOOD = X.KW.filter(w => w.c === "food" && w.e !== "💧");
+    P.p.set((Math.random() - .5) * 6, 0, 6); P.face = Math.PI;
+
+    /* top bar: invite, balloons, who is here */
+    const invB = h("button", { class: "g-w3b", "aria-label": "invite" }, "📤");
+    wrap.querySelector(".g-scrow1").insertBefore(invB, exitB);
+    invB.onclick = () => { pulse(invB, false); if (wrap.querySelector(".g-w3sheet")) return;
+      const sh = h("div", { class: "g-w3sheet" }, h("div", { class: "g-h center" }, T("📤 ともだちや かぞくを よぶ", "📤 Invite friends or family")),
+        h("div", { class: "g-muted center" }, T(`へやばんごう ${N.code}。しっている ひとにだけ おくってね`, `Room ${N.code}. Only send it to people you know`)), N.invite(), X.btn(T("◀ とじる", "◀ Close"), "", () => sh.remove()));
+      wrap.append(sh); };
+    const MAXB = 5; let balls = 3;
+    const ballEl = h("div", { class: "g-w3pill" }), whoEl = h("div", { class: "g-w3pill" });
+    const drawBalls = () => { ballEl.textContent = `🎈 ${balls}/${MAXB}`; ballEl.classList.toggle("g-hintp", balls === 0); };
+    row2.append(ballEl, whoEl); drawBalls();
+    actB.textContent = "💦"; actB.classList.add("water");
+
+    /* voiced phrases: everyone hears them in the language they are learning */
+    const PHR = [["hello", "😊"], ["play", "🙌"], ["nice", "👍"], ["thanks", "🙏"], ["yummy", "😋"], ["bye", "👋"]];
+    let phT = 0;
+    const bar = h("div", { class: "g-plbar" }, ...PHR.map(([k, e], i) => { const b = h("button", { class: "g-plb", "aria-label": k }, e);
+      b.onclick = ev => { ev.stopPropagation(); X.unlockAudio(); if (phT > 0) return; phT = 1.2; sayPhrase(N.me, i); N.send({ k: 11, i }); }; return b; }));
+    wrap.append(bar);
+    function bubble(root, txt) { if (root.userData.bub) root.remove(root.userData.bub); const s = labelSprite(txt, "#5C6BC0", 3.6); s.position.y = 3.45; root.add(s); root.userData.bub = s;
+      setTimeout(() => { if (root.userData.bub === s) { root.remove(s); root.userData.bub = null; } }, 3200); }
+    function sayPhrase(p, i) {
+      const k = PHR[i]?.[0]; if (!k) return;
+      const r = p === N.me ? null : RM[p]; if (p !== N.me && !r) return;
+      const txt = showLine(k, null, r ? N.name(p) : ""); bubble(r ? r.a.root : me.root, PHR[i][1] + " " + txt); say(txt);
+      if (k === "yummy") { const who = r || ME; if (who.food) { (r ? r.a.root : me.root).remove(who.food); who.food = null; sfx("munch"); if (!r) earn(1); } }
+    }
+
+    /* other players */
+    const RM = {}, ME = { food: null };
+    function addRemote(p) {
+      const avd = N.av(p), a = makeAvatar(avd); scene.add(a.root);
+      const tag = labelSprite(N.name(p), N.col(p), 3.2); tag.position.y = 2.75; a.root.add(tag);
+      const r = { p, a, cur: new V3(0, 0, 5), to: new V3(0, 0, 5), face: Math.PI, toF: Math.PI, seen: false, throwT: 0, food: null, avKey: JSON.stringify(avd) };
+      a.root.visible = false; RM[p] = r; return r;
+    }
+    function roster() {
+      const ids = N.ids().filter(p => p !== N.me); let added = false;
+      for (const p of Object.keys(RM).map(Number)) if (!ids.includes(p)) { scene.remove(RM[p].a.root); delete RM[p]; }
+      for (const p of ids) {
+        const old = RM[p];
+        if (old && old.avKey !== JSON.stringify(N.av(p))) { scene.remove(old.a.root); const r = addRemote(p); r.cur.copy(old.cur); r.to.copy(old.to); r.face = old.face; r.toF = old.toF; r.seen = old.seen; r.a.root.visible = old.seen; }
+        else if (!old) { addRemote(p); added = true; }
+      }
+      whoEl.textContent = `👥 ${ids.length + 1}`;
+      if (added) { lastS = null; setTimeout(() => sendPos(true), 300); setTimeout(() => sayHi(), 500); }
+      if (ids.length) pulse(invB, false);
+    }
+    let hiT = 0;
+    function sayHi() { if (hiT > 0 || ended) return; hiT = 8; tipOnly(T("ともだちが きたよ！ 😊 ボタンで あいさつ しよう", "A friend is here! Say hello with 😊")); pulse(bar.firstChild, true); setTimeout(() => pulse(bar.firstChild, false), 4000); }
+
+    /* moving: send where I am (numbers only), a little at a time */
+    let sendT = 0, hbT = 0, lastS = null;
+    function sendPos(force) {
+      if (!force && N.busy()) return false;
+      const x = Math.round(P.p.x * 100), zz = Math.round(P.p.z * 100), f = Math.round(Math.atan2(Math.sin(P.face), Math.cos(P.face)) * 100);
+      if (!force && lastS && Math.abs(x - lastS[0]) < 8 && Math.abs(zz - lastS[1]) < 8 && Math.abs(f - lastS[2]) < 20) return false;
+      lastS = [x, zz, f]; N.send({ k: 10, x, z: zz, f }); return true;
+    }
+
+    /* water balloons */
+    const BAL = [], bGeo = new THREE.SphereGeometry(.28, 14, 10), BCOL = ["#4FC3F7", "#F06292", "#FFD54F", "#81C784"];
+    let lastHit = -1, outNow = false, emptyTold = false;
+    function launch(from, to, col, mine) { const m = mesh(bGeo, col, from.x, 1.6, from.z); const d = Math.hypot(to.x - from.x, to.z - from.z);
+      BAL.push({ m, from: new V3(from.x, 1.6, from.z), to: new V3(to.x, .2, to.z), t: 0, dur: .35 + d * .05, mine }); sfx("whoosh"); }
+    function throwBall(tgt) {
+      if (outNow || P.lock) return;
+      if (balls <= 0) { sfx("bump"); X.toast(T("みずが ないよ！ 💧ふんすいで ことばクイズに こたえよう", "No water! Answer the word quiz at the 💧 fountain")); setArrow(new V3(0, 0, 0), 4.6);
+        if (!emptyTold) { emptyTold = true; guide("みずが なくなったよ。まんなかの ふんすいに いって、ことばクイズに こたえよう", "Out of water. Go to the fountain in the middle and answer the word quiz"); } return; }
+      if (!tgt) { let bd = 12; for (const r of Object.values(RM)) { if (!r.seen) continue; const d = Math.hypot(r.cur.x - P.p.x, r.cur.z - P.p.z), an = Math.atan2(r.cur.x - P.p.x, r.cur.z - P.p.z);
+        let da = an - P.face; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 1 && d < bd) { bd = d; tgt = r; } } }
+      if (tgt) P.face = Math.atan2(tgt.cur.x - P.p.x, tgt.cur.z - P.p.z);
+      const dist = tgt ? Math.min(11, Math.hypot(tgt.cur.x - P.p.x, tgt.cur.z - P.p.z) + .4) : 8, to = new V3(P.p.x + Math.sin(P.face) * dist, 0, P.p.z + Math.cos(P.face) * dist);
+      balls--; drawBalls(); ST.throwT = .3; launch(P.p, to, BCOL[N.me % 4], true);
+      N.send({ k: 15, x: Math.round(to.x * 100), z: Math.round(to.z * 100) });
+    }
+    const splash = (x, zz) => { burst(x, 1.4, zz, 30, ["#29B6F6", "#E1F5FE", "#FFFFFF", "#81D4FA"], 5); sfx("pop"); };
+    ST.onOut = () => {
+      if (outNow) return; outNow = true; P.lock = true; P.v.set(0, 0, 0); splash(P.p.x, P.p.z); big(T("💦 びしょぬれ！", "💦 Soaked!"));
+      N.send({ k: 13, b: lastHit }); X.vib?.(120);
+      setTimeout(() => { if (!alive) return; P.p.set((Math.random() - .5) * 6, 0, 5); P.face = Math.PI; pow = POW; drawPow(); balls = Math.max(balls, 3); drawBalls(); outNow = false; P.lock = false; P.hurt = 2; big(T("✨ ふっかつ！", "✨ Back again!")); sendPos(true); }, 1600);
+    };
+
+    /* the fountain quiz and the food stand */
+    let atF = false, atS = false;
+    function quizSheet() {
+      P.lock = true; P.v.set(0, 0, 0); setArrow(null);
+      const cand = pool(null, 8), w = cand[Math.floor(Math.random() * cand.length)], opts = shuffle([w, ...others(w, 2)]); let miss = 0;
+      const sayB = h("button", { class: "g-w3b" }, "🔊"); sayB.onclick = () => say(w[lang], miss > 0);
+      const pics = h("div", { class: "g-pics" }, ...opts.map(o => { const b = h("button", { class: "g-pic", "data-ok": o === w ? "1" : "" }, o.e);
+        b.onclick = () => { if (o === w) { balls = MAXB; drawBalls(); learned(w, !miss); earn(miss ? 2 : 4); say(w[lang]); sfx("pop"); big(`${w.e} ${w[lang]}!  🎈×${MAXB}`); sh.remove(); P.lock = false; }
+          else { miss++; b.classList.add("ng"); b.disabled = true; X.beep("ng"); setTimeout(() => say(w[lang], true), 250); pics.querySelector('[data-ok="1"]')?.classList.add("g-hintp"); } }; return b; }));
+      const sh = h("div", { class: "g-w3sheet g-plquiz" }, h("div", { class: "g-h center" }, T("💧 ことばクイズ！ あたると みずふうせんが たまるよ", "💧 Word quiz! Get it right to fill your balloons")),
+        h("div", { class: "g-row center" }, sayB, h("b", { class: "g-kword" }, w[lang])), h("div", { class: "g-muted center" }, X.reading(w, lang) || ""), pics,
+        X.btn(T("◀ あとで", "◀ Later"), "", () => { sh.remove(); P.lock = false; }));
+      wrap.append(sh); setTimeout(() => say(w[lang]), 300); DBG.quiz = { w, sh };
+    }
+    function foodSheet() {
+      P.lock = true; P.v.set(0, 0, 0);
+      const opts = shuffle(FOOD).slice(0, 4);
+      say(ph("what")); showLine("what", null, "🐻");
+      const sh = h("div", { class: "g-w3sheet" }, h("div", { class: "g-h center" }, T("🐻「なにに しますか？」 たべたい ものを えらんでね", "🐻 \"What would you like?\" Pick something to eat")),
+        h("div", { class: "g-pics four" }, ...opts.map(w => { const b = h("button", { class: "g-pic lbl" }, w.e, h("span", { class: "lb" }, w[lang]));
+          b.onclick = () => { const txt = showLine("please", w); say(txt); bubble(me.root, txt); learned(w, true); earn(2);
+            if (ME.food) me.root.remove(ME.food); ME.food = emojiSprite(w.e, "#FF7043", .8); ME.food.position.set(.45, 1.15, .4); me.root.add(ME.food);
+            N.send({ k: 14, w: X.KW.indexOf(w) }); sh.remove(); P.lock = false;
+            setTimeout(() => { if (!ended && ME.food) { tipOnly(T("😋 ボタンで「おいしい！」って いって たべよう", "Press 😋 to say \"Yummy!\" and eat")); pulse(bar.children[4], true); setTimeout(() => pulse(bar.children[4], false), 4000); } }, 1800); }; return b; })),
+        X.btn(T("◀ あとで", "◀ Later"), "", () => { sh.remove(); P.lock = false; }));
+      wrap.append(sh); DBG.food = { sh, opts };
+    }
+
+    /* messages from the room */
+    N.onRoster = roster;
+    N.onG = (p, d) => {
+      if (!alive || !d || p === N.me) return;
+      const r = RM[p] || (N.ids().includes(p) ? (roster(), RM[p]) : null); if (!r) return;
+      if (d.k === 10) { r.to.set((d.x | 0) / 100, 0, (d.z | 0) / 100); r.toF = (d.f | 0) / 100; if (!r.seen) { r.seen = true; r.cur.copy(r.to); r.face = r.toF; r.a.root.visible = true; } return; }
+      if (d.k === 11) return sayPhrase(p, d.i | 0);
+      if (d.k === 15) { if (!r.seen) return; r.throwT = .3; launch(r.cur, { x: (d.x | 0) / 100, z: (d.z | 0) / 100 }, BCOL[p % 4], false); return; }
+      if (d.k === 12) { const t = d.t | 0;
+        if (t === N.me) { lastHit = p; splash(P.p.x, P.p.z); hurt(T(`ばしゃっ！ ${N.name(p)} の みずふうせん`, `Splash! ${N.name(p)}'s balloon`)); }
+        else if (RM[t]?.seen) splash(RM[t].cur.x, RM[t].cur.z); return; }
+      if (d.k === 13) { splash(r.cur.x, r.cur.z); burst(r.cur.x, 2, r.cur.z, 24); if ((d.b | 0) === N.me) { earn(5); big(T("⭐ やったね！ +5", "⭐ Got them! +5")); } else big(`💦 ${N.name(p)}`); return; }
+      if (d.k === 14) { const w = X.KW[d.w | 0]; if (!w || w.c !== "food") return; if (r.food) r.a.root.remove(r.food); r.food = emojiSprite(w.e, "#FF7043", .8); r.food.position.set(.45, 1.15, .4); r.a.root.add(r.food);
+        const txt = showLine("please", w, N.name(p)); bubble(r.a.root, txt); say(txt); return; }
+    };
+    roster();
+    setTimeout(() => sendPos(true), 200);
+    stickHint(true); pulse(actB, true);
+    tipOnly(T("😊 ボタンで あいさつ、💦で みずふうせん！", "Say hi with 😊, throw balloons with 💦!"));
+    setTimeout(() => guide("ひろばに きたよ！ ひだりの まるで あるいてね。みぎの ボタンで あいさつ、ひかっている ボタンで みずふうせんを なげるよ。まんなかの ふんすいで ことばクイズに こたえると、みずが たまるよ",
+      "Welcome to the plaza! Walk with the circle on the left. Say hello with the buttons on the right, and throw water balloons with the shining button. Answer the word quiz at the fountain to get more water"), 500);
+    setTimeout(() => { if (!ended && alive && !Object.keys(RM).length) { tipOnly(T("📤で ともだちや かぞくを よぼう！", "Invite friends or family with 📤")); pulse(invB, true); } }, 9000);
+    DBG.RM = RM; DBG.balls = () => balls; DBG.throwAt = p => throwBall(RM[p]); DBG.ME = ME; DBG.outNow = () => outNow; DBG.foodSheet = foodSheet; DBG.quizSheet = quizSheet;
+
+    update = (dt, t) => {
+      wtr.position.y = .62 + Math.sin(t * 3) * .03; jet.scale.setScalar(1 + Math.sin(t * 7) * .12);
+      phT -= dt; hiT -= dt; ST.throwT = Math.max(0, (ST.throwT || 0) - dt);
+      const tg = tapHit(Object.values(RM).filter(r => r.seen).map(r => r.a.root));
+      if (tg) { let o = tg; while (o && o.parent && o.parent !== scene) o = o.parent; const r = Object.values(RM).find(x => x.a.root === o); if (r) throwBall(r); }
+      if (input.act) { input.act = false; throwBall(null); }
+      // the fountain and the stand open when you walk up to them
+      const dF = Math.hypot(P.p.x, P.p.z), dS = Math.hypot(P.p.x - SX, P.p.z - (SZ + 1.4));
+      if (dF < 3.5 && !atF && !P.lock && !wrap.querySelector(".g-w3sheet")) { atF = true; if (balls < MAXB) quizSheet(); else X.toast(T("🎈 みずふうせんは まんたん！", "🎈 Your balloons are full!")); }
+      if (dF > 4.2) atF = false;
+      if (dS < 1.6 && !atS && !P.lock && !wrap.querySelector(".g-w3sheet")) { atS = true; foodSheet(); }
+      if (dS > 2.6) atS = false;
+      if (arwAt && dF < 4) setArrow(null);
+      sendT -= dt; hbT -= dt; if (sendT <= 0) { sendT = .4; if (sendPos(hbT <= 0)) hbT = 3; }
+      for (const r of Object.values(RM)) {
+        if (!r.seen) continue; const px = r.cur.x, pz = r.cur.z; r.cur.lerp(r.to, Math.min(1, dt * 7));
+        let da = r.toF - r.face; da = Math.atan2(Math.sin(da), Math.cos(da)); r.face += da * Math.min(1, dt * 10);
+        r.a.root.position.copy(r.cur); r.a.root.rotation.y = r.face; animate(r.a, Math.hypot(r.cur.x - px, r.cur.z - pz) / Math.max(dt, .001), dt, t);
+        r.throwT -= dt; if (r.throwT > 0) r.a.arms[1].rotation.x = -2.4;
+      }
+      cook.root.rotation.y = Math.atan2(P.p.x - SX, P.p.z - (SZ - 1.1)) * .5; animate(cook, 0, dt, t);
+      for (let i = BAL.length - 1; i >= 0; i--) { const b = BAL[i]; b.t += dt / b.dur; const k = Math.min(1, b.t);
+        b.m.position.lerpVectors(b.from, b.to, k); b.m.position.y = b.from.y * (1 - k) + b.to.y * k + Math.sin(k * Math.PI) * 2;
+        let done = k >= 1;
+        if (b.mine && !done) for (const r of Object.values(RM)) if (r.seen && Math.hypot(b.m.position.x - r.cur.x, b.m.position.z - r.cur.z) < .9 && b.m.position.y < 2.4) {
+          done = true; splash(r.cur.x, r.cur.z); N.send({ k: 12, t: r.p }); earn(1); break; }
+        if (done) { scene.remove(b.m); BAL.splice(i, 1); if (k >= 1) burst(b.to.x, .3, b.to.z, 10, ["#4FC3F7", "#E1F5FE"], 3); } }
+    };
+  }
+
   /* ---------- per frame: move, camera, particles ---------- */
   const startP = P.p.clone(); let clock = 0, last = performance.now(), alive = true, fpsN = 0;
   function move(dt) {
@@ -522,7 +725,7 @@ export function startScene(X, kind) {
     P.hurt = Math.max(0, P.hurt - dt);
     if (arwAt) { arw.position.set(arwAt.x, arwY + Math.abs(Math.sin(clock * 4)) * .5, arwAt.z); arw.rotation.y += dt * 3; }
     if (kind !== "car") { me.root.position.copy(P.p); me.root.rotation.y = P.face; me.root.visible = !(P.hurt > 0 && Math.floor(clock * 12) % 2);
-      if (!P.lock) animate(me, Math.hypot(P.v.x, P.v.z), dt, clock); if (input.actHeld && kind === "water") { me.arms[1].rotation.x = -1.5; me.arms[0].rotation.x = -1.3; }
+      if (!P.lock) animate(me, Math.hypot(P.v.x, P.v.z), dt, clock); if (ST.throwT > 0) me.arms[1].rotation.x = -2.4; if (input.actHeld && kind === "water") { me.arms[1].rotation.x = -1.5; me.arms[0].rotation.x = -1.3; }
       blob.position.set(P.p.x, .03, P.p.z); }
     const c = ST.cam, fx = c.fixed ? c.fixed.x : P.p.x, fz = c.fixed ? c.fixed.z : P.p.z;
     const cx = kind === "car" ? P.p.x * .6 : fx, cy = kind === "car" ? 4.6 : c.hgt, cz = kind === "car" ? P.p.z + 8.5 : fz + c.d;
