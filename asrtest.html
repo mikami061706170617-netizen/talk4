@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talk4 聞き取りテスト</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:16px;color:#1d2a2b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cfe9e7;padding:4px 6px;vertical-align:top;font-size:12px}th{background:#eaf7f6}.ok{background:#e6f7ea}.ng{background:#fde8e6}#sum{font-size:16px;font-weight:700;margin:10px 0}</style></head>
+<body>
+<h1>Talk4 聞き取りテスト（窓口モードと同じ指示）</h1>
+<p>機械の声で文を読み上げ → 雑音を混ぜる → 窓口モードと同じ聞き取りに送る → 元の文と比べる。標準AI（無料）と高精度AI（コードあり）を比べます。</p>
+<button id="go">始める</button> <span id="st"></span>
+<div id="sum"></div>
+<table><thead><tr><th>言語</th><th>雑音</th><th>AI</th><th>判定</th><th>元の文</th><th>聞き取った文</th><th>日本語訳</th><th>文字の誤り</th><th>秒</th></tr></thead><tbody id="tb"></tbody></table>
+<script type="module">
+const PROXY = "https://talk4-ai.ancient-pine-270e.workers.dev";
+const CODE = (location.hash.match(/k=([A-Z0-9-]+)/i) || [])[1] || "";
+const S = [
+  ["en", "Hi, I booked a double room for three nights under the name Johnson. Can I check in now?"],
+  ["ru", "Здравствуйте, у нас бронь на двоих на имя Петров. Можно оставить чемоданы до заезда?"],
+  ["ka", "გამარჯობა, ორი ადამიანისთვის მაგიდა გაქვთ? ხაჭაპური და ორი ლიმონათი გვინდა."],
+  ["zh", "你好，我们预订了两个房间，请问早餐几点开始？"],
+  ["ko", "안녕하세요, 체크아웃은 몇 시까지예요? 짐을 맡길 수 있나요?"],
+  ["de", "Guten Abend, haben Sie einen Tisch für vier Personen? Wir haben keine Reservierung."],
+  ["ar", "مرحبا، هل يمكنني الدفع بالبطاقة؟ وأريد فاتورة من فضلك."],
+  ["hi", "नमस्ते, क्या इस डिश में मूंगफली है? मेरे बेटे को एलर्जी है।"],
+  ["tr", "Merhaba, havaalanına taksi çağırabilir misiniz? Saat beşte uçağımız var."],
+  ["ja", "チェックインは午後二時からです。パスポートを見せていただけますか？"],
+];
+const NAMES = { ja: "Japanese", en: "English" };
+const $ = id => document.getElementById(id);
+const post = b => { const t0 = performance.now(); return fetch(PROXY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(b) }).then(r => r.json()).then(j => (j._ms = performance.now() - t0, j)); };
+function pcmFromB64(b64) { const bin = atob(b64), n = bin.length >> 1, out = new Float32Array(n); for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; out[i] = v / 32768; } return out; }
+function resample(x, from, to) { const r = from / to, n = Math.floor(x.length / r), o = new Float32Array(n); for (let i = 0; i < n; i++) { const p = i * r, k = Math.floor(p), f = p - k; o[i] = (x[k] || 0) * (1 - f) + (x[k + 1] || 0) * f; } return o; }
+const rms = x => Math.sqrt(x.reduce((a, v) => a + v * v, 0) / x.length);
+function pink(n) { let b0 = 0, b1 = 0, b2 = 0; const o = new Float32Array(n); for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; o[i] = b0 + b1 + b2 + w * .1848; } return o; }
+function mix(sig, noise, snrDb) { const g = rms(sig) / (rms(noise) * Math.pow(10, snrDb / 20)); return sig.map((v, i) => v + noise[i % noise.length] * g); }
+// same as group.html toWav (16 kHz, loudness boost)
+function toWav(all, rate) {
+  const target = 16000, len = all.length, ratio = rate / target, n = Math.floor(len / ratio);
+  const buf = new DataView(new ArrayBuffer(44 + n * 2)), w = (p, s) => [...s].forEach((ch, k) => buf.setUint8(p + k, ch.charCodeAt(0)));
+  w(0, "RIFF"); buf.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); buf.setUint32(16, 16, true); buf.setUint16(20, 1, true); buf.setUint16(22, 1, true);
+  buf.setUint32(24, target, true); buf.setUint32(28, target * 2, true); buf.setUint16(32, 2, true); buf.setUint16(34, 16, true); w(36, "data"); buf.setUint32(40, n * 2, true);
+  let peak = 0; for (let k = 0; k < len; k += 4) peak = Math.max(peak, Math.abs(all[k]));
+  const boost = peak > 0 ? Math.min(12, 0.9 / peak) : 1;
+  for (let k = 0; k < n; k++) { const v = Math.max(-1, Math.min(1, all[Math.floor(k * ratio)] * boost)); buf.setInt16(44 + k * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+  let bin = ""; const u8 = new Uint8Array(buf.buffer); for (let k = 0; k < u8.length; k += 0x8000) bin += String.fromCharCode(...u8.subarray(k, k + 0x8000));
+  return btoa(bin);
+}
+const prompt = `You are a live interpreter in Tbilisi (meetings, classes, the shop). People in the room speak: ja (Japanese), en (English).
+1. Listen carefully and decide which of those languages is being spoken from the sounds themselves (Georgian and Russian sound very different from Japanese). At this reception counter the visitor may speak ANY language, not only the ones listed: identify the real language and use its ISO 639-1 code in "lang" (Traditional Chinese: "tw", Simplified Chinese: "zh", Filipino: "tl"); then give the Japanese translation in "tr.ja". Ignore background chatter, TV, music and other people far from the microphone: only transcribe the person speaking closest to the device.
+2. Transcribe the audio exactly, in that language and its own script (Georgian in Georgian letters, Russian in Cyrillic).
+3. Translate it into every OTHER language in the room. Never add any detail that was not said. Natural, polite, spoken style.
+Write numbers, prices, times and dates exactly as heard, as digits. Never guess a word to fit a topic: if a word is unclear, write what it sounds like.
+Conversation so far:
+(none yet)
+4. "complete": true if the speaker clearly finished a sentence or thought; false if they stopped in the middle.
+Answer only JSON: {"lang":"<code>","text":"<transcript>","tr":{"<code>":"<translation>"},"complete":true}. If there is no clear speech, or you are not sure what was said, answer {"lang":"","text":""}. Never make up words.`;
+const norm = s => (s || "").toLowerCase().normalize("NFKC").replace(/[\s\p{P}\p{S}]/gu, "");
+function cer(a, b) { a = [...norm(a)]; b = [...norm(b)]; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return a.length ? d[a.length][b.length] / a.length : 0; }
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const sum = {};
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  const voices = {};
+  for (const [l, t] of S) {
+    $("st").textContent = "声を作っています: " + l;
+    const j = await post({ task: "speak", text: t, g: Math.random() < .5 ? "m" : "f", code: CODE });
+    if (!j.audio) { voices[l] = null; continue; }
+    const rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
+    voices[l] = { x: pcmFromB64(j.audio), rate };
+  }
+  const babbleSrc = Object.values(voices).filter(Boolean);
+  const tiers = CODE ? [["", "標準"], [CODE, "高精度"]] : [["", "標準"]];
+  for (const [l, t] of S) {
+    const v = voices[l];
+    if (!v) { $("tb").insertAdjacentHTML("beforeend", `<tr class="ng"><td>${l}</td><td colspan=8>機械の声が作れませんでした</td></tr>`); continue; }
+    const pad = new Float32Array(Math.round(v.rate * .4)), x = Float32Array.from([...pad, ...v.x, ...pad]);
+    const other = babbleSrc.find(o => o !== v) || v, bab = resample(other.x, other.rate, v.rate);
+    const conds = [["静か", x], ["雑音(エアコン級)", mix(x, pink(x.length), 10)], ["店のざわざわ", mix(mix(x, bab, 6), pink(x.length), 12)]];
+    for (const [cn, sig] of conds) for (const [code, tn] of tiers) {
+      $("st").textContent = `${l} / ${cn} / ${tn}`;
+      let j, out = {}, err = "";
+      try { j = await post({ request: { contents: [{ role: "user", parts: [{ inline_data: { mime_type: "audio/wav", data: toWav(sig, v.rate) } }, { text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2, thinkingConfig: { thinkingLevel: "low" } } }, quality: "high", code });
+        const raw = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").replace(/^```json|```$/g, "").trim();
+        out = JSON.parse(raw || "{}"); if (j.error) err = j.error.message; } catch (e) { err = String(e.message || e); }
+      const e = cer(t, out.text), langOk = out.lang === l || (l === "zh" && out.lang === "tw");
+      const k = tn + " / " + cn; (sum[k] ||= { n: 0, e: 0, lang: 0, ms: 0 }); sum[k].n++; sum[k].e += Math.min(1, e); sum[k].lang += langOk ? 1 : 0; sum[k].ms += j?._ms || 0;
+      $("tb").insertAdjacentHTML("beforeend", `<tr class="${e < .1 && langOk ? "ok" : "ng"}"><td>${l}</td><td>${cn}</td><td>${tn} (${esc(j?.t4)})</td><td>${esc(out.lang)}</td><td>${esc(t)}</td><td>${esc(out.text)}${err ? " ⚠" + esc(err) : ""}</td><td>${esc(out.tr?.ja)}</td><td>${Math.round(e * 100)}%</td><td>${((j?._ms || 0) / 1000).toFixed(1)}</td></tr>`);
+      $("sum").innerHTML = Object.entries(sum).map(([k, s]) => `${k}: 文字の誤り ${Math.round(100 * s.e / s.n)}%・言語の判定 ${s.lang}/${s.n}・平均 ${(s.ms / s.n / 1000).toFixed(1)}秒`).join("<br>");
+    }
+  }
+  $("st").textContent = "終わり";
+};
+</script>
+</body></html>
