@@ -44,7 +44,7 @@ export async function aiOnce(lang, long = false, onLevel) {
   const ctx = new (window.AudioContext || window.webkitAudioContext)(); try { await ctx.resume(); } catch {}
   const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1);
   const chunks = []; let heard = false, lastLoud = 0, done = false; const t0 = Date.now(), isVoice = voiceGate(), band = speechBand(ctx, src);
-  const quiet = long === "talk" ? 10000 : long ? 2500 : 1500;   // conversation: 10 s of silence; answers: 2.5 s; one word: 1.5 s
+  const quiet = long === "talk" ? 2200 : long ? 2500 : 1500;   // conversation: 2.2 s of silence (10 s felt far too slow); answers: 2.5 s; one word: 1.5 s
   return new Promise(resolve => {
     const stop = async () => {
       if (done) return; done = true; cur = null;

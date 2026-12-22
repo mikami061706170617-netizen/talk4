@@ -254,7 +254,7 @@ async function sayAI(text, slow) { dlog("app voice: " + (text || "").slice(0, 14
     }
     if (!j) throw 0;
     let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
-    if (bin.startsWith("RIFF")) { rate = bin.charCodeAt(24) | (bin.charCodeAt(25) << 8) | (bin.charCodeAt(26) << 16); bin = bin.slice(44); }
+    if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (o + 8 <= bin.length && bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4) + (u(o + 4) & 1); } const len = u(o + 4); bin = bin.slice(o + 8, len && len < 0xFFFFFF00 ? o + 8 + len : undefined); }   // a ready WAV: only its sound part (the AI label stored after it was played as a loud noise at the end)
     const n = bin.length >> 1, buf = actx.createBuffer(1, n, rate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) { let x = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (x > 32767) x -= 65536; d[i] = x / 32768; }
     const src = actx.createBufferSource(); src.buffer = buf; src.playbackRate.value = slow ? 0.8 : 1; src.connect(actx.destination); playing = src; src.start();
