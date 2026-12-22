@@ -33,6 +33,12 @@ section{padding:96px 0}
 .bar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:20px 26px;color:#fff;font-size:13px;letter-spacing:.14em}
 .bar .logo{font:700 16px "Noto Sans",sans-serif;letter-spacing:.1em}.bar .logo span{color:var(--sage)}
 .bar a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.6);padding-bottom:2px}
+.lsw{display:flex;gap:4px}.lsw a{border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:4px 11px;font-size:12px;letter-spacing:.06em}.lsw a.on{background:#fff;color:var(--deep);border-color:#fff}
+.phone .play{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(255,255,255,.94);color:var(--deep);border-radius:999px;padding:9px 18px;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.cmv{background:var(--deep);color:#fff;padding:80px 0}.cmv .eyebrow{color:var(--sage)}.cmv .sub{color:rgba(255,255,255,.75)}
+.cmbox{max-width:380px;margin:0 auto;border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45);background:#000;aspect-ratio:9/16}
+.cmbox video{width:100%;height:100%;display:block;background:#000}
+.cmv .vl{margin-top:22px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.cmv .vl a{color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 16px;text-decoration:none;font-size:14px}.cmv .vl a.on{background:#fff;color:var(--deep)}
 
 .hero{position:relative;min-height:100vh;min-height:100svh;color:#fff;display:flex;align-items:center;overflow:hidden}
 .hero .bg{position:absolute;inset:0;background:url(media/biz/oldtown.jpg) center 45%/cover;transform:scale(1.04)}
@@ -204,28 +210,39 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
 
 <header class="hero">
   <div class="bg"></div>
-  <div class="bar"><div class="logo">TALK4 <span>COUNTER</span></div><a href="#" id="tg"><span lang="ja">English</span><span lang="en">日本語</span></a></div>
+  <div class="bar"><div class="logo">TALK4 <span>COUNTER</span></div><nav class="lsw" id="lsw"><a href="?l=ja" data-l="ja">日本語</a><a href="?l=en" data-l="en">EN</a><a href="?l=ru" data-l="ru">RU</a><a href="?l=ka" data-l="ka">ქარ</a></nav></div>
   <div class="wrap">
     <div>
       <div class="eyebrow">Talk4 Counter Mode</div>
       <h1 lang="ja">受付に置くだけで、<br><em>外国のお客さまと</em><br>話せる。</h1>
-      <h1 lang="en">Put it on your counter.<br><em>Talk to any guest.</em></h1>
+      <h1 lang="en" data-ru="Поставьте на стойку.&lt;br/&gt;&lt;em&gt;Говорите с любым гостем.&lt;/em&gt;" data-ka="დადეთ მიმღებზე.&lt;br/&gt;&lt;em&gt;ესაუბრეთ ნებისმიერ სტუმარს.&lt;/em&gt;">Put it on your counter.<br><em>Talk to any guest.</em></h1>
       <p class="lead" lang="ja">話すと、お客さまの言葉に訳して大きく表示・読み上げ。お客さまの話も日本語で読めます。言語は自動で聞き分け。いまあるタブレットやスマホで使えます。</p>
-      <p class="lead" lang="en">Speak, and the guest reads it in their language, large on the screen and read aloud. You read their answer in yours. The language is detected automatically. Works on the tablet or phone you already have.</p>
-      <a class="btn" data-wa="demo" href="#"><span lang="ja">無料デモを申し込む</span><span lang="en">Book a free demo</span></a><a class="btn ghost" data-demo href="group.html#counter"><span lang="ja">デモ画面を開く</span><span lang="en">Open the demo screen</span></a>
+      <p class="lead" lang="en" data-ru="Вы говорите, а гость читает это на своём языке: крупно на экране и вслух. Его ответ вы читаете на своём. Язык определяется автоматически. Работает на планшете или телефоне, который у вас уже есть." data-ka="თქვენ ლაპარაკობთ, სტუმარი კი კითხულობს თავის ენაზე: ეკრანზე დიდად და ხმამაღლა. მის პასუხს თქვენ კითხულობთ თქვენს ენაზე. ენას თავად ცნობს. მუშაობს პლანშეტზე ან ტელეფონზე, რომელიც უკვე გაქვთ.">Speak, and the guest reads it in their language, large on the screen and read aloud. You read their answer in yours. The language is detected automatically. Works on the tablet or phone you already have.</p>
+      <a class="btn" data-wa="demo" href="#"><span lang="ja">無料デモを申し込む</span><span lang="en" data-ru="Бесплатная демонстрация" data-ka="უფასო დემო">Book a free demo</span></a><a class="btn ghost" data-demo href="group.html#counter"><span lang="ja">デモ画面を開く</span><span lang="en" data-ru="Открыть демо-экран" data-ka="დემო ეკრანის გახსნა">Open the demo screen</span></a>
       <div class="facts">
-        <div><b>27</b><span lang="ja">の言語を自動で聞き分け</span><span lang="en">languages detected</span></div>
-        <div><b>0</b><span lang="ja">インストール不要</span><span lang="en">apps to install</span></div>
-        <div><b>₾0</b><span lang="ja">から始められる</span><span lang="en">to start</span></div>
+        <div><b>27</b><span lang="ja">の言語を自動で聞き分け</span><span lang="en" data-ru="языков определяет сам" data-ka="ენას თავად ცნობს">languages detected</span></div>
+        <div><b>0</b><span lang="ja">インストール不要</span><span lang="en" data-ru="приложений устанавливать" data-ka="აპლიკაციის დაყენება">apps to install</span></div>
+        <div><b>$0</b><span lang="ja">から始められる</span><span lang="en" data-ru="для начала" data-ka="დასაწყებად">to start</span></div>
       </div>
     </div>
     <div class="phone">
       <video lang="ja" src="media/cm_ja.mp4" poster="media/cm_ja.jpg" autoplay muted loop playsinline preload="metadata"></video>
       <video lang="en" src="media/cm_en.mp4" poster="media/cm_en.jpg" muted loop playsinline preload="none"></video>
+      <a class="play" href="#cm" data-play>▶ <span lang="ja">音声つきで見る</span><span lang="en" data-ru="Смотреть со звуком" data-ka="ხმით ნახვა">Watch with sound</span></a>
     </div>
   </div>
   <div class="scroll">SCROLL</div>
 </header>
+
+<section class="cmv" id="cm">
+  <div class="wrap center">
+    <div class="eyebrow">Video</div>
+    <h2 lang="ja">1分でわかる Talk4</h2><h2 lang="en" data-ru="Talk4 за одну минуту" data-ka="Talk4 ერთ წუთში">Talk4 in one minute</h2>
+    <p class="sub" lang="ja">音が出ます。▶ を押して再生してください。</p><p class="sub" lang="en" data-ru="Со звуком. Нажмите ▶." data-ka="ხმით. დააჭირეთ ▶-ს.">With sound. Press ▶ to play.</p>
+    <div class="cmbox"><video id="cmvid" controls playsinline preload="metadata" poster="media/cm_ja.jpg" src="media/cm_ja.mp4"></video></div>
+    <div class="vl" id="vl"></div>
+  </div>
+</section>
 
 <div class="langs" aria-hidden="true"><div><span>日本語</span><span>English</span><span>ქართული</span><span>Русский</span><span>中文</span><span>한국어</span><span>Español</span><span>Français</span><span>Deutsch</span><span>Türkçe</span><span>العربية</span><span>Italiano</span><span>Português</span><span>Українська</span><span>Հայերեն</span><span>Azərbaycan</span><span>עברית</span><span>हिन्दी</span><span>ไทย</span><span>Tiếng Việt</span><span>Bahasa Indonesia</span><span>Nederlands</span><span>Polski</span><span>Ελληνικά</span><span>فارسی</span><span>繁體中文</span><span>Қазақша</span></div></div>
 
@@ -235,7 +252,7 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
     <div class="rv">
       <div class="eyebrow">The problem</div>
       <h2 lang="ja">こんなこと、ありませんか</h2>
-      <h2 lang="en">Sound familiar?</h2>
+      <h2 lang="en" data-ru="Знакомо?" data-ka="ნაცნობია?">Sound familiar?</h2>
       <div class="rule"></div>
       <ul class="pains" lang="ja">
         <li>英語を話せるスタッフがいない時間がある</li>
@@ -243,14 +260,24 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
         <li>アレルギーや支払いなど、間違えられない話がある</li>
         <li>耳の不自由なお客さまにも、きちんと伝えたい</li>
       </ul>
-      <ul class="pains" lang="en">
+      <ul class="pains" lang="en" data-ru="
+&lt;li&gt;В некоторые смены нет сотрудников, говорящих по-английски&lt;/li&gt;
+&lt;li&gt;С переводчиком в телефоне приходится всё время передавать телефон туда-сюда&lt;/li&gt;
+&lt;li&gt;Аллергии и оплата: здесь ошибаться нельзя&lt;/li&gt;
+&lt;li&gt;Хочется хорошо обслуживать и гостей с нарушением слуха&lt;/li&gt;
+" data-ka="
+&lt;li&gt;ზოგ ცვლაში ინგლისურად მოლაპარაკე თანამშრომელი არ არის&lt;/li&gt;
+&lt;li&gt;ტელეფონის მთარგმნელით ტელეფონს გამუდმებით ერთმანეთს გადასცემთ&lt;/li&gt;
+&lt;li&gt;ალერგიასა და გადახდაში შეცდომა დაუშვებელია&lt;/li&gt;
+&lt;li&gt;გსურთ სმენადაქვეითებულ სტუმრებსაც კარგად მოემსახუროთ&lt;/li&gt;
+">
         <li>Some shifts have no staff who speak English</li>
         <li>With a phone translator, you keep passing the phone back and forth</li>
         <li>Allergies and payments must not be misunderstood</li>
         <li>You want to serve guests with hearing loss properly</li>
       </ul>
       <p class="answer" lang="ja">カウンターのタブレット1台が、通訳になります。</p>
-      <p class="answer" lang="en">One tablet on the counter becomes your interpreter.</p>
+      <p class="answer" lang="en" data-ru="Один планшет на стойке становится вашим переводчиком." data-ka="მიმღებზე დადებული ერთი პლანშეტი თქვენი თარჯიმანი ხდება.">One tablet on the counter becomes your interpreter.</p>
     </div>
   </div>
 </section>
@@ -259,16 +286,16 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
   <div class="wrap">
     <div class="eyebrow">Real screens</div>
     <h2 lang="ja">実際の画面</h2>
-    <h2 lang="en">The real screens</h2>
+    <h2 lang="en" data-ru="Настоящие экраны" data-ka="ნამდვილი ეკრანები">The real screens</h2>
     <p class="sub" lang="ja">下はスタッフ側、上はお客さま側（逆さま）。カウンターをはさんで、お互い正面から読めます。</p>
-    <p class="sub" lang="en">Staff side at the bottom, guest side upside down at the top. Both read it the right way up across the counter.</p>
+    <p class="sub" lang="en" data-ru="Внизу сторона сотрудника, сверху перевёрнутая сторона гостя. Через стойку оба читают текст правильно." data-ka="ქვემოთ თანამშრომლის მხარეა, ზემოთ კი სტუმრის მხარე, ამოტრიალებული. მიმღების ორივე მხრიდან ტექსტი სწორად იკითხება.">Staff side at the bottom, guest side upside down at the top. Both read it the right way up across the counter.</p>
     <div class="rail">
-      <div class="shot"><div class="frame"><img src="media/biz/s-j1.jpg" alt="" loading="lazy"></div><p><b>English</b><span lang="ja">「2人の席と英語のメニューは？」を日本語で表示</span><span lang="en">"A table for two and an English menu?" shown in Japanese</span></p></div>
-      <div class="shot"><div class="frame"><img src="media/biz/s-j3.jpg" alt="" loading="lazy"></div><p><b>中文</b><span lang="ja">エビのアレルギーの確認も、間違えずに</span><span lang="en">A shrimp allergy, checked without mistakes</span></p></div>
-      <div class="shot"><div class="frame"><img src="media/biz/s-j5.jpg" alt="" loading="lazy"></div><p><b>한국어</b><span lang="ja">チェックアウトの時間とタクシーの手配</span><span lang="en">Checkout time and a taxi to the airport</span></p></div>
-      <div class="shot"><div class="frame"><img src="media/biz/s-g1.jpg" alt="" loading="lazy"></div><p><b>ქართული × English</b><span lang="ja">ジョージア語のスタッフが、英語のチェックインに対応</span><span lang="en">Georgian-speaking staff handle an English check-in</span></p></div>
-      <div class="shot"><div class="frame"><img src="media/biz/s-g3.jpg" alt="" loading="lazy"></div><p><b>Long request</b><span lang="ja">長い問い合わせも、文字の大きさを合わせて1画面に</span><span lang="en">A long request fits on one screen</span></p></div>
-      <div class="shot"><div class="frame"><img src="media/biz/s-g6.jpg" alt="" loading="lazy"></div><p><b>Русский</b><span lang="ja">朝食の時間と、チェックアウト後の荷物の預かり</span><span lang="en">Breakfast hours and keeping luggage after checkout</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-j1.jpg" alt="" loading="lazy"></div><p><b>English</b><span lang="ja">「2人の席と英語のメニューは？」を日本語で表示</span><span lang="en" data-ru="«Столик на двоих и меню на английском?» показано по-японски" data-ka="„მაგიდა ორზე და ინგლისური მენიუ?“ ნაჩვენებია იაპონურად">"A table for two and an English menu?" shown in Japanese</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-j3.jpg" alt="" loading="lazy"></div><p><b>中文</b><span lang="ja">エビのアレルギーの確認も、間違えずに</span><span lang="en" data-ru="Аллергия на креветки: уточнили без ошибок" data-ka="კრევეტებზე ალერგია, შეცდომის გარეშე">A shrimp allergy, checked without mistakes</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-j5.jpg" alt="" loading="lazy"></div><p><b>한국어</b><span lang="ja">チェックアウトの時間とタクシーの手配</span><span lang="en" data-ru="Время выезда и такси в аэропорт" data-ka="გასვლის დრო და ტაქსი აეროპორტში">Checkout time and a taxi to the airport</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-g1.jpg" alt="" loading="lazy"></div><p><b>ქართული × English</b><span lang="ja">ジョージア語のスタッフが、英語のチェックインに対応</span><span lang="en" data-ru="Сотрудник, говорящий по-грузински, оформляет заезд на английском" data-ka="ქართულად მოლაპარაკე თანამშრომელი ინგლისურენოვან სტუმარს აბინავებს">Georgian-speaking staff handle an English check-in</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-g3.jpg" alt="" loading="lazy"></div><p><b>Long request</b><span lang="ja">長い問い合わせも、文字の大きさを合わせて1画面に</span><span lang="en" data-ru="Длинная просьба помещается на одном экране" data-ka="გრძელი თხოვნა ერთ ეკრანზე ეტევა">A long request fits on one screen</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-g6.jpg" alt="" loading="lazy"></div><p><b>Русский</b><span lang="ja">朝食の時間と、チェックアウト後の荷物の預かり</span><span lang="en" data-ru="Время завтрака и хранение багажа после выезда" data-ka="საუზმის დრო და ბარგის შენახვა გასვლის შემდეგ">Breakfast hours and keeping luggage after checkout</span></p></div>
     </div>
     <p class="hint">SWIPE →</p>
   </div>
@@ -279,16 +306,16 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
     <div class="center rv">
       <div class="eyebrow">Features</div>
       <h2 lang="ja">Talk4 窓口モードでできること</h2>
-      <h2 lang="en">What Counter Mode does</h2>
+      <h2 lang="en" data-ru="Что умеет режим стойки" data-ka="რას აკეთებს მიმღების რეჟიმი">What Counter Mode does</h2>
       <div class="rule"></div>
     </div>
     <div class="feat rv" style="margin-top:40px">
-      <div><span class="n">01</span><b lang="ja">向かい合って読める</b><b lang="en">Face to face</b><p lang="ja">画面を上下2つに分け、お客さま側は逆さまに表示。カウンターをはさんで、お互い正面から読めます。</p><p lang="en">The screen is split in two and the guest's half is upside down, so both sides read it the right way up.</p></div>
-      <div><span class="n">02</span><b lang="ja">置いておくだけ</b><b lang="en">Leave it on</b><p lang="ja">話すだけで、27の言語を自動で聞き分けます。言語を選ぶボタンを押す必要はありません。</p><p lang="en">Just talk. It tells 27 languages apart automatically. Nobody has to pick a language.</p></div>
-      <div><span class="n">03</span><b lang="ja">文字と声の両方</b><b lang="en">Text and voice</b><p lang="ja">相手の言葉で大きく表示し、声でも読み上げます。読み上げは切り替えられます。</p><p lang="en">Shown large in the other person's language and read aloud. Voice can be switched off.</p></div>
-      <div><span class="n">04</span><b lang="ja">意味が伝わる訳</b><b lang="en">Meaning, not just words</b><p lang="ja">言葉どおりではなく、前後の流れから意味が伝わるように、ていねいな言い方で訳します。</p><p lang="en">It translates what the speaker means, using the conversation so far, in a polite tone.</p></div>
-      <div><span class="n">05</span><b lang="ja">長い文も画面に収まる</b><b lang="en">Long requests fit</b><p lang="ja">文字の大きさを自動で合わせます。ホテルの長い問い合わせも、スクロールなしで読めます。</p><p lang="en">The text size adjusts itself, so long hotel requests are readable without scrolling.</p></div>
-      <div><span class="n">06</span><b lang="ja">通訳キャラクター</b><b lang="en">An interpreter character</b><p lang="ja">画面の真ん中で、訳している間は光る球のキャラクターが話して見せます。今訳していることがひと目で分かります。</p><p lang="en">A glowing orb in the middle of the screen talks while it translates, so the guest can see it is working.</p></div>
+      <div><span class="n">01</span><b lang="ja">向かい合って読める</b><b lang="en" data-ru="Лицом к лицу" data-ka="პირისპირ">Face to face</b><p lang="ja">画面を上下2つに分け、お客さま側は逆さまに表示。カウンターをはさんで、お互い正面から読めます。</p><p lang="en" data-ru="Экран делится на две части, половина гостя перевёрнута, поэтому обе стороны читают текст правильно." data-ka="ეკრანი ორად იყოფა, სტუმრის ნახევარი ამოტრიალებულია, ასე რომ ორივე მხარე ტექსტს სწორად კითხულობს.">The screen is split in two and the guest's half is upside down, so both sides read it the right way up.</p></div>
+      <div><span class="n">02</span><b lang="ja">置いておくだけ</b><b lang="en" data-ru="Просто оставьте включённым" data-ka="უბრალოდ ჩართული დატოვეთ">Leave it on</b><p lang="ja">話すだけで、27の言語を自動で聞き分けます。言語を選ぶボタンを押す必要はありません。</p><p lang="en" data-ru="Просто говорите. Он сам различает 27 языков. Никому не нужно выбирать язык." data-ka="უბრალოდ ილაპარაკეთ. 27 ენას თავად არჩევს. ენის არჩევა არავის სჭირდება.">Just talk. It tells 27 languages apart automatically. Nobody has to pick a language.</p></div>
+      <div><span class="n">03</span><b lang="ja">文字と声の両方</b><b lang="en" data-ru="Текст и голос" data-ka="ტექსტი და ხმა">Text and voice</b><p lang="ja">相手の言葉で大きく表示し、声でも読み上げます。読み上げは切り替えられます。</p><p lang="en" data-ru="Крупно на языке собеседника и вслух. Голос можно выключить." data-ka="მეორე მხარის ენაზე დიდად ჩანს და ხმამაღლა იკითხება. ხმის გამორთვა შეიძლება.">Shown large in the other person's language and read aloud. Voice can be switched off.</p></div>
+      <div><span class="n">04</span><b lang="ja">意味が伝わる訳</b><b lang="en" data-ru="Смысл, а не просто слова" data-ka="აზრი და არა მხოლოდ სიტყვები">Meaning, not just words</b><p lang="ja">言葉どおりではなく、前後の流れから意味が伝わるように、ていねいな言い方で訳します。</p><p lang="en" data-ru="Переводит то, что человек имеет в виду, с учётом всего разговора, вежливым языком." data-ka="თარგმნის იმას, რისი თქმაც სურს ადამიანს, მთელი საუბრის გათვალისწინებით და თავაზიანად.">It translates what the speaker means, using the conversation so far, in a polite tone.</p></div>
+      <div><span class="n">05</span><b lang="ja">長い文も画面に収まる</b><b lang="en" data-ru="Длинные просьбы помещаются" data-ka="გრძელი თხოვნებიც ეტევა">Long requests fit</b><p lang="ja">文字の大きさを自動で合わせます。ホテルの長い問い合わせも、スクロールなしで読めます。</p><p lang="en" data-ru="Размер текста подстраивается сам, и длинные просьбы гостей отеля читаются без прокрутки." data-ka="ტექსტის ზომა თავად ერგება, ამიტომ სასტუმროს გრძელი თხოვნებიც გადახვევის გარეშე იკითხება.">The text size adjusts itself, so long hotel requests are readable without scrolling.</p></div>
+      <div><span class="n">06</span><b lang="ja">通訳キャラクター</b><b lang="en" data-ru="Персонаж-переводчик" data-ka="პერსონაჟი-თარჯიმანი">An interpreter character</b><p lang="ja">画面の真ん中で、訳している間は光る球のキャラクターが話して見せます。今訳していることがひと目で分かります。</p><p lang="en" data-ru="Светящийся шар в центре экрана «говорит», пока идёт перевод, и гость видит, что всё работает." data-ka="ეკრანის შუაში მანათობელი ბურთი „ლაპარაკობს“, სანამ თარგმნის, და სტუმარი ხედავს, რომ ყველაფერი მუშაობს.">A glowing orb in the middle of the screen talks while it translates, so the guest can see it is working.</p></div>
     </div>
   </div>
 </section>
@@ -298,13 +325,13 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
     <div class="center rv">
       <div class="eyebrow">Where it fits</div>
       <h2 lang="ja">こんな場所で使えます</h2>
-      <h2 lang="en">Where it fits</h2>
+      <h2 lang="en" data-ru="Где пригодится" data-ka="სად გამოგადგებათ">Where it fits</h2>
       <div class="rule"></div>
     </div>
     <div class="scenes rv" style="margin-top:40px">
-      <div class="scene"><img src="media/biz/terrace.jpg" alt="" loading="lazy"><span lang="ja">ホテル・ゲストハウスのフロント</span><span lang="en">Hotel and guesthouse front desks</span></div>
-      <div class="scene"><img src="media/biz/inside.jpg" alt="" loading="lazy"><span lang="ja">飲食店のレジ・注文・案内</span><span lang="en">Restaurant counters and ordering</span></div>
-      <div class="scene"><img src="media/biz/river.jpg" alt="" loading="lazy"><span lang="ja">観光案内所・ツアーの受付</span><span lang="en">Tourist info and tour desks</span></div>
+      <div class="scene"><img src="media/biz/terrace.jpg" alt="" loading="lazy"><span lang="ja">ホテル・ゲストハウスのフロント</span><span lang="en" data-ru="Ресепшен отелей и гостевых домов" data-ka="სასტუმროებისა და საოჯახო სასტუმროების მიმღები">Hotel and guesthouse front desks</span></div>
+      <div class="scene"><img src="media/biz/inside.jpg" alt="" loading="lazy"><span lang="ja">飲食店のレジ・注文・案内</span><span lang="en" data-ru="Кассы и заказы в ресторанах" data-ka="რესტორნის სალარო და შეკვეთები">Restaurant counters and ordering</span></div>
+      <div class="scene"><img src="media/biz/river.jpg" alt="" loading="lazy"><span lang="ja">観光案内所・ツアーの受付</span><span lang="en" data-ru="Туринформация и стойки туров" data-ka="ტურისტული ინფორმაცია და ტურების მიმღები">Tourist info and tour desks</span></div>
     </div>
   </div>
 </section>
@@ -318,7 +345,7 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
     <div class="rv">
       <div class="eyebrow">More in Talk4</div>
       <h2 lang="ja">窓口のほかにも、<br>ひとつのアプリで</h2>
-      <h2 lang="en">More than a counter,<br>in one app</h2>
+      <h2 lang="en" data-ru="Не только стойка:&lt;br/&gt;всё в одном приложении" data-ka="არა მხოლოდ მიმღები:&lt;br/&gt;ყველაფერი ერთ აპლიკაციაში">More than a counter,<br>in one app</h2>
       <div class="rule"></div>
       <ul class="list" lang="ja">
         <li><b>対面の通訳</b>スマホを置いて向かい合うだけ。商談にも</li>
@@ -326,7 +353,17 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
         <li><b>語学の勉強</b>使った言葉を保存して、あとで覚える</li>
         <li><b>子ども向けゲーム</b>島を走って、遊びながら英語を覚える</li>
       </ul>
-      <ul class="list" lang="en">
+      <ul class="list" lang="en" data-ru="
+&lt;li&gt;&lt;b&gt;Лицом к лицу&lt;/b&gt;Положите телефон между собой. Удобно для встреч&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Группа&lt;/b&gt;Каждый в группе говорит на своём языке&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Учёба&lt;/b&gt;Сохраняйте сказанные слова и учите их потом&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Игра для детей&lt;/b&gt;Бегайте по острову и учите английский играя&lt;/li&gt;
+" data-ka="
+&lt;li&gt;&lt;b&gt;პირისპირ&lt;/b&gt;ტელეფონი დადეთ ორივეს შორის. მოსახერხებელია შეხვედრებისთვის&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;ჯგუფი&lt;/b&gt;ჯგუფში ყველა თავის ენაზე ლაპარაკობს&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;სწავლა&lt;/b&gt;შეინახეთ ნათქვამი სიტყვები და მერე ისწავლეთ&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;ბავშვების თამაში&lt;/b&gt;ირბინეთ კუნძულზე და ისწავლეთ ინგლისური თამაშით&lt;/li&gt;
+">
         <li><b>Face to face</b>Put the phone down between you. Good for meetings</li>
         <li><b>Group</b>Everyone in a group speaks their own language</li>
         <li><b>Learning</b>Save the words you used and learn them later</li>
@@ -341,15 +378,15 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
     <div class="center rv">
       <div class="eyebrow">How to start</div>
       <h2 lang="ja">使い始めるまで</h2>
-      <h2 lang="en">How to start</h2>
+      <h2 lang="en" data-ru="Как начать" data-ka="როგორ დავიწყოთ">How to start</h2>
       <p class="sub" lang="ja">最短で当日から。アプリのインストールは要りません。</p>
-      <p class="sub" lang="en">Ready the same day. Nothing to install.</p>
+      <p class="sub" lang="en" data-ru="Можно начать в тот же день. Ничего не нужно устанавливать." data-ka="შეიძლება იმავე დღეს დაიწყოთ. არაფრის დაყენება არ არის საჭირო.">Ready the same day. Nothing to install.</p>
     </div>
     <div class="steps rv">
-      <div><b lang="ja">お問い合わせ</b><b lang="en">Contact us</b><span lang="ja">WhatsAppかメールでご連絡ください。</span><span lang="en">Message us on WhatsApp or by email.</span></div>
-      <div><b lang="ja">無料デモ・お試し</b><b lang="en">Free demo and trial</b><span lang="ja">こちらの機材で実演します。お店の端末で7日間、無料で試せます。</span><span lang="en">We show it on our own hardware. Try it on your device free for 7 days.</span></div>
-      <div><b lang="ja">お申し込み</b><b lang="en">Sign up</b><span lang="ja">プランと機材を選びます。</span><span lang="en">Choose a plan and hardware.</span></div>
-      <div><b lang="ja">設定・説明</b><b lang="en">Setup and training</b><span lang="ja">よく使う言葉の登録とスタッフへの説明をして、使い始めます。</span><span lang="en">We add your common phrases, brief your staff, and you're live.</span></div>
+      <div><b lang="ja">お問い合わせ</b><b lang="en" data-ru="Связаться с нами" data-ka="დაგვიკავშირდით">Contact us</b><span lang="ja">WhatsAppかメールでご連絡ください。</span><span lang="en" data-ru="Напишите нам в WhatsApp или на почту." data-ka="მოგვწერეთ WhatsApp-ზე ან ელფოსტით.">Message us on WhatsApp or by email.</span></div>
+      <div><b lang="ja">無料デモ・お試し</b><b lang="en" data-ru="Бесплатная демонстрация и пробный период" data-ka="უფასო დემო და საცდელი პერიოდი">Free demo and trial</b><span lang="ja">こちらの機材で実演します。お店の端末で7日間、無料で試せます。</span><span lang="en" data-ru="Покажем на нашем оборудовании. На вашем устройстве 7 дней бесплатно." data-ka="გაჩვენებთ ჩვენს მოწყობილობაზე. თქვენს მოწყობილობაზე 7 დღე უფასოდ სცადეთ.">We show it on our own hardware. Try it on your device free for 7 days.</span></div>
+      <div><b lang="ja">お申し込み</b><b lang="en" data-ru="Подключение" data-ka="დაკავშირება">Sign up</b><span lang="ja">プランと機材を選びます。</span><span lang="en" data-ru="Выберите тариф и оборудование." data-ka="აირჩიეთ ტარიფი და მოწყობილობა.">Choose a plan and hardware.</span></div>
+      <div><b lang="ja">設定・説明</b><b lang="en" data-ru="Настройка и обучение" data-ka="დაყენება და სწავლება">Setup and training</b><span lang="ja">よく使う言葉の登録とスタッフへの説明をして、使い始めます。</span><span lang="en" data-ru="Добавим ваши частые фразы, объясним сотрудникам, и можно работать." data-ka="დავამატებთ თქვენს ხშირ ფრაზებს, აუხსნით თანამშრომლებს და შეგიძლიათ დაიწყოთ.">We add your common phrases, brief your staff, and you're live.</span></div>
     </div>
   </div>
 </section>
@@ -359,47 +396,47 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
     <div class="center rv">
       <div class="eyebrow">Pricing</div>
       <h2 lang="ja">料金</h2>
-      <h2 lang="en">Pricing</h2>
+      <h2 lang="en" data-ru="Цены" data-ka="ფასები">Pricing</h2>
       <p class="sub" lang="ja">かかるのは「毎月の使用料」と、必要なときだけ「最初の機材代」の2つです。<br>次の3つを順番に決めれば、金額が分かります。</p>
-      <p class="sub" lang="en">You pay a monthly fee, plus hardware once if you need it.<br>Answer three questions and you know the price.</p>
+      <p class="sub" lang="en" data-ru="Вы платите ежемесячную плату и, если нужно, один раз за оборудование.&lt;br/&gt;Ответьте на три вопроса, и цена понятна." data-ka="იხდით ყოველთვიურ გადასახადს და, საჭიროების შემთხვევაში, ერთხელ მოწყობილობის ფასს.&lt;br/&gt;უპასუხეთ სამ კითხვას და ფასი გეცოდინებათ.">You pay a monthly fee, plus hardware once if you need it.<br>Answer three questions and you know the price.</p>
     </div>
-    <div class="q3 rv"><span><b>1</b><span lang="ja">1日に何回くらい話す？</span><span lang="en">How much do you talk a day?</span></span><span><b>2</b><span lang="ja">タブレットはある？</span><span lang="en">Do you have a tablet?</span></span><span><b>3</b><span lang="ja">合計はいくら？</span><span lang="en">What is the total?</span></span></div>
+    <div class="q3 rv"><span><b>1</b><span lang="ja">1日に何回くらい話す？</span><span lang="en" data-ru="Сколько вы говорите в день?" data-ka="დღეში რამდენს ლაპარაკობთ?">How much do you talk a day?</span></span><span><b>2</b><span lang="ja">タブレットはある？</span><span lang="en" data-ru="Есть ли у вас планшет?" data-ka="გაქვთ პლანშეტი?">Do you have a tablet?</span></span><span><b>3</b><span lang="ja">合計はいくら？</span><span lang="en" data-ru="Сколько всего?" data-ka="სულ რამდენი?">What is the total?</span></span></div>
 
-    <div class="step-h rv"><i>1</i><h3><span lang="ja">毎月の使用料（プラン）を選ぶ</span><span lang="en">Pick a monthly plan</span></h3></div>
+    <div class="step-h rv"><i>1</i><h3><span lang="ja">毎月の使用料（プラン）を選ぶ</span><span lang="en" data-ru="Выберите ежемесячный тариф" data-ka="აირჩიეთ ყოველთვიური ტარიფი">Pick a monthly plan</span></h3></div>
     <p class="step-p rv" lang="ja">「1回」＝お客さまかスタッフが1回話して、それを訳すこと。1日に何回くらい話すかで選びます。1窓口（1台）あたりの金額です。</p>
-    <p class="step-p rv" lang="en">One turn = a guest or staff member says something once and it is translated. Pick by how many turns a day. Prices are per counter (one device).</p>
+    <p class="step-p rv" lang="en" data-ru="1 фраза = гость или сотрудник один раз что-то сказал, и это перевели. Выбирайте по числу фраз в день. Цена за одну стойку (одно устройство)." data-ka="1 ფრაზა = სტუმარმა ან თანამშრომელმა ერთხელ თქვა რაღაც და ის ითარგმნა. აირჩიეთ დღეში ფრაზების რაოდენობით. ფასი ერთ მიმღებზეა (ერთი მოწყობილობა).">One turn = a guest or staff member says something once and it is translated. Pick by how many turns a day. Prices are per counter (one device).</p>
     <div class="pc rv">
-      <div><div class="nm"><span lang="ja">無料</span><span lang="en">Free</span></div><div class="pr">₾0</div><div class="who"><span lang="ja">まず試したいお店・静かな場所</span><span lang="en">Trying it out, quiet places</span></div><div class="day"><span lang="ja">回数の上限なし（標準AI）</span><span lang="en">No limit (standard AI)</span></div><ul><li><span lang="ja">窓口モードを含む全機能</span><span lang="en">Every feature incl. Counter Mode</span></li><li><span lang="ja">標準AIで通訳</span><span lang="en">Translated by the standard AI</span></li></ul></div>
-      <div><div class="nm"><span lang="ja">お試し</span><span lang="en">Trial</span></div><div class="pr">₾0<small><span lang="ja">7日間</span><span lang="en">7 days</span></small></div><div class="who"><span lang="ja">買う前に本番で試したいお店</span><span lang="en">Try it for real before you buy</span></div><div class="day"><span lang="ja">高精度AIを7日で100回まで</span><span lang="en">100 precise-AI turns over 7 days</span></div><ul><li><span lang="ja">高精度AI 100回</span><span lang="en">100 precise-AI turns</span></li><li><span lang="ja">使い切ったら標準AIで続く</span><span lang="en">Then the standard AI keeps going</span></li></ul></div>
-      <div><div class="nm"><span lang="ja">ライト</span><span lang="en">Light</span></div><div class="pr">₾49<small><span lang="ja">／月</span><span lang="en">/ month</span></small></div><div class="who"><span lang="ja">小さな宿・カフェ</span><span lang="en">Small hotels and cafés</span></div><div class="day"><span lang="ja">1日30回くらいまで</span><span lang="en">About 30 a day</span></div><ul><li><span lang="ja">高精度AI 月1,000回</span><span lang="en">1,000 precise-AI turns a month</span></li></ul></div>
-      <div class="pick"><span class="tag" lang="ja">おすすめ</span><span class="tag" lang="en">RECOMMENDED</span><div class="nm"><span lang="ja">スタンダード</span><span lang="en">Standard</span></div><div class="pr">₾99<small><span lang="ja">／月</span><span lang="en">/ month</span></small></div><div class="who"><span lang="ja">ホテルのフロント・忙しいレストラン</span><span lang="en">Hotel front desks, busy restaurants</span></div><div class="day"><span lang="ja">1日115回くらいまで</span><span lang="en">About 115 a day</span></div><ul><li><span lang="ja">高精度AI 月3,500回</span><span lang="en">3,500 precise-AI turns a month</span></li></ul></div>
-      <div><div class="nm"><span lang="ja">プレミアム</span><span lang="en">Premium</span></div><div class="pr">₾199<small><span lang="ja">／月</span><span lang="en">/ month</span></small></div><div class="who"><span lang="ja">飲食店（お店の仕組みも一緒に）</span><span lang="en">Restaurants (with shop tools)</span></div><div class="day"><span lang="ja">1日200回くらいまで</span><span lang="en">About 200 a day</span></div><ul><li><span lang="ja">高精度AI 月6,000回</span><span lang="en">6,000 precise-AI turns a month</span></li><li><span lang="ja">QR注文・オンライン決済</span><span lang="en">QR ordering, online payment</span></li><li><span lang="ja">HACCPの記録</span><span lang="en">HACCP records</span></li><li><span lang="ja">勤怠とシフト</span><span lang="en">Attendance and shifts</span></li></ul></div>
+      <div><div class="nm"><span lang="ja">無料</span><span lang="en" data-ru="Бесплатно" data-ka="უფასო">Free</span></div><div class="pr">$0</div><div class="who"><span lang="ja">まず触ってみたいお店</span><span lang="en" data-ru="Просто попробовать" data-ka="უბრალოდ საცდელად">Just trying it out</span></div><div class="day"><span lang="ja">標準AI・1日に使える回数に限りあり</span><span lang="en" data-ru="Стандартный ИИ, число фраз в день ограничено" data-ka="სტანდარტული AI, დღეში ფრაზების რაოდენობა შეზღუდულია">Standard AI, limited turns per day</span></div><ul><li><span lang="ja">窓口モードを含む全機能</span><span lang="en" data-ru="Все функции, включая режим стойки" data-ka="ყველა ფუნქცია, მიმღების რეჟიმის ჩათვლით">Every feature incl. Counter Mode</span></li><li><span lang="ja">標準AIで通訳</span><span lang="en" data-ru="Перевод стандартным ИИ" data-ka="თარგმნის სტანდარტული AI">Translated by the standard AI</span></li></ul></div>
+      <div><div class="nm"><span lang="ja">お試し</span><span lang="en" data-ru="Пробный" data-ka="საცდელი">Trial</span></div><div class="pr">$0<small><span lang="ja">7日間</span><span lang="en" data-ru="7 дней" data-ka="7 დღე">7 days</span></small></div><div class="who"><span lang="ja">買う前に本番で試したいお店</span><span lang="en" data-ru="Попробовать в работе до покупки" data-ka="ყიდვამდე ნამდვილ სამუშაოში გამოსაცდელად">Try it for real before you buy</span></div><div class="day"><span lang="ja">高精度AIを7日で100回まで</span><span lang="en" data-ru="100 фраз точного ИИ за 7 дней" data-ka="ზუსტი AI-ის 100 ფრაზა 7 დღეში">100 precise-AI turns over 7 days</span></div><ul><li><span lang="ja">高精度AI 100回</span><span lang="en" data-ru="100 фраз точного ИИ" data-ka="ზუსტი AI-ის 100 ფრაზა">100 precise-AI turns</span></li><li><span lang="ja">使い切ったら標準AIで続く</span><span lang="en" data-ru="Дальше работает стандартный ИИ" data-ka="შემდეგ სტანდარტული AI აგრძელებს">Then the standard AI keeps going</span></li></ul></div>
+      <div><div class="nm"><span lang="ja">ライト</span><span lang="en" data-ru="Лайт" data-ka="ლაითი">Light</span></div><div class="pr">$19<small><span lang="ja">／月</span><span lang="en" data-ru="/ месяц" data-ka="/ თვე">/ month</span></small></div><div class="who"><span lang="ja">小さな宿・カフェ</span><span lang="en" data-ru="Небольшие отели и кафе" data-ka="პატარა სასტუმროები და კაფეები">Small hotels and cafés</span></div><div class="day"><span lang="ja">1日30回くらいまで</span><span lang="en" data-ru="Около 30 в день" data-ka="დღეში დაახლოებით 30">About 30 a day</span></div><ul><li><span lang="ja">高精度AI 月1,000回</span><span lang="en" data-ru="1 000 фраз точного ИИ в месяц" data-ka="ზუსტი AI-ის 1 000 ფრაზა თვეში">1,000 precise-AI turns a month</span></li></ul></div>
+      <div class="pick"><span class="tag" lang="ja">おすすめ</span><span class="tag" lang="en" data-ru="РЕКОМЕНДУЕМ" data-ka="გირჩევთ">RECOMMENDED</span><div class="nm"><span lang="ja">スタンダード</span><span lang="en" data-ru="Стандарт" data-ka="სტანდარტი">Standard</span></div><div class="pr">$39<small><span lang="ja">／月</span><span lang="en" data-ru="/ месяц" data-ka="/ თვე">/ month</span></small></div><div class="who"><span lang="ja">ホテルのフロント・忙しいレストラン</span><span lang="en" data-ru="Ресепшен отелей, загруженные рестораны" data-ka="სასტუმროს მიმღები, დატვირთული რესტორნები">Hotel front desks, busy restaurants</span></div><div class="day"><span lang="ja">1日115回くらいまで</span><span lang="en" data-ru="Около 115 в день" data-ka="დღეში დაახლოებით 115">About 115 a day</span></div><ul><li><span lang="ja">高精度AI 月3,500回</span><span lang="en" data-ru="3 500 фраз точного ИИ в месяц" data-ka="ზუსტი AI-ის 3 500 ფრაზა თვეში">3,500 precise-AI turns a month</span></li></ul></div>
+      <div><div class="nm"><span lang="ja">プレミアム</span><span lang="en" data-ru="Премиум" data-ka="პრემიუმი">Premium</span></div><div class="pr">$79<small><span lang="ja">／月</span><span lang="en" data-ru="/ месяц" data-ka="/ თვე">/ month</span></small></div><div class="who"><span lang="ja">飲食店（お店の仕組みも一緒に）</span><span lang="en" data-ru="Рестораны (вместе с инструментами для заведения)" data-ka="რესტორნები (ობიექტის ხელსაწყოებით)">Restaurants (with shop tools)</span></div><div class="day"><span lang="ja">1日200回くらいまで</span><span lang="en" data-ru="Около 200 в день" data-ka="დღეში დაახლოებით 200">About 200 a day</span></div><ul><li><span lang="ja">高精度AI 月6,000回</span><span lang="en" data-ru="6 000 фраз точного ИИ в месяц" data-ka="ზუსტი AI-ის 6 000 ფრაზა თვეში">6,000 precise-AI turns a month</span></li><li><span lang="ja">QR注文・オンライン決済</span><span lang="en" data-ru="QR-заказ, онлайн-оплата" data-ka="QR შეკვეთა, ონლაინ გადახდა">QR ordering, online payment</span></li><li><span lang="ja">HACCPの記録</span><span lang="en" data-ru="Журналы HACCP" data-ka="HACCP ჩანაწერები">HACCP records</span></li><li><span lang="ja">勤怠とシフト</span><span lang="en" data-ru="Учёт рабочего времени и смены" data-ka="სამუშაო დროის აღრიცხვა და ცვლები">Attendance and shifts</span></li></ul></div>
     </div>
     <div class="box rv" lang="ja"><b>高精度AIとは？</b> 店のざわざわの中でも聞き取れるAIです。無料プランの標準AIは、静かな場所なら十分ですが、うるさい所では聞き間違えることがあります。<br><b>回数を使い切ったら？</b> 止まりません。その月の残りは標準AIに切り替わって、そのまま使えます。追加の料金はかかりません。</div>
-    <div class="box rv" lang="en"><b>What is the precise AI?</b> An AI that hears well even in a noisy room. The free plan's standard AI is fine in quiet places but can mishear in noise.<br><b>What if I use them all?</b> It never stops. For the rest of the month it switches to the standard AI and keeps working, with no extra charge.</div>
+    <div class="box rv" lang="en" data-ru="&lt;b&gt;Что такое точный ИИ?&lt;/b&gt; ИИ, который хорошо слышит даже в шумном зале. Стандартный ИИ бесплатного тарифа подходит для тихих мест, но в шуме может ослышаться.&lt;br/&gt;&lt;b&gt;А если фразы закончатся?&lt;/b&gt; Ничего не остановится. До конца месяца работает стандартный ИИ, без доплаты." data-ka="&lt;b&gt;რა არის ზუსტი AI?&lt;/b&gt; AI, რომელსაც ხმაურიან დარბაზშიც კარგად ესმის. უფასო ტარიფის სტანდარტული AI წყნარ ადგილას საკმარისია, მაგრამ ხმაურში შეიძლება შეეშალოს.&lt;br/&gt;&lt;b&gt;ფრაზები რომ ამოიწუროს?&lt;/b&gt; არაფერი გაჩერდება. თვის ბოლომდე სტანდარტული AI მუშაობს, დამატებითი გადასახადის გარეშე."><b>What is the precise AI?</b> An AI that hears well even in a noisy room. The free plan's standard AI is fine in quiet places but can mishear in noise.<br><b>What if I use them all?</b> It never stops. For the rest of the month it switches to the standard AI and keeps working, with no extra charge.</div>
 
-    <div class="step-h rv"><i>2</i><h3><span lang="ja">機材を決める（最初だけ）</span><span lang="en">Choose hardware (once)</span></h3></div>
-    <p class="step-p rv" lang="ja">お店にタブレットかスマホがあれば、買わなくて大丈夫です。設定と説明（₾150）だけで始められます。年払いなら設定は無料です。</p>
-    <p class="step-p rv" lang="en">If you already have a tablet or phone, you don't need to buy anything. Just setup and training (₾150), free with a yearly plan.</p>
+    <div class="step-h rv"><i>2</i><h3><span lang="ja">機材を決める（最初だけ）</span><span lang="en" data-ru="Выберите оборудование (один раз)" data-ka="აირჩიეთ მოწყობილობა (ერთხელ)">Choose hardware (once)</span></h3></div>
+    <p class="step-p rv" lang="ja">お店にタブレットかスマホがあれば、買わなくて大丈夫です。設定と説明（$59）だけで始められます。年払いなら設定は無料です。</p>
+    <p class="step-p rv" lang="en" data-ru="Если у вас уже есть планшет или телефон, покупать ничего не нужно. Только настройка и обучение ($59), бесплатно при оплате за год." data-ka="თუ უკვე გაქვთ პლანშეტი ან ტელეფონი, ყიდვა არ გჭირდებათ. მხოლოდ დაყენება და სწავლება ($59), წლიური გადახდისას უფასოდ.">If you already have a tablet or phone, you don't need to buy anything. Just setup and training ($59), free with a yearly plan.</p>
     <div class="tbl rv"><table>
-      <tr><th><span lang="ja">選び方</span><span lang="en">Option</span></th><th><span lang="ja">料金</span><span lang="en">Price</span></th><th><span lang="ja">内容</span><span lang="en">What's included</span></th></tr>
-      <tr><td><span lang="ja">お店の端末を使う</span><span lang="en">Your own device</span></td><td><span lang="ja">設定 ₾150</span><span lang="en">Setup ₾150</span></td><td><span lang="ja">設定・よく使う言葉の登録・スタッフへの説明1時間（ライト以上）。年払いなら無料。</span><span lang="en">Setup, your common phrases, 1 hour of staff training (Light and up). Free with a yearly plan.</span></td></tr>
-      <tr><td><span lang="ja">マイクを足す</span><span lang="en">Add a microphone</span></td><td>₾159</td><td><span lang="ja">会議用マイク＋充電しながらつなぐ分岐。ざわざわした店でも聞き取りが安定します。</span><span lang="en">Conference microphone and a charge-through adapter. Steadier hearing in a noisy room.</span></td></tr>
-      <tr><td><span lang="ja">セットを買う（8.7インチ）</span><span lang="en">Buy a kit (8.7")</span></td><td>₾890</td><td><span lang="ja">タブレット・マイク・スタンド・分岐・設定込み。</span><span lang="en">Tablet, microphone, stand, adapter and setup.</span></td></tr>
-      <tr><td><span lang="ja">セットを買う（11インチ）</span><span lang="en">Buy a kit (11")</span></td><td>₾1,490</td><td><span lang="ja">同じ内容で大きい画面。ホテルのフロント向け。</span><span lang="en">The same with a bigger screen, for hotel front desks.</span></td></tr>
-      <tr><td><span lang="ja">セットを借りる</span><span lang="en">Rent a kit</span></td><td><span lang="ja">月 ₾59／₾109</span><span lang="en">₾59 / ₾109 a month</span></td><td><span lang="ja">8.7インチ／11インチ。ライト以上で、12か月分を前払い。設定 ₾150。</span><span lang="en">8.7" / 11". Light and up, 12 months paid in advance. Setup ₾150.</span></td></tr>
+      <tr><th><span lang="ja">選び方</span><span lang="en" data-ru="Вариант" data-ka="ვარიანტი">Option</span></th><th><span lang="ja">料金</span><span lang="en" data-ru="Цена" data-ka="ფასი">Price</span></th><th><span lang="ja">内容</span><span lang="en" data-ru="Что входит" data-ka="რა შედის">What's included</span></th></tr>
+      <tr><td><span lang="ja">お店の端末を使う</span><span lang="en" data-ru="Своё устройство" data-ka="საკუთარი მოწყობილობა">Your own device</span></td><td><span lang="ja">設定 $59</span><span lang="en" data-ru="Настройка $59" data-ka="დაყენება $59">Setup $59</span></td><td><span lang="ja">設定・よく使う言葉の登録・スタッフへの説明1時間（ライト以上）。年払いなら無料。</span><span lang="en" data-ru="Настройка, ваши частые фразы, 1 час обучения сотрудников (от тарифа Лайт). Бесплатно при оплате за год." data-ka="დაყენება, თქვენი ხშირი ფრაზები, თანამშრომლების 1 საათიანი სწავლება (ლაითიდან). წლიური გადახდისას უფასოდ.">Setup, your common phrases, 1 hour of staff training (Light and up). Free with a yearly plan.</span></td></tr>
+      <tr><td><span lang="ja">マイクを足す</span><span lang="en" data-ru="Добавить микрофон" data-ka="მიკროფონის დამატება">Add a microphone</span></td><td>$65</td><td><span lang="ja">会議用マイク＋充電しながらつなぐ分岐。ざわざわした店でも聞き取りが安定します。</span><span lang="en" data-ru="Конференц-микрофон и переходник с зарядкой. Слышит увереннее в шумном зале." data-ka="საკონფერენციო მიკროფონი და დამტენიანი გადამყვანი. ხმაურიან დარბაზში უკეთ ესმის.">Conference microphone and a charge-through adapter. Steadier hearing in a noisy room.</span></td></tr>
+      <tr><td><span lang="ja">セットを買う（8.7インチ）</span><span lang="en" data-ru="Купить комплект (8,7&quot;)" data-ka="ნაკრების ყიდვა (8.7&quot;)">Buy a kit (8.7")</span></td><td>$349</td><td><span lang="ja">タブレット・マイク・スタンド・分岐・設定込み。</span><span lang="en" data-ru="Планшет, микрофон, подставка, переходник и настройка." data-ka="პლანშეტი, მიკროფონი, სადგამი, გადამყვანი და დაყენება.">Tablet, microphone, stand, adapter and setup.</span></td></tr>
+      <tr><td><span lang="ja">セットを買う（11インチ）</span><span lang="en" data-ru="Купить комплект (11&quot;)" data-ka="ნაკრების ყიდვა (11&quot;)">Buy a kit (11")</span></td><td>$579</td><td><span lang="ja">同じ内容で大きい画面。ホテルのフロント向け。</span><span lang="en" data-ru="То же с большим экраном, для ресепшена отелей." data-ka="იგივე, უფრო დიდი ეკრანით, სასტუმროს მიმღებისთვის.">The same with a bigger screen, for hotel front desks.</span></td></tr>
+      <tr><td><span lang="ja">セットを借りる</span><span lang="en" data-ru="Аренда комплекта" data-ka="ნაკრების ქირაობა">Rent a kit</span></td><td><span lang="ja">月 $23／$42</span><span lang="en" data-ru="$23 / $42 в месяц" data-ka="$23 / $42 თვეში">$23 / $42 a month</span></td><td><span lang="ja">8.7インチ／11インチ。ライト以上で、12か月分を前払い。設定 $59。</span><span lang="en" data-ru="8,7&quot; / 11&quot;. От тарифа Лайт, оплата за 12 месяцев вперёд. Настройка $59." data-ka="8.7&quot; / 11&quot;. ლაითიდან, 12 თვის წინასწარი გადახდით. დაყენება $59.">8.7" / 11". Light and up, 12 months paid in advance. Setup $59.</span></td></tr>
     </table></div>
 
-    <div class="step-h rv"><i>3</i><h3><span lang="ja">合計の例</span><span lang="en">Example totals</span></h3></div>
+    <div class="step-h rv"><i>3</i><h3><span lang="ja">合計の例</span><span lang="en" data-ru="Примеры итоговой суммы" data-ka="სრული თანხის მაგალითები">Example totals</span></h3></div>
     <p class="step-p rv" lang="ja">よくある3つの例です。最初の月だけ機材代がかかり、2か月目からは月額だけです。</p>
-    <p class="step-p rv" lang="en">Three common examples. Hardware is paid in the first month only; after that it's just the monthly fee.</p>
+    <p class="step-p rv" lang="en" data-ru="Три частых примера. Оборудование оплачивается только в первый месяц, дальше только ежемесячная плата." data-ka="სამი ხშირი მაგალითი. მოწყობილობა მხოლოდ პირველ თვეს იხდება, შემდეგ მხოლოდ ყოველთვიური გადასახადი.">Three common examples. Hardware is paid in the first month only; after that it's just the monthly fee.</p>
     <div class="exs rv">
-      <div><h4><span lang="ja">小さなカフェ（お店のスマホを使う）</span><span lang="en">Small café (using its own phone)</span></h4><div class="ln"><span><span lang="ja">ライト（月額）</span><span lang="en">Light (monthly)</span></span><span>₾49</span></div><div class="ln"><span><span lang="ja">設定・説明（最初だけ）</span><span lang="en">Setup and training (once)</span></span><span>₾150</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en">First month</span></span><b>₾199</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en">From month 2, each month</span></span><span>₾49</span></div></div>
-      <div><h4><span lang="ja">ホテルのフロント（11インチのセットを買う）</span><span lang="en">Hotel front desk (buying the 11" kit)</span></h4><div class="ln"><span><span lang="ja">スタンダード（月額）</span><span lang="en">Standard (monthly)</span></span><span>₾99</span></div><div class="ln"><span><span lang="ja">11インチのセット（設定込み・最初だけ）</span><span lang="en">11" kit incl. setup (once)</span></span><span>₾1,490</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en">First month</span></span><b>₾1,589</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en">From month 2, each month</span></span><span>₾99</span></div></div>
-      <div><h4><span lang="ja">レストラン（お店のタブレット＋マイク）</span><span lang="en">Restaurant (own tablet + microphone)</span></h4><div class="ln"><span><span lang="ja">プレミアム（月額）</span><span lang="en">Premium (monthly)</span></span><span>₾199</span></div><div class="ln"><span><span lang="ja">マイク（最初だけ）</span><span lang="en">Microphone (once)</span></span><span>₾159</span></div><div class="ln"><span><span lang="ja">設定・説明（最初だけ）</span><span lang="en">Setup and training (once)</span></span><span>₾150</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en">First month</span></span><b>₾508</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en">From month 2, each month</span></span><span>₾199</span></div></div>
+      <div><h4><span lang="ja">小さなカフェ（お店のスマホを使う）</span><span lang="en" data-ru="Небольшое кафе (свой телефон)" data-ka="პატარა კაფე (საკუთარი ტელეფონით)">Small café (using its own phone)</span></h4><div class="ln"><span><span lang="ja">ライト（月額）</span><span lang="en" data-ru="Лайт (в месяц)" data-ka="ლაითი (თვეში)">Light (monthly)</span></span><span>$19</span></div><div class="ln"><span><span lang="ja">設定・説明（最初だけ）</span><span lang="en" data-ru="Настройка и обучение (один раз)" data-ka="დაყენება და სწავლება (ერთხელ)">Setup and training (once)</span></span><span>$59</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en" data-ru="Первый месяц" data-ka="პირველი თვე">First month</span></span><b>$78</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en" data-ru="Со 2-го месяца, ежемесячно" data-ka="მე-2 თვიდან, ყოველთვიურად">From month 2, each month</span></span><span>$19</span></div></div>
+      <div><h4><span lang="ja">ホテルのフロント（11インチのセットを買う）</span><span lang="en" data-ru="Ресепшен отеля (покупка комплекта 11&quot;)" data-ka="სასტუმროს მიმღები (11&quot; ნაკრების ყიდვა)">Hotel front desk (buying the 11" kit)</span></h4><div class="ln"><span><span lang="ja">スタンダード（月額）</span><span lang="en" data-ru="Стандарт (в месяц)" data-ka="სტანდარტი (თვეში)">Standard (monthly)</span></span><span>$39</span></div><div class="ln"><span><span lang="ja">11インチのセット（設定込み・最初だけ）</span><span lang="en" data-ru="Комплект 11&quot; с настройкой (один раз)" data-ka="11&quot; ნაკრები დაყენებით (ერთხელ)">11" kit incl. setup (once)</span></span><span>$579</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en" data-ru="Первый месяц" data-ka="პირველი თვე">First month</span></span><b>$618</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en" data-ru="Со 2-го месяца, ежемесячно" data-ka="მე-2 თვიდან, ყოველთვიურად">From month 2, each month</span></span><span>$39</span></div></div>
+      <div><h4><span lang="ja">レストラン（お店のタブレット＋マイク）</span><span lang="en" data-ru="Ресторан (свой планшет + микрофон)" data-ka="რესტორანი (საკუთარი პლანშეტი + მიკროფონი)">Restaurant (own tablet + microphone)</span></h4><div class="ln"><span><span lang="ja">プレミアム（月額）</span><span lang="en" data-ru="Премиум (в месяц)" data-ka="პრემიუმი (თვეში)">Premium (monthly)</span></span><span>$79</span></div><div class="ln"><span><span lang="ja">マイク（最初だけ）</span><span lang="en" data-ru="Микрофон (один раз)" data-ka="მიკროფონი (ერთხელ)">Microphone (once)</span></span><span>$65</span></div><div class="ln"><span><span lang="ja">設定・説明（最初だけ）</span><span lang="en" data-ru="Настройка и обучение (один раз)" data-ka="დაყენება და სწავლება (ერთხელ)">Setup and training (once)</span></span><span>$59</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en" data-ru="Первый месяц" data-ka="პირველი თვე">First month</span></span><b>$203</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en" data-ru="Со 2-го месяца, ежемесячно" data-ka="მე-2 თვიდან, ყოველთვიურად">From month 2, each month</span></span><span>$79</span></div></div>
     </div>
-    <p class="note" lang="ja">まずは無料のお試し（7日間）を、お店の端末でどうぞ。デモのときはこちらの機材をお見せします。プレミアムのQR注文はお客さまのスマホで注文するので、追加の機材は要りません。日本のお店は円でご案内します。</p>
-    <p class="note" lang="en">Start with the free 7-day trial on your own device. At the demo we bring our kit. Premium QR ordering runs on the guest's phone, so it needs no extra hardware.</p>
+    <p class="note" lang="ja">まずは無料のお試し（7日間）を、お店の端末でどうぞ。デモのときはこちらの機材をお見せします。プレミアムのQR注文はお客さまのスマホで注文するので、追加の機材は要りません。料金は米ドル（USD）表示です。</p>
+    <p class="note" lang="en" data-ru="Начните с бесплатного 7-дневного пробного периода на своём устройстве. На демонстрацию мы приносим свой комплект. QR-заказ в Премиум работает на телефоне гостя, поэтому оборудование не нужно. Цены указаны в долларах США (USD)." data-ka="დაიწყეთ უფასო 7-დღიანი საცდელი პერიოდით თქვენს მოწყობილობაზე. დემოზე ჩვენ საკუთარ ნაკრებს მოვიტანთ. პრემიუმის QR შეკვეთა სტუმრის ტელეფონზე მუშაობს, ამიტომ დამატებითი მოწყობილობა არ სჭირდება. ფასები მითითებულია აშშ დოლარში (USD).">Start with the free 7-day trial on your own device. At the demo we bring our kit. Premium QR ordering runs on the guest's phone, so it needs no extra hardware. Prices are in US dollars (USD).</p>
   </div>
 </section>
 
@@ -410,16 +447,24 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
       <div class="rv">
         <div class="eyebrow">Who made it</div>
         <h2 lang="ja">作った人</h2>
-        <h2 lang="en">Who made it</h2>
+        <h2 lang="en" data-ru="Кто это сделал" data-ka="ვინ შექმნა">Who made it</h2>
         <div class="rule" style="margin-bottom:26px"></div>
         <p class="quote" lang="ja">言葉が分からないから、<br>自分のために作りました。</p>
-        <p class="quote" lang="en">I couldn't speak the language,<br>so I built this for myself.</p>
+        <p class="quote" lang="en" data-ru="Я не знал языка&lt;br/&gt;и сделал это для себя." data-ka="ენა არ ვიცოდი&lt;br/&gt;და ეს ჩემთვის შევქმენი.">I couldn't speak the language,<br>so I built this for myself.</p>
         <div lang="ja">
           <p>言葉が分からないまま、日本から海外に出ました。44歳でジョージアのトビリシに来て、英語もジョージア語も分からない。それでも仕事をしなければ生きていけない。だから、自分のために翻訳アプリを作りました。それが Talk4 です。</p>
           <p>今はトビリシで、飲食店、ブライダル、不動産、旅行の手配、移住サポート、会社設立など、いくつもの事業をしています。外国の人との商談も、ほとんどこのアプリとやる気だけでやってきました。毎日使って困ったところを直してきたので、仕事でそのまま使えます。</p>
           <p class="sign">三上恭平　OMURICELAND LLC（ジョージア登録番号 422961726）</p>
         </div>
-        <div lang="en">
+        <div lang="en" data-ru="
+&lt;p&gt;Я уехал из Японии, не зная языка. В 44 года приехал в Тбилиси, не говоря ни по-английски, ни по-грузински, а зарабатывать на жизнь было нужно. Поэтому я сделал приложение-переводчик для себя. Это и есть Talk4.&lt;/p&gt;
+&lt;p&gt;Сегодня в Тбилиси у меня ресторан, свадьбы, недвижимость, организация поездок, помощь с переездом и регистрацией компаний. Почти все встречи с иностранными партнёрами я провёл с этим приложением и большим желанием. Всё, что мешало в ежедневной работе, я исправил, поэтому оно готово к настоящей работе.&lt;/p&gt;
+&lt;p class=&quot;sign&quot;&gt;Кёхэй Миками, OMURICELAND LLC (Грузия, ID 422961726)&lt;/p&gt;
+" data-ka="
+&lt;p&gt;იაპონიიდან ენის ცოდნის გარეშე წამოვედი. 44 წლის ასაკში ჩამოვედი თბილისში, არც ინგლისური ვიცოდი და არც ქართული, თან ცხოვრებისთვის ფულის შოვნა მჭირდებოდა. ამიტომ საკუთარი თავისთვის მთარგმნელი აპლიკაცია შევქმენი. ეს არის Talk4.&lt;/p&gt;
+&lt;p&gt;დღეს თბილისში მაქვს რესტორანი, ქორწილები, უძრავი ქონება, მოგზაურობის ორგანიზება, საცხოვრებლად გადმოსვლაში დახმარება და კომპანიების რეგისტრაცია. უცხოელ პარტნიორებთან თითქმის ყველა შეხვედრა ამ აპლიკაციით და დიდი სურვილით ჩავატარე. ყოველდღიურ მუშაობაში ყველაფერი, რაც მაწუხებდა, გამოვასწორე, ამიტომ ნამდვილი სამუშაოსთვის მზადაა.&lt;/p&gt;
+&lt;p class=&quot;sign&quot;&gt;კიოჰეი მიკამი, OMURICELAND LLC (საქართველო, ს/ნ 422961726)&lt;/p&gt;
+">
           <p>I left Japan without speaking the language. I came to Tbilisi, Georgia, at 44, speaking neither English nor Georgian, and I still had to make a living. So I built a translation app for myself. That app is Talk4.</p>
           <p>Today I run a restaurant, weddings, real estate, travel arrangements, relocation support and company setup in Tbilisi. Almost every meeting with foreign partners, I did with this app and a lot of drive. I fixed everything that bothered me in daily use, so it is ready for real work.</p>
           <p class="sign">Kyohei Mikami, OMURICELAND LLC (Georgia, ID 422961726)</p>
@@ -427,10 +472,10 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
       </div>
     </div>
     <div class="collage rv">
-      <figure class="w2 h2"><img src="media/biz/crew.jpg" alt="" loading="lazy"><figcaption><span lang="ja">トビリシの店で、仲間と</span><span lang="en">With the team at our shop in Tbilisi</span></figcaption></figure>
+      <figure class="w2 h2"><img src="media/biz/crew.jpg" alt="" loading="lazy"><figcaption><span lang="ja">トビリシの店で、仲間と</span><span lang="en" data-ru="С командой в нашем заведении в Тбилиси" data-ka="გუნდთან ერთად ჩვენს ობიექტში, თბილისში">With the team at our shop in Tbilisi</span></figcaption></figure>
       <figure><img src="media/biz/instore.jpg" alt="" loading="lazy"></figure>
       <figure><img src="media/biz/toast.jpg" alt="" loading="lazy"></figure>
-      <figure class="w2"><img src="media/biz/friends.jpg" alt="" loading="lazy"><figcaption><span lang="ja">言葉の違う人たちと、毎日</span><span lang="en">Every day with people who speak other languages</span></figcaption></figure>
+      <figure class="w2"><img src="media/biz/friends.jpg" alt="" loading="lazy"><figcaption><span lang="ja">言葉の違う人たちと、毎日</span><span lang="en" data-ru="Каждый день с людьми, говорящими на других языках" data-ka="ყოველდღე სხვა ენაზე მოლაპარაკე ადამიანებთან">Every day with people who speak other languages</span></figcaption></figure>
     </div>
   </div>
 </section>
@@ -442,14 +487,14 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
       <div class="in">
         <div class="eyebrow">Partners</div>
         <h2 lang="ja">販売代理店を募集しています</h2>
-        <h2 lang="en">Become a sales partner</h2>
+        <h2 lang="en" data-ru="Станьте партнёром по продажам" data-ka="გახდით გაყიდვების პარტნიორი">Become a sales partner</h2>
         <div class="big">
-          <div><b>20%</b><span lang="ja">1年目・毎月</span><span lang="en">every month, year 1</span></div>
-          <div><b>10%</b><span lang="ja">2年目から・毎月</span><span lang="en">every month, from year 2</span></div>
+          <div><b>20%</b><span lang="ja">1年目・毎月</span><span lang="en" data-ru="ежемесячно, 1-й год" data-ka="ყოველთვიურად, 1-ლი წელი">every month, year 1</span></div>
+          <div><b>10%</b><span lang="ja">2年目から・毎月</span><span lang="en" data-ru="ежемесячно, со 2-го года" data-ka="ყოველთვიურად, მე-2 წლიდან">every month, from year 2</span></div>
         </div>
         <p lang="ja">紹介してくれたお店の月額料金から、1年目は毎月20%、2年目からは毎月10%をお支払いします。ホテル・飲食店・観光のお仕事をしている方、使いながら世界中にお客さんを作りましょう。</p>
-        <p lang="en">For every business you bring, you get 20% of its monthly fee every month for the first year, and 10% from the second year. If you work with hotels, restaurants or tourism, let's find customers all over the world together.</p>
-        <a class="btn light" data-wa="agent" href="#"><span lang="ja">代理店について聞く</span><span lang="en">Ask about partnering</span></a>
+        <p lang="en" data-ru="За каждое заведение, которое вы приведёте, вы получаете 20% его ежемесячной платы каждый месяц в первый год и 10% со второго года. Если вы работаете с отелями, ресторанами или туризмом, давайте вместе находить клиентов по всему миру." data-ka="ყოველი ობიექტისთვის, რომელსაც მოიყვანთ, პირველ წელს ყოველთვიურად მიიღებთ მისი ყოველთვიური გადასახადის 20%-ს, მეორე წლიდან კი 10%-ს. თუ სასტუმროებთან, რესტორნებთან ან ტურიზმთან მუშაობთ, ერთად ვიპოვოთ კლიენტები მთელ მსოფლიოში.">For every business you bring, you get 20% of its monthly fee every month for the first year, and 10% from the second year. If you work with hotels, restaurants or tourism, let's find customers all over the world together.</p>
+        <a class="btn light" data-wa="agent" href="#"><span lang="ja">代理店について聞く</span><span lang="en" data-ru="Узнать о партнёрстве" data-ka="პარტნიორობის შესახებ კითხვა">Ask about partnering</span></a>
       </div>
     </div>
   </div>
@@ -460,7 +505,7 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
     <div class="center rv">
       <div class="eyebrow">FAQ</div>
       <h2 lang="ja">よくある質問</h2>
-      <h2 lang="en">Questions</h2>
+      <h2 lang="en" data-ru="Вопросы" data-ka="კითხვები">Questions</h2>
       <div class="rule" style="margin-bottom:30px"></div>
     </div>
     <div lang="ja">
@@ -470,7 +515,19 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
       <details><summary>決まった回数を超えたらどうなりますか？</summary><p>止まりません。標準AIに切り替わって、そのまま使い続けられます。</p></details>
       <details><summary>試せますか？</summary><p>デモ画面は登録なしで開けます。お試しプランなら7日間、高精度AIを100回まで無料で使えます。</p></details>
     </div>
-    <div lang="en">
+    <div lang="en" data-ru="
+&lt;details&gt;&lt;summary&gt;Что нужно?&lt;/summary&gt;&lt;p&gt;Планшет или телефон с интернетом. Всё открывается в браузере. В шумном зале с микрофоном слышно увереннее.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;Какие языки?&lt;/summary&gt;&lt;p&gt;27, в том числе английский, грузинский, русский, китайский (упрощённый и традиционный), японский, корейский, испанский, французский, немецкий, турецкий и арабский.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;Сохраняются ли разговоры?&lt;/summary&gt;&lt;p&gt;Talk4 не сохраняет разговоры. Они исчезают, когда экран закрыт. Чтобы услышать и перевести, голос и текст отправляются ИИ-переводчику. Если у вас на стойке звучат личные данные, например имена или здоровье, сначала поговорите с нами.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;Что будет, если фразы за месяц закончатся?&lt;/summary&gt;&lt;p&gt;Ничего не остановится. Включится стандартный ИИ, и всё продолжит работать.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;Можно попробовать?&lt;/summary&gt;&lt;p&gt;Демо-экран открывается без регистрации. Пробный тариф даёт 100 фраз точного ИИ бесплатно на 7 дней.&lt;/p&gt;&lt;/details&gt;
+" data-ka="
+&lt;details&gt;&lt;summary&gt;რა არის საჭირო?&lt;/summary&gt;&lt;p&gt;პლანშეტი ან ტელეფონი ინტერნეტით. ბრაუზერში იხსნება. ხმაურიან დარბაზში მიკროფონით უკეთ ესმის.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;რომელი ენები?&lt;/summary&gt;&lt;p&gt;27, მათ შორის ინგლისური, ქართული, რუსული, ჩინური (გამარტივებული და ტრადიციული), იაპონური, კორეული, ესპანური, ფრანგული, გერმანული, თურქული და არაბული.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;ინახება საუბრები?&lt;/summary&gt;&lt;p&gt;Talk4 საუბრებს არ ინახავს. ეკრანის დახურვისას ისინი ქრება. მოსმენისა და თარგმნისთვის ხმა და ტექსტი იგზავნება მთარგმნელ AI-თან. თუ თქვენს მიმღებთან პირადი მონაცემები ისმის, მაგალითად სახელები ან ჯანმრთელობა, ჯერ ჩვენ დაგვიკავშირდით.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;რა ხდება, თუ თვის ფრაზები ამოიწურა?&lt;/summary&gt;&lt;p&gt;არაფერი გაჩერდება. ჩაირთვება სტანდარტული AI და ყველაფერი გააგრძელებს მუშაობას.&lt;/p&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;შეიძლება ცდა?&lt;/summary&gt;&lt;p&gt;დემო ეკრანი რეგისტრაციის გარეშე იხსნება. საცდელი ტარიფი 7 დღით ზუსტი AI-ის 100 ფრაზას უფასოდ გაძლევთ.&lt;/p&gt;&lt;/details&gt;
+">
       <details><summary>What do I need?</summary><p>A tablet or phone with internet. It opens in the browser. In a noisy room, an added microphone makes hearing steadier.</p></details>
       <details><summary>Which languages?</summary><p>27, including English, Georgian, Russian, Chinese (simplified and traditional), Japanese, Korean, Spanish, French, German, Turkish and Arabic.</p></details>
       <details><summary>Are conversations stored?</summary><p>Talk4 does not save conversations. They disappear when the screen is closed. To hear and translate, voice and text are sent to a translation AI. If your desk handles personal details such as names or health, please talk to us first.</p></details>
@@ -485,11 +542,11 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
   <div class="in">
     <div class="eyebrow" style="color:var(--sage)">Free demo</div>
     <h2 lang="ja">まずは、無料デモから。</h2>
-    <h2 lang="en">Start with a free demo.</h2>
+    <h2 lang="en" data-ru="Начните с бесплатной демонстрации." data-ka="დაიწყეთ უფასო დემოთი.">Start with a free demo.</h2>
     <p lang="ja" style="color:rgba(255,255,255,.8);margin:0 0 28px">WhatsAppかメールで、お気軽にどうぞ。</p>
-    <p lang="en" style="color:rgba(255,255,255,.8);margin:0 0 28px">Message us on WhatsApp or by email.</p>
-    <a class="btn" data-wa="demo" href="#"><span lang="ja">無料デモを申し込む（WhatsApp）</span><span lang="en">Book a free demo (WhatsApp)</span></a><a class="btn ghost" data-mail href="#"><span lang="ja">メールで相談</span><span lang="en">Email us</span></a>
-    <p style="color:rgba(255,255,255,.85);margin:26px 0 0;font-size:15px;line-height:1.9">WhatsApp <b style="font-weight:600;user-select:all">+81 90 8708 0598</b><br><span lang="ja">メール</span><span lang="en">Email</span> <b style="font-weight:600;user-select:all">admin@omeletrice.com</b></p>
+    <p lang="en" style="color:rgba(255,255,255,.8);margin:0 0 28px" data-ru="Напишите нам в WhatsApp или на почту." data-ka="მოგვწერეთ WhatsApp-ზე ან ელფოსტით.">Message us on WhatsApp or by email.</p>
+    <a class="btn" data-wa="demo" href="#"><span lang="ja">無料デモを申し込む（WhatsApp）</span><span lang="en" data-ru="Бесплатная демонстрация (WhatsApp)" data-ka="უფასო დემო (WhatsApp)">Book a free demo (WhatsApp)</span></a><a class="btn ghost" data-mail href="#"><span lang="ja">メールで相談</span><span lang="en" data-ru="Написать на почту" data-ka="ელფოსტით მოწერა">Email us</span></a>
+    <p style="color:rgba(255,255,255,.85);margin:26px 0 0;font-size:15px;line-height:1.9">WhatsApp <b style="font-weight:600;user-select:all">+81 90 8708 0598</b><br><span lang="ja">メール</span><span lang="en" data-ru="Почта" data-ka="ელფოსტა">Email</span> <b style="font-weight:600;user-select:all">admin@omeletrice.com</b></p>
   </div>
 </div>
 
@@ -498,21 +555,51 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
 <script>
 const WA = "819087080598", wa = m => `https://wa.me/${WA}?text=${encodeURIComponent(m)}`;
 const MSG = { ja: { demo: "Talk4の窓口モードの無料デモについて相談したいです。", agent: "Talk4の販売代理店について聞きたいです。", mail: "Talk4 窓口モードの相談" },
-              en: { demo: "I'd like a free demo of Talk4 Counter Mode.", agent: "I'd like to ask about becoming a Talk4 sales partner.", mail: "Talk4 Counter Mode" } };
-function setLang(en) {
-  const k = en ? "en" : "ja";
+              en: { demo: "I'd like a free demo of Talk4 Counter Mode.", agent: "I'd like to ask about becoming a Talk4 sales partner.", mail: "Talk4 Counter Mode" },
+              ru: { demo: "Здравствуйте! Хочу бесплатную демонстрацию Talk4 (режим стойки).", agent: "Здравствуйте! Хочу узнать о партнёрстве по продаже Talk4.", mail: "Talk4: режим стойки" },
+              ka: { demo: "გამარჯობა! მინდა Talk4-ის (მიმღების რეჟიმი) უფასო დემო.", agent: "გამარჯობა! მაინტერესებს Talk4-ის გაყიდვების პარტნიორობა.", mail: "Talk4: მიმღების რეჟიმი" } };
+// Videos with sound, by language (a language without its own video shows the English one)
+const VIDS = { ja: ["日本語", "media/cm_ja.mp4", "media/cm_ja.jpg"], en: ["English", "media/cm_en.mp4", "media/cm_en.jpg"], ru: ["Русский", "media/cm_ru.mp4", "media/cm_ru.jpg"], ka: ["ქართული", "media/cm_ka.mp4", "media/cm_ka.jpg"] };
+const LANGS = ["ja", "en", "ru", "ka"];
+// Russian and Georgian: each English text carries data-ru / data-ka, swapped in here
+const EN_EL = [...document.querySelectorAll("[lang=en]")].filter(e => e.tagName !== "VIDEO");
+for (const e of EN_EL) e.dataset.en = e.innerHTML;
+let cur = "ja";
+function pickVid(k) {
+  const v = document.getElementById("cmvid"), x = VIDS[k] || VIDS.en;
+  if (v.getAttribute("src") !== x[1]) { v.pause(); v.src = x[1]; v.poster = x[2]; }
+  document.getElementById("vl").innerHTML = Object.entries(VIDS).map(([c, y]) => `<a href="#cm" data-v="${c}" class="${y === x ? "on" : ""}">${y[0]}</a>`).join("");
+}
+function setLang(k) {
+  if (!LANGS.includes(k)) k = "en";
+  cur = k; const en = k !== "ja";
   document.body.classList.toggle("en", en); document.documentElement.lang = k;
+  for (const e of EN_EL) { const t = k === "ru" || k === "ka" ? e.dataset[k] : null; e.innerHTML = t || e.dataset.en; }
   for (const a of document.querySelectorAll("[data-wa]")) a.href = wa(MSG[k][a.dataset.wa]);
   for (const a of document.querySelectorAll("[data-mail]")) a.href = "mailto:admin@omeletrice.com?subject=" + encodeURIComponent(MSG[k].mail);
-  for (const a of document.querySelectorAll("[data-demo]")) a.href = `group.html?ui=${k}#counter`;
-  for (const v of document.querySelectorAll(".phone video")) { if (v.lang === k) { v.preload = "metadata"; v.play().catch(() => {}); } else v.pause(); }
+  for (const a of document.querySelectorAll("[data-demo]")) a.href = `group.html?ui=${k === "ja" ? "ja" : "en"}#counter`;
+  for (const a of document.querySelectorAll("#lsw a")) a.classList.toggle("on", a.dataset.l === k);
+  const hk = en ? "en" : "ja";
+  for (const v of document.querySelectorAll(".phone video")) {
+    if (v.lang !== hk) { v.pause(); continue; }
+    const x = VIDS[k] || VIDS.en;
+    if (v.getAttribute("src") !== x[1]) { v.src = x[1]; v.poster = x[2]; }
+    v.preload = "metadata"; v.play().catch(() => {});
+  }
+  pickVid(k);
+  try { localStorage.setItem("t4-biz-l", k); } catch (e) {}
 }
-const q = new URLSearchParams(location.search).get("l") || (navigator.language || "ja").slice(0, 2);
-let en = q !== "ja"; setLang(en);
-document.getElementById("tg").onclick = e => { e.preventDefault(); en = !en; setLang(en); };
+const qs = new URLSearchParams(location.search);
+let first = qs.get("l") || qs.get("ui");
+if (!first) { try { first = localStorage.getItem("t4-biz-l"); } catch (e) {} }
+if (!first) first = (navigator.language || "en").slice(0, 2);
+setLang(LANGS.includes(first) ? first : "en");
+document.getElementById("lsw").onclick = e => { const a = e.target.closest("a[data-l]"); if (!a) return; e.preventDefault(); setLang(a.dataset.l); };
+document.getElementById("vl").onclick = e => { const a = e.target.closest("a[data-v]"); if (!a) return; e.preventDefault(); pickVid(a.dataset.v); document.getElementById("cmvid").play().catch(() => {}); };
+for (const a of document.querySelectorAll("[data-play]")) a.onclick = e => { e.preventDefault(); const v = document.getElementById("cmvid"); document.getElementById("cm").scrollIntoView({ behavior: "smooth" }); v.muted = false; v.play().catch(() => {}); };
 // fade sections in as they scroll into view
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("on"); io.unobserve(x.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
-const all = !io || new URLSearchParams(location.search).has("all");
+const all = !io || qs.has("all");
 for (const el of document.querySelectorAll(".rv")) all ? el.classList.add("on") : io.observe(el);
 </script>
 </body>
