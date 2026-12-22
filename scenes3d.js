@@ -52,6 +52,12 @@ export function startScene(X, kind) {
   const others = (w, n, cats) => shuffle(X.KW.filter(x => x !== w && x.e !== w.e && x[lang] !== w[lang] && (!cats || cats.includes(x.c)))).slice(0, n);
   const learned = (w, first) => { const k = X.keyOf(w, lang); S.kw[k] = (S.kw[k] || 0) + (first ? 1 : .5); X.prLog?.(w, "g"); };
   const me = makeAvatar(av); scene.add(me.root);
+  // my pet walks behind me, hops when I get something right, and can run to the right picture as a hint
+  const petSprite = e => { const t = tex(256, 256, g => { g.font = `200px ${'"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(e, 128, 140); });
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false })); s.scale.set(1.3, 1.3, 1); return s; };
+  const PET = { e: X.pet?.() || null, sp: null, pos: new V3(0, 0, 8), hop: 0, goTo: null, goT: 0 };
+  if (PET.e) { PET.sp = petSprite(PET.e); scene.add(PET.sp); }
+  const petHop = () => { PET.hop = .6; };
   const blob = mesh(new THREE.CircleGeometry(.45, 20), new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: .22, depthWrite: false }), 0, .03, 0); blob.rotation.x = -Math.PI / 2;
   const P = { p: new V3(0, 0, 6), v: new V3(), face: Math.PI, walk: 0, hurt: 0, lock: false };
   const NPCK = ["cat", "dog", "rabbit", "bear", "panda", "fox"];
@@ -94,7 +100,7 @@ export function startScene(X, kind) {
   const setArrow = (pos, y = 3) => { arwAt = pos || null; arwY = y; arw.visible = !!pos; };
   DBG.arrow = () => arwAt;
   const big = (txt, cls = "") => { const e = h("div", { class: "g-w3big " + cls }, txt); wrap.append(e); setTimeout(() => e.remove(), 1500); };
-  const earn = c => { X.earn(c); coinsGot += c; };
+  const earn = c => { X.earn(c); coinsGot += c; if (c > 0) petHop(); };
   function showWord(w, tip, extra) {
     const sayB = h("button", { class: "g-w3b" }, "🔊"); sayB.onclick = () => say(w[lang], misses > 0);
     qBox.innerHTML = ""; qBox.append(sayB, h("div", {}, h("span", { class: "w" }, w[lang]), " ", h("span", { class: "tip" }, tip || ""), h("div", { class: "rd" }, X.reading(w, lang) || "")), extra || "");
@@ -106,7 +112,7 @@ export function startScene(X, kind) {
   }
   const tipOnly = t => { qBox.innerHTML = ""; qBox.append(h("div", { class: "tip" }, t)); };
   function hurt(why) {
-    if (P.hurt > 0 || ended) return false; pow--; misses++; P.hurt = 1.4; drawPow(); sfx("hurt"); X.vib?.(60); powEl.classList.remove("shake"); void powEl.offsetWidth; powEl.classList.add("shake");
+    if (P.hurt > 0 || ended || P.star > 0) return false; pow--; misses++; P.hurt = 1.4; drawPow(); sfx("hurt"); X.vib?.(60); powEl.classList.remove("shake"); void powEl.offsetWidth; powEl.classList.add("shake");
     if (why) X.toast(why);
     if (pow <= 0) setTimeout(ST.onOut || fail, 500); return true;
   }
@@ -539,7 +545,7 @@ export function startScene(X, kind) {
     const here = p => (where[p] | 0) === W;
     function roster() {
       const all = N.ids().filter(p => p !== N.me), ids = all.filter(here); let added = false;
-      for (const p of Object.keys(RM).map(Number)) if (!ids.includes(p)) { scene.remove(RM[p].a.root); delete RM[p]; }
+      for (const p of Object.keys(RM).map(Number)) if (!ids.includes(p)) { scene.remove(RM[p].a.root); if (RM[p].pet) scene.remove(RM[p].pet); delete RM[p]; }
       for (const p of ids) {
         const old = RM[p];
         if (old && old.avKey !== JSON.stringify(N.av(p))) { scene.remove(old.a.root); const r = addRemote(p); r.cur.copy(old.cur); r.to.copy(old.to); r.face = old.face; r.toF = old.toF; r.seen = old.seen; r.a.root.visible = old.seen; }
@@ -555,7 +561,7 @@ export function startScene(X, kind) {
       if (!force && N.busy()) return false;
       const x = Math.round(P.p.x * 100), zz = Math.round(P.p.z * 100), f = Math.round(Math.atan2(Math.sin(P.face), Math.cos(P.face)) * 100), y = Math.round((P.p.y || 0) * 100);
       if (!force && lastS && Math.abs(x - lastS[0]) < 8 && Math.abs(zz - lastS[1]) < 8 && Math.abs(f - lastS[2]) < 20 && Math.abs(y - lastS[3]) < 30) return false;
-      lastS = [x, zz, f, y]; where[N.me] = W; N.send({ k: 10, x, z: zz, f, y, w: W }); return true;
+      lastS = [x, zz, f, y]; where[N.me] = W; N.send({ k: 10, x, z: zz, f, y, w: W, pt: X.petIdx?.() || 0 }); return true;
     }
     N.onRoster = roster;
     N.onG = (p, d) => {
@@ -566,6 +572,7 @@ export function startScene(X, kind) {
         if (!here(p)) { if (RM[p]) roster(); return; }
         const r = RM[p] || (N.ids().includes(p) ? (roster(), RM[p]) : null); if (!r) return;
         r.to.set((d.x | 0) / 100, 0, (d.z | 0) / 100); r.toF = (d.f | 0) / 100; r.toY = (d.y | 0) / 100;
+        const pe = X.petList?.[(d.pt | 0) - 1]; if (pe !== r.petE) { if (r.pet) scene.remove(r.pet); r.pet = pe ? petSprite(pe) : null; r.petE = pe; if (r.pet) { r.pet.scale.set(1.1, 1.1, 1); r.pet.position.copy(r.cur); scene.add(r.pet); } }
         if (!r.seen) { r.seen = true; r.cur.copy(r.to); r.face = r.toF; r.a.root.visible = true; } return;
       }
       if (!here(p)) return o.onAway?.(p, d);
@@ -581,6 +588,7 @@ export function startScene(X, kind) {
         let da = r.toF - r.face; da = Math.atan2(Math.sin(da), Math.cos(da)); r.face += da * Math.min(1, dt * 10);
         r.a.root.position.set(r.cur.x, r.y, r.cur.z); r.a.root.rotation.y = r.face; animate(r.a, Math.hypot(r.cur.x - px, r.cur.z - pz) / Math.max(dt, .001), dt, t);
         r.throwT -= dt; if (r.throwT > 0) r.a.arms[1].rotation.x = -2.4;
+        if (r.pet) { const tx = r.cur.x - Math.sin(r.face) * 1.2, tz = r.cur.z - Math.cos(r.face) * 1.2; r.pet.position.x += (tx - r.pet.position.x) * Math.min(1, dt * 5); r.pet.position.z += (tz - r.pet.position.z) * Math.min(1, dt * 5); r.pet.position.y = .7 + Math.abs(Math.sin(t * 9 + r.p)) * .1; }
       }
     }
     return { RM, ME, bar, bubble, sayPhrase, sendPos, roster, tick, here, where, PHR };
@@ -599,7 +607,7 @@ export function startScene(X, kind) {
     dino: { w: 4, icon: "🦖", ja: "きょうりゅうの もり", en: "Dino jungle", cats: ["jungle", "animal", "food"], item: "たまご", sky: ["#7FD3FF", "#C8F0C8", "#FFF3D6"], fog: 0xCDEFD8 },
   };
   if (WORLD[kind]) {
-    const WD = WORLD[kind], N = X.net || soloNet(), R = 15, ROUNDS = 8;
+    const WD = WORLD[kind], N = X.net || soloNet(), R = 15, ROUNDS = 10, BOSS_R = 8;
     ST.bounds = { r: R - .6 }; ST.speed = 6.2;
     const wName = T(WD.ja, WD.en);
     // sky, fog and light for this world
@@ -704,7 +712,7 @@ export function startScene(X, kind) {
     }
     function clearItems() { for (const it of H.items) scene.remove(it.g); H.items = []; }
     function buildRound(r, s) {
-      clearItems(); H.r = r; H.s = s; H.won = -1; H.over = false; const rnd = rngOf(s + 7);
+      clearItems(); H.r = r; H.s = s; H.won = -1; H.over = false; bossRound(r); const rnd = rngOf(s + 7);
       const pick = arr => arr[Math.floor(rnd() * arr.length)];
       const target = rnd() < .55 && THEME.length ? pick(THEME) : pick(POOL); H.target = target;
       const opts = [target]; let guard = 0; while (opts.length < 6 && guard++ < 200) { const c = pick(POOL); if (!opts.includes(c) && c.e !== target.e && c[lang] !== target[lang]) opts.push(c); }
@@ -714,10 +722,11 @@ export function startScene(X, kind) {
       const clear = (x, zz) => ST.solids.every(s => s.r ? Math.hypot(x - s.x, zz - s.z) > s.r + 1.7 : !(x > s.box[0] - 1.7 && x < s.box[1] + 1.7 && zz > s.box[2] - 1.7 && zz < s.box[3] + 1.7)) && H.items.every(it => Math.hypot(x - it.base.x, zz - it.base.z) > 2.4);
       opts.forEach((w, i) => { let x = 0, zz = 0; for (let k = 0; k < 14; k++) { const an = a0 + i / opts.length * Math.PI * 2 + (rnd() - .5) * (.5 + k * .3), rr = 5 + rnd() * 6.5; x = Math.sin(an) * rr; zz = Math.cos(an) * rr; if (clear(x, zz)) break; }
         H.items.push(makeItem(w, i, x, zz)); });
-      rdT.textContent = `${WD.icon}${Math.min(r, ROUNDS)}/${ROUNDS}`;
+      placePU(rnd, clear);
+      rdT.textContent = `${r >= BOSS_R ? "👑" : WD.icon}${Math.min(r, ROUNDS)}/${ROUNDS}`;
       showWord(target, T(`の ${WD.item}を さがそう！`, `: find it!`)); setTimeout(() => { if (H.r === r && !ended) say(target[lang]); }, 600);
       if (r === 1 && !H.toldHow) { H.toldHow = true; setTimeout(() => guide(`ことばを きいて、おなじ えの ${WD.item}に さわってね。いちばん はやく みつけた ひとに ほしが つくよ`, `Listen to the word and touch the ${WD.en === "Pirate island" ? "chest" : "one"} with the same picture. The fastest finder gets a star`), 1500); }
-      setArrow(null); H.hintT = 9;
+      setArrow(null); H.hintT = PET.e ? 6 : 9; FX.hintSaid = 0;
     }
     function hostRound(r) { const s = 1 + Math.floor(Math.random() * 99000); const d = { k: 20, r, s }; SC_KEYS.forEach((k, i) => d[k] = H.sc[i] | 0); N.send(d); }
     function drawScore() {
@@ -733,6 +742,7 @@ export function startScene(X, kind) {
         if (r > H.r || (r === 1 && H.r >= ROUNDS) || (r === H.r && s !== H.s && p < H.from && H.won < 0)) { H.from = p; closeFinal(); buildRound(r, s); }
         drawScore(); return;
       }
+      if (d.k === 23) { if ((d.r | 0) === H.r && FX.pu && (d.u | 0) === FX.pu.u) takePU(p, d.u | 0); return; }
       if (d.k === 21) {   // someone touched the right picture: the first message in the room's order wins
         const r = d.r | 0, i = d.i | 0, it = H.items[i];
         if (r !== H.r || H.won >= 0 || !it || it.w !== H.target) return;
@@ -747,21 +757,22 @@ export function startScene(X, kind) {
       if (kind === "pirate") burst(it.g.position.x, 1, it.g.position.z, 30, ["#FFC93C", "#FFE082", "#FFFFFF"], 5);
       big(`${mine ? "⭐" : "🌟"} ${nm}  ${it.w.e} ${it.w[lang]}!`);
       say(it.w[lang]); learned(it.w, mine);
-      if (mine) { const bonus = X.wBonus?.(kind) || 1; earn(5 * bonus); X.sticker?.(kind, it.w); X.vib?.(40); }
+      if (mine) { const bonus = X.wBonus?.(kind) || 1; FX.combo++; if (FX.combo >= 3 && FX.fever <= 0) feverOn(); earn(5 * bonus * (FX.fever > 0 ? 2 : 1)); X.sticker?.(kind, it.w); X.vib?.(40); }
+      if (H.r >= BOSS_R) bossHit();
       setTimeout(() => { if (H.items.includes(it)) it.g.visible = false; }, 1100);
-      if (H.r >= ROUNDS) setTimeout(final, 1700);
+      if (H.r >= ROUNDS) setTimeout(final, 2600);
     }
     let finSh = null;
     function closeFinal() { finSh?.remove(); finSh = null; P.lock = false; }
     function final() {
       if (finSh || ended) return; const ps = players(), best = Math.max(...ps.map(p => H.sc[p] | 0)), myS = H.sc[N.me] | 0;
-      const rank = 1 + ps.filter(p => (H.sc[p] | 0) > myS).length, stars = N.solo ? (myS >= 7 ? 3 : myS >= 5 ? 2 : 1) : rank === 1 ? 3 : rank === 2 ? 2 : 1;
+      const rank = 1 + ps.filter(p => (H.sc[p] | 0) > myS).length, stars = N.solo ? (myS >= 9 ? 3 : myS >= 6 ? 2 : 1) : rank === 1 ? 3 : rank === 2 ? 2 : 1;
       z.wmedal = z.wmedal || {}; const was = z.wmedal[kind] || 0; if (stars > was) z.wmedal[kind] = stars;
       earn((N.solo ? 10 : rank === 1 ? 30 : 15) * (X.wBonus?.(kind) || 1)); X.daily?.(kind); X.save(); X.beep("up"); X.music?.("win");
       for (let k = 0; k < 4; k++) setTimeout(() => burst(P.p.x + (Math.random() - .5) * 4, 2, P.p.z + (Math.random() - .5) * 4, 40), k * 250);
       P.lock = true;
       finSh = h("div", { class: "g-w3sheet" }, h("div", { class: "g-h center" }, `${WD.icon} ${wName}`),
-        h("div", { class: "g-wpod" }, ...ps.sort((a, b) => (H.sc[b] | 0) - (H.sc[a] | 0)).map((p, i) => h("div", { class: "g-wpodr" + (p === N.me ? " me" : "") }, h("b", {}, ["🥇", "🥈", "🥉", "🎖"][i] || "🎖"), h("span", {}, p === N.me ? T("あなた", "You") : N.name(p)), h("b", {}, "⭐" + (H.sc[p] | 0))))),
+        h("div", { class: "g-wpod" }, ...ps.sort((a, b) => (H.sc[b] | 0) - (H.sc[a] | 0)).map(p => h("div", { class: "g-wpodr" + (p === N.me ? " me" : "") }, h("b", {}, ["🥇", "🥈", "🥉", "🎖"][ps.filter(q => (H.sc[q] | 0) > (H.sc[p] | 0)).length] || "🎖"), h("span", {}, p === N.me ? T("あなた", "You") : N.name(p)), h("b", {}, "⭐" + (H.sc[p] | 0))))),
         h("div", { class: "g-big center g-medal" }, ["🥉", "🥈", "🥇"][stars - 1]), stars > was && was ? h("div", { class: "g-muted center" }, T("きろく こうしん！", "New best!")) : null,
         h("div", { class: "g-big coin center" }, `+${coinsGot} 🪙`), X.luckyBox(),
         X.btn(T("🔁 もういっかい", "🔁 Play again"), "main big", () => { closeFinal(); X.music?.(kind); if (iAmHost()) { H.sc = [0, 0, 0, 0]; hostRound(1); } }),
@@ -793,6 +804,105 @@ export function startScene(X, kind) {
         if (dv.t >= 1 && !dv.hit) { dv.hit = true; if (Math.hypot(P.p.x - dv.to.x, P.p.z - dv.to.z) < 1.4 && (P.p.y || 0) < .6) hurt(T("きゃっ！ こうもりに ぶつかった", "Eek! The bat got you")); }
         if (dv.t >= 1.5) { hz.dive = null; hz.k = 5 + Math.random() * 4; } } }); }
 
+
+    /* --- fun extras: power-ups to pick up, a combo fever, and a boss in the last rounds --- */
+    const UIb = h("div", { class: "g-boss" }), UIf = h("div", { class: "g-fever" }), UIp = h("div", { class: "g-pw" });
+    wrap.append(UIf); row3.append(UIb, UIp);
+    const FX = { combo: 0, fever: 0, speed: 0, mag: 0, pu: null, hintSaid: 0, pwTxt: "" };
+    const PU = [{ e: "⚡", c: "#FFD600", ja: "はやい くつ！ 8びょう はやく はしれるよ", en: "Fast shoes! Run fast for 8 seconds" },
+      { e: "🧲", c: "#E53935", ja: "じしゃく！ ただしい えが よってくるよ", en: "Magnet! The right picture comes to you" },
+      { e: "⭐", c: "#FFB300", ja: "スター！ 8びょう むてき", en: "Star! Nothing can hurt you for 8 seconds" }];
+    const aura = mesh(new THREE.TorusGeometry(.8, .09, 8, 30), new THREE.MeshBasicMaterial({ color: "#FFEB3B", transparent: true, opacity: .85 }), 0, .15, 0); aura.rotation.x = Math.PI / 2; aura.visible = false;
+    function placePU(rnd, clear) {
+      if (FX.pu) { scene.remove(FX.pu.g); FX.pu = null; }
+      if (rnd() > .6) return; const u = Math.floor(rnd() * 3), D = PU[u]; let x = 0, zz = 0;
+      for (let k = 0; k < 20; k++) { const an = rnd() * Math.PI * 2, rr = 3 + rnd() * 8; x = Math.sin(an) * rr; zz = Math.cos(an) * rr; if (clear(x, zz)) break; }
+      const g = new THREE.Group(); g.position.set(x, 0, zz); scene.add(g);
+      const ring = mesh(new THREE.TorusGeometry(.6, .07, 8, 26), new THREE.MeshBasicMaterial({ color: D.c }), 0, .1, 0, g); ring.rotation.x = Math.PI / 2;
+      const sp = emojiSprite(D.e, D.c, .95); sp.position.set(0, 1.1, 0); g.add(sp);
+      FX.pu = { g, sp, u, x, z: zz, taken: false, cool: 0 };
+    }
+    function takePU(p, u) {
+      const pu = FX.pu; if (!pu || pu.taken) return; pu.taken = true; burst(pu.x, 1, pu.z, 22, [PU[u].c, "#FFFFFF"], 5); scene.remove(pu.g);
+      if (p !== N.me) { X.toast(T(`${N.name(p)}が ${PU[u].e} を とった！`, `${N.name(p)} got ${PU[u].e}!`)); return; }
+      sfx("boost"); X.vib?.(30); big(`${PU[u].e} ${T(PU[u].ja.split("！")[0] + "！", PU[u].en.split("!")[0] + "!")}`, "fever"); guide(PU[u].ja, PU[u].en);
+      if (u === 0) FX.speed = 8; if (u === 1) FX.mag = 10; if (u === 2) P.star = 8;
+    }
+    function feverOn() { FX.fever = 12; UIf.style.display = "block"; X.vib?.(80);
+      setTimeout(() => { if (!alive || FX.fever <= 0) return; big(T("🔥 フィーバー！ コイン 2ばい", "🔥 Fever! Double coins"), "fever"); sfx("boost"); for (let k = 0; k < 3; k++) setTimeout(() => burst(P.p.x, 2, P.p.z, 30), k * 200); }, 1500);
+      setTimeout(() => { if (alive && FX.fever > 0) guide("フィーバー！ コインが 2ばい だよ", "Fever! Double coins!"); }, 2600); }
+    // the boss: comes in round BOSS_R, loses a heart every time a word is found, and throws things at everyone
+    const BOSS = { g: null, hp: 0, at: new V3(0, 0, -12.5), body: null, k: 2.5, shots: [], dead: false, flash: 0, y: 0 };
+    const BOSSN = { pirate: ["🐙", "タコ せんちょう", "Captain Octopus", "#7E57C2"], space: ["☄️", "いんせき キング", "Meteor King", "#FF7043"], ghost: ["👻", "おばけ キング", "Ghost King", "#B39DDB"], dino: ["🦖", "ティラノ キング", "T-rex King", "#8D6E63"] }[kind];
+    function makeBoss() {
+      let best = null; for (let k = 0; k < 24; k++) { const an = Math.PI + (k % 2 ? 1 : -1) * Math.floor((k + 1) / 2) * .26, x = Math.sin(an) * 12.3, zz = Math.cos(an) * 12.3;
+        if (ST.solids.every(s => s.r ? Math.hypot(x - s.x, zz - s.z) > s.r + 2.2 : !(x > s.box[0] - 2.2 && x < s.box[1] + 2.2 && zz > s.box[2] - 2.2 && zz < s.box[3] + 2.2))) { best = [x, zz]; break; } }
+      if (best) BOSS.at.set(best[0], 0, best[1]);
+      const g = new THREE.Group(); g.position.copy(BOSS.at); scene.add(g); BOSS.g = g; const col = BOSSN[3];
+      const eye = (x, y, zz, s = 1) => { mesh(new THREE.SphereGeometry(.32 * s, 12, 10), "#FFFFFF", x, y, zz, g); mesh(new THREE.SphereGeometry(.16 * s, 10, 8), "#212121", x, y, zz + .22 * s, g); };
+      if (kind === "pirate") { BOSS.body = mesh(new THREE.SphereGeometry(1.6, 24, 18), col, 0, 2.6, 0, g); BOSS.body.scale.y = 1.15;
+        BOSS.legs = []; for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2, l = mesh(new THREE.CylinderGeometry(.18, .34, 2.4, 10), col, Math.sin(an) * 1.3, .9, Math.cos(an) * 1.3, g); l.rotation.z = Math.sin(an) * .6; l.rotation.x = -Math.cos(an) * .6; BOSS.legs.push(l); }
+        eye(-.55, 2.9, 1.35); eye(.55, 2.9, 1.35); const hat = mesh(new THREE.CylinderGeometry(1.1, 1.5, .7, 20), "#212121", 0, 4.25, 0, g); mesh(new THREE.CircleGeometry(.3, 16), "#FFFFFF", 0, 4.25, 1.31, g); }
+      if (kind === "space") { BOSS.body = mesh(new THREE.DodecahedronGeometry(1.8), col, 0, 3.2, 0, g); BOSS.y = 1; eye(-.6, 3.4, 1.55); eye(.6, 3.4, 1.55);
+        for (let k = 0; k < 4; k++) { const f = mesh(new THREE.ConeGeometry(.3, 1.2, 8), "#FFB300", Math.sin(k * 1.57) * 1.8, 3.2, Math.cos(k * 1.57) * 1.8 - .2, g); f.rotation.z = -Math.sin(k * 1.57) * 1.57; f.rotation.x = Math.cos(k * 1.57) * 1.57; } }
+      if (kind === "ghost") { BOSS.body = mesh(new THREE.SphereGeometry(1.7, 24, 18), new THREE.MeshToonMaterial({ color: "#F3E5F5", gradientMap: K.grad, transparent: true, opacity: .9 }), 0, 3, 0, g); BOSS.body.scale.y = 1.2; BOSS.y = 1;
+        for (let k = 0; k < 7; k++) { const an = k / 7 * Math.PI * 2; mesh(new THREE.ConeGeometry(.4, .9, 6), "#F3E5F5", Math.sin(an) * 1.2, 1.2, Math.cos(an) * 1.2, g).rotation.x = Math.PI; }
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.3), new THREE.MeshBasicMaterial({ map: ghostFace("#3B2F2A"), transparent: true, depthWrite: false })); face.position.set(0, 3.2, 1.75); g.add(face); }
+      if (kind === "dino") { const c2 = "#A1887F"; BOSS.body = mesh(rbox(3, 2.2, 2, .6), col, 0, 2.6, 0, g); mesh(rbox(1.4, 1.8, 1.2, .4), col, 0, 3.8, 1.1, g); mesh(rbox(1.8, 1.3, 2.1, .45), col, 0, 4.8, 1.8, g);
+        mesh(rbox(1.5, .35, 1.4, .1), "#FFFFFF", 0, 4.25, 2.3, g); eye(-.55, 5.2, 2.8, .8); eye(.55, 5.2, 2.8, .8); mesh(rbox(1, 1, 2.8, .35), c2, 0, 2.2, -2.2, g);
+        for (const sx of [-1, 1]) { mesh(rbox(.8, 1.6, .9, .3), c2, sx * .9, .8, 0, g); mesh(rbox(.3, .7, .3, .1), col, sx * .9, 3.2, 1.7, g); } }
+      const crown = new THREE.Group(); crown.position.set(0, kind === "dino" ? 5.6 : kind === "pirate" ? 4.7 : 5.1, kind === "dino" ? 1.8 : 0); g.add(crown);
+      mesh(new THREE.CylinderGeometry(.7, .75, .4, 16), "#FFC107", 0, 0, 0, crown); for (let k = 0; k < 5; k++) { const an = k / 5 * Math.PI * 2; mesh(new THREE.ConeGeometry(.16, .45, 6), "#FFC107", Math.sin(an) * .62, .4, Math.cos(an) * .62, crown); }
+      mesh(new THREE.SphereGeometry(.12, 8, 6), "#E53935", 0, .05, .72, crown);
+      g.rotation.y = Math.atan2(-BOSS.at.x, -BOSS.at.z); g.scale.setScalar(.01); BOSS.grow = 0;
+      ST.solids.push(BOSS.solid = { x: BOSS.at.x, z: BOSS.at.z, r: 1.9 });
+    }
+    function drawBoss() { UIb.style.display = BOSS.g && !BOSS.dead ? "inline-block" : "none"; UIb.textContent = `👑 ${T(BOSSN[1], BOSSN[2])}  ${"❤️".repeat(Math.max(0, BOSS.hp))}${"🖤".repeat(Math.max(0, ROUNDS - BOSS_R + 1 - BOSS.hp))}`; }
+    function bossRound(r) {
+      if (r < BOSS_R) { if (BOSS.g) { scene.remove(BOSS.g); ST.solids.splice(ST.solids.indexOf(BOSS.solid), 1); BOSS.g = null; BOSS.shots.forEach(s => { scene.remove(s.m); scene.remove(s.ring); }); BOSS.shots = []; } BOSS.dead = false; drawBoss(); return; }
+      const fresh = !BOSS.g; if (fresh) makeBoss(); BOSS.dead = false; BOSS.hp = ROUNDS - r + 1; BOSS.k = 3; drawBoss();
+      if (fresh) { big(`👑 ${T(BOSSN[1] + "が あらわれた！", BOSSN[2] + " is here!")}`, "fever"); sfx("boss"); X.vib?.(120);
+        setTimeout(() => guide(`ボスが でたよ！ ことばの えを みつけると ボスに あたるよ。なげて くる ものは あかい まるから にげてね`, `The boss is here! Each picture you find hits the boss. Run from the red circles!`), 1800); }
+    }
+    function bossHit() {
+      if (!BOSS.g || BOSS.dead) return; BOSS.hp--; BOSS.flash = .5; drawBoss(); sfx("boss"); burst(BOSS.at.x, 3, BOSS.at.z, 40, ["#FFEB3B", "#FFFFFF", BOSSN[3]], 7);
+      if (BOSS.hp <= 0) { BOSS.dead = true; BOSS.dieT = 0; drawBoss(); setTimeout(() => { if (!alive) return; big(T(`🎉 ${BOSSN[1]}を やっつけた！`, `🎉 You beat the ${BOSSN[2]}!`), "fever"); earn(20 * (X.wBonus?.(kind) || 1)); X.beep("up");
+        for (let k = 0; k < 5; k++) setTimeout(() => burst(BOSS.at.x + (Math.random() - .5) * 3, 3, BOSS.at.z + (Math.random() - .5) * 3, 40), k * 180); }, 600); }
+    }
+    function bossTick(dt, t) {
+      const g = BOSS.g; if (!g) return;
+      BOSS.grow = Math.min(1, BOSS.grow + dt * 1.2); BOSS.flash = Math.max(0, BOSS.flash - dt);
+      if (BOSS.dead) { BOSS.dieT += dt; g.rotation.y += dt * 8; g.scale.setScalar(Math.max(.01, 1 - BOSS.dieT * .8)); g.position.y = BOSS.dieT * 2; if (BOSS.dieT > 1.3) g.visible = false; }
+      else { const sc = (.3 + .7 * (1 - Math.pow(1 - BOSS.grow, 3))) * (1 + BOSS.flash * .25 * Math.sin(t * 40)); g.scale.setScalar(sc); g.position.y = BOSS.y * Math.sin(t * 1.5) * .4 + (BOSS.y ? .3 : 0);
+        g.rotation.y = Math.atan2(P.p.x - BOSS.at.x, P.p.z - BOSS.at.z) + Math.sin(t * 2) * .1; g.rotation.z = BOSS.flash * Math.sin(t * 30) * .3;
+        if (BOSS.legs) BOSS.legs.forEach((l, i) => l.rotation.y = Math.sin(t * 3 + i) * .4);
+        if (kind === "space") BOSS.body.rotation.y += dt * .8;
+        // throw: a red circle on the ground shows where it lands
+        if (H.won < 0 && !P.lock && BOSS.grow >= 1) { BOSS.k -= dt; if (BOSS.k <= 0) { BOSS.k = 2.4 + Math.random() * 1.2;
+          const x = P.p.x + (Math.random() - .5) * 3, zz = P.p.z + (Math.random() - .5) * 3, ring = mesh(new THREE.RingGeometry(.6, .9, 24), new THREE.MeshBasicMaterial({ color: "#FF5252", transparent: true, opacity: .85 }), x, .08, zz); ring.rotation.x = -Math.PI / 2;
+          const m = mesh(new THREE.SphereGeometry(.42, 14, 10), { pirate: "#311B92", space: "#FF7043", ghost: "#CE93D8", dino: "#8D6E63" }[kind], BOSS.at.x, 3.5, BOSS.at.z);
+          BOSS.shots.push({ m, ring, x, zz, t: 0 }); sfx("whoosh"); } } }
+      for (let i = BOSS.shots.length - 1; i >= 0; i--) { const s = BOSS.shots[i]; s.t += dt / 1.3; const k = Math.min(1, s.t);
+        s.m.position.set(BOSS.at.x + (s.x - BOSS.at.x) * k, 3.5 * (1 - k) + Math.sin(k * Math.PI) * 4 + .4, BOSS.at.z + (s.zz - BOSS.at.z) * k); s.ring.scale.setScalar(1.3 - k * .5);
+        if (k >= 1) { scene.remove(s.m); scene.remove(s.ring); BOSS.shots.splice(i, 1); burst(s.x, .4, s.zz, 16, [s.m.material.color.getStyle(), "#FFFFFF"], 4); sfx("bump");
+          if (Math.hypot(P.p.x - s.x, P.p.z - s.zz) < 1.3 && (P.p.y || 0) < .6) hurt(T("ボスの こうげき！ あかい まるから にげよう", "The boss got you! Run from the red circle")); } }
+    }
+    function fxTick(dt, t) {
+      FX.speed = Math.max(0, FX.speed - dt); FX.mag = Math.max(0, FX.mag - dt);
+      if (FX.fever > 0) { FX.fever -= dt; if (FX.fever <= 0) { UIf.style.display = "none"; FX.combo = 0; } }
+      ST.speed = 6.2 * (FX.speed > 0 ? 1.6 : 1);
+      const pu = FX.pu; if (pu && !pu.taken) { pu.sp.position.y = 1.1 + Math.sin(t * 3) * .2; pu.g.rotation.y += dt * 2; pu.cool -= dt;
+        if (pu.cool <= 0 && !P.lock && Math.hypot(pu.x - P.p.x, pu.z - P.p.z) < 1.3) { pu.cool = 1.5; N.send({ k: 23, r: H.r, u: pu.u }); } }
+      if (FX.mag > 0 && H.won < 0) { const it = H.items.find(x => x.w === H.target && !x.gone); if (it) { const dx = P.p.x - it.g.position.x, dz = P.p.z - it.g.position.z, d = Math.hypot(dx, dz);
+        if (d > 1.6) { it.g.position.x += dx / d * dt * 2.6; it.g.position.z += dz / d * dt * 2.6; } } }
+      const on = P.star > 0 || FX.fever > 0; aura.visible = on;
+      if (on) { aura.position.set(P.p.x, .15 + (P.p.y || 0), P.p.z); aura.rotation.z = t * 4; aura.material.color.setHSL(P.star > 0 ? .14 : (t * .7) % 1, 1, .55); aura.scale.setScalar(1 + Math.sin(t * 8) * .08); }
+      const txt = [FX.combo > 0 && FX.fever <= 0 ? `🔥${FX.combo}/3` : "", FX.fever > 0 ? `🔥FEVER ${Math.ceil(FX.fever)}` : "", FX.speed > 0 ? `⚡${Math.ceil(FX.speed)}` : "", FX.mag > 0 ? `🧲${Math.ceil(FX.mag)}` : "", P.star > 0 ? `⭐${Math.ceil(P.star)}` : ""].filter(Boolean).join("  ");
+      if (txt !== FX.pwTxt) { FX.pwTxt = txt; UIp.textContent = txt; UIp.style.display = txt ? "inline-block" : "none"; }
+      bossTick(dt, t);
+    }
+    DBG.FX = FX; DBG.BOSS = BOSS; DBG.petPos = () => PET.sp ? PET.sp.position.clone() : null;
+
     /* --- jumping (space: you float for a long time) --- */
     P.p.y = 0; let vy = 0; const GRAV = kind === "space" ? 7 : 24, JV = kind === "space" ? 7 : 9;
     P.p.set((Math.random() - .5) * 4, 0, 3);
@@ -805,7 +915,7 @@ export function startScene(X, kind) {
     DBG.clock = () => clock; DBG.H = H; DBG.items = () => H.items.map(it => ({ x: it.g.position.x, z: it.g.position.z, e: it.w.e, ok: it.w === H.target, gone: it.gone })); DBG.RM = RM; DBG.N = N; DBG.hostRound = hostRound;
 
     update = (dt, t) => {
-      NC.tick(dt, t); deco.forEach(f => f(t));
+      NC.tick(dt, t); deco.forEach(f => f(t)); fxTick(dt, t);
       // jump
       if (input.act) { input.act = false; if ((P.p.y || 0) <= .001 && !P.lock) { vy = JV; sfx("boost"); } }
       if (P.p.y > 0 || vy > 0) { vy -= GRAV * dt; P.p.y = Math.max(0, P.p.y + vy * dt); if (P.p.y === 0) vy = 0; }
@@ -823,13 +933,14 @@ export function startScene(X, kind) {
         const d = Math.hypot(it.g.position.x - P.p.x, it.g.position.z - P.p.z);
         if (d < (kind === "ghost" ? 1.2 : 1.35)) {
           if (it.w === H.target) { it.cool = 1.5; it.g.scale.setScalar(1.2); setTimeout(() => it.g.scale.setScalar(1), 200); N.send({ k: 21, r: H.r, i: it.i }); }
-          else { it.cool = 1.6; say(it.w[lang]); X.beep("ng"); hurt(T(`それは「${it.w[lang]}」！ よく きいてね`, `That's "${it.w[lang]}"! Listen again`)); setTimeout(() => { if (H.target && H.won < 0) say(H.target[lang], true); }, 1200);
+          else { it.cool = 1.6; say(it.w[lang]); X.beep("ng"); if (FX.fever <= 0) FX.combo = 0; hurt(T(`それは「${it.w[lang]}」！ よく きいてね`, `That's "${it.w[lang]}"! Listen again`)); setTimeout(() => { if (H.target && H.won < 0) say(H.target[lang], true); }, 1200);
             const dx = P.p.x - it.g.position.x, dz = P.p.z - it.g.position.z, dd = Math.hypot(dx, dz) || 1; P.p.x += dx / dd * .8; P.p.z += dz / dd * .8; }
         }
       }
       // hint: after a while the right one shines, then the arrow shows it
       if (H.won < 0 && H.target && !P.lock) { H.hintT -= dt; const it = H.items.find(x => x.w === H.target);
-        if (H.hintT < 0 && it && !arwAt) { setArrow(it.g.position, kind === "space" || kind === "ghost" ? 4 : 3.4); say(H.target[lang], true); } }
+        if (H.hintT < 0 && it && !arwAt) { setArrow(it.g.position, kind === "space" || kind === "ghost" ? 4 : 3.4); say(H.target[lang], true);
+          if (PET.sp && !FX.hintSaid) { FX.hintSaid = 1; PET.goTo = it.g.position; PET.goT = 5; X.toast(T(`${PET.e} こっちだよ！`, `${PET.e} Over here!`)); } } }
       else if (arwAt) setArrow(null);
       // hazards
       for (const hz of HZ) { hz.upd(dt, t, hz); if (hz.g && hz.r && (P.p.y || 0) < .5 && !P.lock) { const d = Math.hypot(hz.g.position.x - P.p.x, hz.g.position.z - P.p.z);
@@ -1043,11 +1154,17 @@ export function startScene(X, kind) {
     if (!alive) return; if (!document.body.contains(wrap)) return stop();
     const dt = Math.max(0, Math.min(.05, (now - last) / 1000)) * (DBG.warp || 1); last = Math.max(last, now); clock += dt; fpsN++;
     if (!ended) { move(dt); update(dt, clock); } else if (kind === "car") update(dt, clock);
-    P.hurt = Math.max(0, P.hurt - dt);
+    P.hurt = Math.max(0, P.hurt - dt); P.star = Math.max(0, (P.star || 0) - dt);
     if (arwAt) { arw.position.set(arwAt.x, arwY + Math.abs(Math.sin(clock * 4)) * .5, arwAt.z); arw.rotation.y += dt * 3; }
     if (kind !== "car") { me.root.position.copy(P.p); me.root.rotation.y = P.face; me.root.visible = !(P.hurt > 0 && Math.floor(clock * 12) % 2);
       if (!P.lock) animate(me, Math.hypot(P.v.x, P.v.z), dt, clock); if (ST.throwT > 0) me.arms[1].rotation.x = -2.4; if (input.actHeld && kind === "water") { me.arms[1].rotation.x = -1.5; me.arms[0].rotation.x = -1.3; }
       blob.position.set(P.p.x, .03, P.p.z); }
+    if (PET.sp) {
+      PET.goT -= dt; const back = new V3(P.p.x - Math.sin(P.face) * 1.3 + Math.cos(P.face) * .7, 0, P.p.z - Math.cos(P.face) * 1.3 - Math.sin(P.face) * .7);
+      const tgt = PET.goT > 0 && PET.goTo ? new V3(PET.goTo.x + .9, 0, PET.goTo.z + .6) : kind === "car" ? new V3(P.p.x + 1.4, 0, P.p.z + 1.2) : back;
+      PET.pos.lerp(tgt, Math.min(1, dt * (PET.goT > 0 ? 3 : 5))); PET.hop = Math.max(0, PET.hop - dt);
+      PET.sp.position.set(PET.pos.x, .75 + Math.abs(Math.sin(clock * 9)) * .12 * Math.min(1, PET.pos.distanceTo(tgt)) + Math.sin(PET.hop / .6 * Math.PI) * 1.1, PET.pos.z);
+    }
     const c = ST.cam, fx = c.fixed ? c.fixed.x : P.p.x, fz = c.fixed ? c.fixed.z : P.p.z;
     const cx = kind === "car" ? P.p.x * .6 : fx, cy = kind === "car" ? 4.6 : c.hgt, cz = kind === "car" ? P.p.z + 8.5 : fz + c.d;
     const k = Math.min(1, dt * (kind === "car" ? 12 : 6)); cam.position.x += (cx - cam.position.x) * k; cam.position.y += (cy - cam.position.y) * k; cam.position.z += (cz - cam.position.z) * k;
