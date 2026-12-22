@@ -1095,7 +1095,7 @@ for (const side of ["me", "them"]) $(side + "Re").onclick = () => { unlockAudio(
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
 try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
 paint();
-if (!SR) st("音声入力はChromeで開くと使えます。⌨で入力もできます");
+if (!SR) st("音声入力はChromeで開くと使えます。⌨で入力もできます"); else st("✓ OK", true);   // ready to use right away
 // The downloaded voices are large: fetch them only after the screen is ready and quiet, so opening stays fast.
 // Until one is ready, sentences are read by the AI voice (see speak()).
 setTimeout(() => { if (!navigator.connection?.saveData) warmVoice(); }, 8000);
