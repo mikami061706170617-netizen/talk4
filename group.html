@@ -388,7 +388,9 @@ const UI = {
         listening: "Listening…", translating: "Translating…", ready: "✓ OK", aiErr: "Couldn't tell the language. Please use your own button" },
 };
 const pickLang = c => { c = (c || "").toLowerCase(); if (c === "zh-tw" || c.startsWith("zh-hant")) return "tw"; if (c === "iw") return "he"; if (c === "fil") return "tl"; return c.startsWith("zh") ? "zh" : LANG[c.slice(0, 2)] ? c.slice(0, 2) : null; };
-const uiLang = (navigator.languages || [navigator.language]).map(pickLang).find(Boolean) === "ja" ? "ja" : "en";
+const uiLang = (() => { let q = null; try { q = new URLSearchParams(location.search).get("ui") || localStorage.getItem("t4-ui"); } catch {}
+  if (q === "ja" || q === "en") return q;
+  return (navigator.languages || [navigator.language]).map(pickLang).find(Boolean) === "ja" ? "ja" : "en"; })();
 const ui = UI[uiLang];
 
 /* ---------- People ---------- */
@@ -1051,6 +1053,6 @@ if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll
   if (window.ResizeObserver) new ResizeObserver(later).observe(box);
 })();
 </script>
-<script src="nav.js?v=15"></script>
+<script src="nav.js?v=16"></script>
 </body>
 </html>

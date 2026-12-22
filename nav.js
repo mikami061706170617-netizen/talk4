@@ -1,3 +1,8 @@
+// The page language for menus: ?ui=ja or ?ui=en (remembered on this phone), otherwise the phone's language
+const T4UI = (() => { let q = null; try { q = new URLSearchParams(location.search).get("ui"); } catch {}
+  if (q === "ja" || q === "en") { try { localStorage.setItem("t4-ui", q); } catch {} return q; }
+  try { const v = localStorage.getItem("t4-ui"); if (v === "ja" || v === "en") return v; } catch {} return null; })();
+window.T4UI = T4UI;
 // ---------- Moving to talk4.omeletrice.com ----------
 // The old address (github.io) passes everything saved on this phone (plan code, settings, names, history)
 // to the new address in the link, and the new address saves it. Nobody has to enter anything again.
@@ -35,7 +40,7 @@
   const TRIAL_CALLS = 40;                      // about 10 minutes of conversation
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-  const ja = (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c || ""));
+  const ja = (T4UI ? T4UI === "ja" : (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c || "")));
   window.T4plan = {
     code: () => get("t4c-code") || "",
     trialLeft: () => Math.max(0, TRIAL_CALLS - (+get("t4-trial-calls") || 0)),
@@ -86,7 +91,7 @@
     ["exchange", "exchange.html", "🤝", "交流"], ["class", "class.html", "📘", "教室"], ["cook", "cook.html", "🍳", "料理"], ["plans", "plans.html", "💳", "料金"],
   ];
   // Tab names follow the phone: Japanese phones see Japanese, everyone else English (same rule as the pages).
-  const ja = (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c || ""));
+  const ja = (T4UI ? T4UI === "ja" : (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c || "")));
   const EN = { talk: "Interpret", words: "Learn", game: "Game", group: "Group", exchange: "Exchange", class: "Class", cook: "Cooking", plans: "Plans" };
   // Days in a row: every day Talk4 is opened counts. Shown on the tab bar so people want to keep it going.
   let streak = 0;
@@ -128,7 +133,7 @@
 // easy to read, and easy to show to the other person (↻ turns it around for someone across the table).
 // Tapping a text box opens a large typing screen too.
 (() => {
-  const ja = (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c || ""));
+  const ja = (T4UI ? T4UI === "ja" : (navigator.languages || [navigator.language]).some(c => /^ja/i.test(c || "")));
   const T = ja ? { read: "🔊 読む", turn: "↻ 相手に向ける", copy: "📋 コピー", edit: "✎ 直す", close: "✕", ok: "✓ OK", copied: "コピーしました", ph: "ここに入力" }
                : { read: "🔊 Read", turn: "↻ Turn around", copy: "📋 Copy", edit: "✎ Fix", close: "✕", ok: "✓ OK", copied: "Copied", ph: "Type here" };
   const SEL = [
@@ -216,7 +221,7 @@
 // Microphone help: in-app browsers (Instagram, Facebook, LINE…) can't use the mic, and a blocked mic needs to be
 // allowed in the phone's settings. Show the person exactly what to do, in big letters, instead of failing silently.
 (() => {
-  const ja = (navigator.language || "").startsWith("ja"), ua = navigator.userAgent;
+  const ja = T4UI ? T4UI === "ja" : (navigator.language || "").startsWith("ja"), ua = navigator.userAgent;
   const IOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|KAKAOTALK|Twitter|TikTok|Snapchat|; wv\)/i.test(ua);
   const T = ja ? {
