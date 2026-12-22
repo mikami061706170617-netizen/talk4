@@ -2797,7 +2797,7 @@ async function kidsScene(kind, net) {   // the 3D action scenes (scenes3d.js); t
   SND.play(SCENE_MUSIC[kind] || kind);
   const tok = ++sctok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, (kind === "plaza" ? "🎡" : (SCENES.find(s => s.id === kind) || WLDS.find(s => s.id === kind))?.icon) || "🎮"), h("b", {}, T("じゅんび ちゅう…", "Getting ready…")));
   screen(load);
-  try { SC = SC || await import("./scenes3d.js?v=3"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
+  try { SC = SC || await import("./scenes3d.js?v=4"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
   if (tok !== sctok || !document.body.contains(load)) return;
   if (net && PLZ !== net) return;
   if (net) LASTW = kind;
