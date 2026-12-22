@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><title>cm voice</title>
+<style>html,body{margin:0;padding:0;background:#fff}#c{position:fixed;left:0;top:0;image-rendering:pixelated;display:block}#ui{position:fixed;right:0;bottom:0;font:12px monospace;background:#eee;max-width:300px}</style>
+<canvas id="c"></canvas><div id="ui"><button id="go">make</button> <button id="next">page</button> <span id="st"></span></div>
+<script type="module">
+import { AI } from "../config.js";
+const LINES = {
+ ru: ["Гости из любой страны? Один экран. Это Talk4, режим стойки.",
+  "Гость говорит по-английски, а сотрудник читает это по-грузински.",
+  "Сотрудник отвечает по-грузински, а гость читает по-английски, прямо через стойку.",
+  "По-русски? Язык определяется сам.",
+  "По-китайски? Вопросы об оплате переводятся чётко и вежливо.",
+  "По-японски? Никаких кнопок. Просто говорите.",
+  "Длинные просьбы помещаются на экране: номера, аллергии, завтрак.",
+  "Двадцать семь языков. Работает на вашем планшете, и разговоры не сохраняются.",
+  "Его создал японец, который приехал в Тбилиси, не зная языка. Он до сих пор пользуется им каждый день.",
+  "Попробуйте бесплатно семь дней. Пишите нам в WhatsApp или на почту."],
+ ka: ["სტუმრები ნებისმიერი ქვეყნიდან? ერთი ეკრანი. ეს არის Talk4, მიმღების რეჟიმი.",
+  "სტუმარი ინგლისურად ლაპარაკობს, თანამშრომელი კი ქართულად კითხულობს.",
+  "თანამშრომელი ქართულად პასუხობს, სტუმარი კი ინგლისურად კითხულობს, პირდაპირ მიმღების გადაღმა.",
+  "რუსულად? ენას თავად ცნობს.",
+  "ჩინურად? გადახდის კითხვები ნათლად და თავაზიანად ითარგმნება.",
+  "იაპონურად? ღილაკზე დაჭერა არ სჭირდება. უბრალოდ ილაპარაკეთ.",
+  "გრძელი თხოვნებიც ეკრანზე ეტევა: ოთახები, ალერგია, საუზმე.",
+  "ოცდაშვიდი ენა. მუშაობს თქვენს პლანშეტზე და საუბრებს არ ინახავს.",
+  "ის შექმნა იაპონელმა, რომელიც თბილისში ენის ცოდნის გარეშე ჩამოვიდა. ის დღესაც ყოველდღე იყენებს.",
+  "სცადეთ უფასოდ შვიდი დღე. მოგვწერეთ WhatsApp-ზე ან ელფოსტით."] };
+const st = s => document.getElementById("st").textContent = s;
+const W = 1400, H = 780, CAP = (W * H - 5) * 3;
+let pages = [], cur = -1;
+async function speak(text) {
+  for (let tries = 0; tries < 3; tries++) {
+    const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "f" }) }).then(r => r.json()).catch(() => ({}));
+    if (!j.audio) continue;
+    let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
+    if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (o + 8 <= bin.length && bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4) + (u(o + 4) & 1); } const len = u(o + 4); bin = bin.slice(o + 8, len && len < 0xFFFFFF00 ? o + 8 + len : undefined); }
+    const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return { rate, b };
+  }
+  throw new Error("no voice: " + text.slice(0, 20));
+}
+document.getElementById("go").onclick = async () => {
+  try {
+    const clips = [], parts = [];
+    for (const lang of ["ru", "ka"]) for (let i = 0; i < LINES[lang].length; i++) {
+      st(lang + " " + i); const { rate, b } = await speak(LINES[lang][i]); clips.push({ lang, i, rate, n: b.length }); parts.push(b);
+    }
+    const total = parts.reduce((a, b) => a + b.length, 0), head = new TextEncoder().encode(JSON.stringify(clips));
+    const all = new Uint8Array(8 + head.length + total); const dv = new DataView(all.buffer);
+    dv.setUint32(0, head.length); dv.setUint32(4, total); all.set(head, 8); let o = 8 + head.length; for (const p of parts) { all.set(p, o); o += p.length; }
+    let sum = 0; for (let i = 0; i < all.length; i++) sum = (sum * 31 + all[i]) >>> 0;
+    pages = []; for (let s = 0; s < all.length; s += CAP) pages.push(all.subarray(s, s + CAP));
+    cur = -1; st(`ready: ${pages.length} pages, ${all.length} bytes, sum ${sum}`);
+  } catch (e) { st("ERR " + e.message); }
+};
+document.getElementById("next").onclick = () => {
+  cur = (cur + 1) % pages.length; const p = pages[cur], c = document.getElementById("c"); c.width = W; c.height = H; c.style.width = W + "px"; c.style.height = H + "px";
+  const g = c.getContext("2d"), img = g.createImageData(W, H), d = img.data;
+  let px = 0; const put = (r, gg, b) => { d[px * 4] = r; d[px * 4 + 1] = gg; d[px * 4 + 2] = b; d[px * 4 + 3] = 255; px++; };
+  put(cur, pages.length, 0xA5); put((p.length >>> 16) & 255, (p.length >>> 8) & 255, p.length & 255); put(0x5A, 0xC3, 0x3C); put(0x12, 0x34, 0x56); put(0xFE, 0x01, 0x80);
+  for (let i = 0; i < p.length; i += 3) put(p[i], p[i + 1] ?? 0, p[i + 2] ?? 0);
+  while (px < W * H) put(0, 0, 0);
+  g.putImageData(img, 0, 0); st(`page ${cur + 1}/${pages.length}`);
+};
+</script>
