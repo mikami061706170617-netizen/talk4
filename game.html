@@ -508,6 +508,7 @@ body.still .g-tpic,body.still .g-tmic,body.still .g-tlights,body.still .g-conf{a
 .g-boss{align-self:center;background:rgba(40,20,60,.72);color:#fff;border-radius:999px;padding:6px 12px;font-weight:900;font-size:14px;white-space:nowrap;display:none}.g-fever{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px 14px rgba(255,64,129,.55);animation:fevr 1s linear infinite;display:none}@keyframes fevr{0%{box-shadow:inset 0 0 40px 14px rgba(255,64,129,.55)}33%{box-shadow:inset 0 0 40px 14px rgba(255,214,0,.55)}66%{box-shadow:inset 0 0 40px 14px rgba(0,229,255,.55)}100%{box-shadow:inset 0 0 40px 14px rgba(255,64,129,.55)}}.g-pw{align-self:center;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:6px 10px;font-weight:900;font-size:14px;white-space:nowrap;display:none}
 .g-wtile{position:relative}.g-wtile.bonus{box-shadow:0 0 0 3px #FFC93C,0 6px 0 rgba(0,0,0,.12)}.g-wmeta{font-size:13px;opacity:.75}.g-wbonus{font-size:12px;font-weight:900;color:#E65100}
 .g-scrow3{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;pointer-events:none}.g-scrow3 .g-w3b{width:42px;height:42px;font-size:19px}
+.g-w3side{position:absolute;left:10px;top:calc(74px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:9px;pointer-events:none;z-index:2}
 @media (max-width:380px){.g-scrow2 .g-w3pill{padding:8px 10px;font-size:15px}.g-scpow i{width:16px}}
 </style>
 </head>
@@ -2838,14 +2839,30 @@ function petShop(back) {
       btn(T("◀ とじる", "◀ Close"), "", () => { sh.remove(); back?.(); }))); };
   draw(); document.body.append(sh);
 }
+/* ---------- 🌐 change the language from inside the games (kids) ---------- */
+function langSheet(after) {
+  const t0 = S.target, m0 = S.mine, sh = h("div", { class: "g-pop" });
+  const draw = () => { sh.innerHTML = "";
+    sh.append(h("div", { class: "g-card g-stkbook" }, h("div", { class: "g-h center" }, T("🌐 ことばを かえる", "🌐 Change language")),
+      h("div", { class: "g-h sub" }, T("おぼえる ことば", "Language to learn")),
+      h("div", { class: "g-row wrap" }, ...ALL.filter(l => l !== S.mine).map(l => { const lock = !paid() && !FREE_LANGS.includes(l);
+        return h("button", { class: "g-chip" + (l === S.target ? " on" : ""), onclick: () => { unlockAudio(); if (lock) { sh.remove(); return upgrade(T("この言葉は有料プランで学べます", "This language is in the paid plan")); } S.target = l; save(); beep("ok"); draw(); } }, `${langName(l)}${lock ? " 🔒" : ""}`); })),
+      h("div", { class: "g-h sub" }, T("せつめいの ことば", "Explanations in")),
+      h("div", { class: "g-row wrap" }, ...["ja", "en"].map(l => h("button", { class: "g-chip" + (S.mine === l ? " on" : ""), onclick: () => { S.mine = l; if (S.target === S.mine) S.target = l === "en" ? "ja" : "en"; save(); beep("ok"); top(); draw(); } }, (l === "ja" ? "🇯🇵 日本語" : "🇬🇧 English")))),
+      btn(T("OK", "OK"), "main big", () => { sh.remove(); if (S.target !== t0 || S.mine !== m0) { fetchKana(KW, S.target); after?.(); } })));
+  };
+  draw(); document.body.append(sh);
+}
 function worldsMenu() {
   top(); stopTimer(); const z = kz(), md = z.wmedal || {}, bw = bonusWorld();
   screen(h("div", { class: "g-card center" }, h("div", { class: "g-big" }, "🌍"), h("div", { class: "g-h" }, T("ぼうけんの せかい", "Adventure worlds")),
       h("div", { class: "g-muted" }, T("ことばを きいて えを さがす きょうそう！ ひとりでも、みんなとでも あそべるよ", "Hear a word, find its picture! Play alone or with others"))),
+    btn(T("🌈 ことば アスレチック", "🌈 Word obstacle course"), "main big", () => kidsWorld({ course: true })),
     h("div", { class: "g-grid2" }, ...WLDS.map(W => h("button", { class: "g-tile g-wtile" + (W.id === bw ? " bonus" : ""), onclick: () => { unlockAudio(); say(nm(W.name), S.mine === "ja" ? "ja" : "en"); kidsScene(W.id); } },
       h("span", { class: "ic" }, W.icon), h("span", {}, nm(W.name)), h("span", { class: "g-wmeta" }, (md[W.id] ? ["🥉", "🥈", "🥇"][md[W.id] - 1] : "") + ` 📒${stickersOf(W.id).length}/${KW.filter(x => x.c === W.cat).length}`),
       W.id === bw ? h("span", { class: "g-wbonus" }, T("✨ きょうは コイン2ばい", "✨ Double coins today")) : null))),
     h("div", { class: "g-row" }, btn(T("📒 シールちょう", "📒 Sticker book"), "", () => stickerBook()), btn(T("🐾 ペット", "🐾 Pets"), "", () => petShop(worldsMenu))),
+    btn(T("🌐 ことばを かえる", "🌐 Change language"), "", () => langSheet(worldsMenu)),
     btn(T("🌐 みんなで あそぶ", "🌐 Play together"), "coral big", kidsOnline),
     btn(T("🏝 しまに もどる", "🏝 Back to the island"), "", () => kidsWorld()));
 }
@@ -2857,26 +2874,25 @@ async function kidsScene(kind, net) {   // the 3D action scenes (scenes3d.js); t
   SND.play(SCENE_MUSIC[kind] || kind);
   const tok = ++sctok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, (kind === "plaza" ? "🎡" : (SCENES.find(s => s.id === kind) || WLDS.find(s => s.id === kind))?.icon) || "🎮"), h("b", {}, T("じゅんび ちゅう…", "Getting ready…")));
   screen(load);
-  try { SC = SC || await import("./scenes3d.js?v=5"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
+  try { SC = SC || await import("./scenes3d.js?v=6"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
   if (tok !== sctok || !document.body.contains(load)) return;
   if (net && PLZ !== net) return;
   if (net) LASTW = kind;
   const ok = SC.startScene({ h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
-    AVSKIN, AVC, AVH, AVE, AVP, avMix, AV_DEF, prLog, sndBtn, music: SND.play, wBonus, sticker, stickers: stickerBook, worlds: worldsMenu, pet: petNow, petIdx, petList: PETS.map(p => p.e), pets: () => petShop(), go: k => PLZ ? kidsScene(k, PLZ) : kidsOnline(), island: net ? () => { onLeave(); kidsWorld(); } : kidsWorld, again: kidsScene, daily: sceneDaily, net }, kind);
+    AVSKIN, AVC, AVH, AVE, AVP, avMix, AV_DEF, prLog, sndBtn, music: SND.play, wBonus, sticker, stickers: stickerBook, worlds: worldsMenu, pet: petNow, petIdx, petList: PETS.map(p => p.e), pets: () => petShop(), lang: () => langSheet(() => kidsScene(kind, net)), go: k => PLZ ? kidsScene(k, PLZ) : kidsOnline(), island: net ? () => { onLeave(); kidsWorld(); } : kidsWorld, again: kidsScene, daily: sceneDaily, net }, kind);
   if (ok === false) { toast(T("この スマホでは 3Dが うごかないみたい", "3D doesn't run on this phone")); kidsWorld(); }
 }
 let W3 = null, w3tok = 0;
-async function kidsWorld() {   // the 3D island: walk, jump, word obstacle course, gates to every other game
+async function kidsWorld(opt) {   // the 3D island: walk, jump, word obstacle course, gates to every other game
   newDay(); top(); stopTimer(); unlockAudio(); kz(); fetchKana(KW, S.target);
   SND.play("island");
   const tok = ++w3tok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, "🏝"), h("b", {}, T("しまへ いくよ…", "Going to the island…")));
   screen(load);
-  try { W3 = W3 || await import("./world3d.js?v=5"); } catch (e) { return document.body.contains(load) ? kidsTown() : null; }
+  try { W3 = W3 || await import("./world3d.js?v=6"); } catch (e) { return document.body.contains(load) ? kidsTown() : null; }
   if (tok !== w3tok || !document.body.contains(load)) return;
   const enter = kidsPlace;
-  const ok = W3.startWorld({ sndBtn, h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, puu, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
-    AVSKIN, AVC, AVH, AVE, AVP, avMix, places: ISLAND(), enter, todayLine: () => { const n = Math.min(2, (S.daily.sc || []).length); return n >= 2 ? T("🗺 きょうの ぼうけんは クリア！ 🌈 アスレチックや ゲートで あそぼう", "🗺 Today's adventure is done! Play the course or the gates")
-      : T(`🗺 きょうの ぼうけん: 💦🚗🍽🗺 の ゲームを 2つ クリアしよう（${n}/2）`, `🗺 Today's adventure: clear 2 of the 💦🚗🍽🗺 games (${n}/2)`); }, restart: kidsWorld, town: kidsTown, words: kidsWords, wardrobe: () => wardrobe(),
+  const ok = W3.startWorld({ toCourse: !!opt?.course, lang: () => langSheet(kidsWorld), sndBtn, h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, puu, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
+    AVSKIN, AVC, AVH, AVE, AVP, avMix, places: ISLAND(), enter, todayLine: () => T("🌈 まっすぐ すすむと アスレチック！ まわりの ゲートは ほかの あそびだよ", "🌈 Go straight to the obstacle course! The gates around are other games"), restart: kidsWorld, town: kidsTown, words: kidsWords, wardrobe: () => wardrobe(),
     grown: () => { S.kids = false; save(); home(); }, prLog, parent: () => parentGate(parentView) });
   if (ok === false) kidsTown();
 }

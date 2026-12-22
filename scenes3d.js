@@ -84,7 +84,12 @@ export function startScene(X, kind) {
   drawPow();
   const qBox = h("div", { class: "g-w3q" }), exitB = h("button", { class: "g-w3b", "aria-label": "exit" }, "✖");
   const row2 = h("div", { class: "g-scrow2" }, powEl, h("span", { class: "sp" }));
-  const row3 = h("div", { class: "g-scrow3" }, X.sndBtn ? X.sndBtn() : "");
+  // three views (normal, close, from above) and the language, kept between games
+  const VIEWS = [{ h: 1, d: 1 }, { h: .58, d: .62 }, { h: 1.9, d: .42 }], VNAME = [T("🎥 ふつう", "🎥 Normal"), T("🎥 ちかく", "🎥 Close"), T("🎥 うえから", "🎥 From above")];
+  const camB = h("button", { class: "g-w3b", "aria-label": "view" }, "🎥"), langB = h("button", { class: "g-w3b", "aria-label": "language" }, "🌐");
+  camB.onclick = () => { z.view = ((z.view | 0) + 1) % 3; X.save(); X.beep("ok"); const e = h("div", { class: "g-w3big fever" }, VNAME[z.view]); wrap.append(e); setTimeout(() => e.remove(), 1200); };
+  langB.onclick = () => X.lang?.();
+  const row3 = h("div", { class: "g-scrow3" }, X.sndBtn ? X.sndBtn() : "", X.lang ? langB : "", kind === "car" ? "" : camB);
   wrap.append(h("div", { class: "g-w3top g-sctop" }, h("div", { class: "g-scrow1" }, coinPill, qBox, exitB), row2, row3));
   const DBG = {};
   const stick = h("div", { class: "g-w3stick" }, h("div", { class: "g-w3knob" })); stick.style.cssText = "left:90px;top:calc(100% - 120px);opacity:.55";
@@ -1152,6 +1157,10 @@ export function startScene(X, kind) {
   }
   function frame(now) {
     if (!alive) return; if (!document.body.contains(wrap)) return stop();
+    try { frameBody(now); } catch (e) { console.error(e); window.__scerr = String(e && e.stack || e); last = now; }
+    if (alive) requestAnimationFrame(frame);
+  }
+  function frameBody(now) {
     const dt = Math.max(0, Math.min(.05, (now - last) / 1000)) * (DBG.warp || 1); last = Math.max(last, now); clock += dt; fpsN++;
     if (!ended) { move(dt); update(dt, clock); } else if (kind === "car") update(dt, clock);
     P.hurt = Math.max(0, P.hurt - dt); P.star = Math.max(0, (P.star || 0) - dt);
@@ -1165,14 +1174,14 @@ export function startScene(X, kind) {
       PET.pos.lerp(tgt, Math.min(1, dt * (PET.goT > 0 ? 3 : 5))); PET.hop = Math.max(0, PET.hop - dt);
       PET.sp.position.set(PET.pos.x, .75 + Math.abs(Math.sin(clock * 9)) * .12 * Math.min(1, PET.pos.distanceTo(tgt)) + Math.sin(PET.hop / .6 * Math.PI) * 1.1, PET.pos.z);
     }
-    const c = ST.cam, fx = c.fixed ? c.fixed.x : P.p.x, fz = c.fixed ? c.fixed.z : P.p.z;
-    const cx = kind === "car" ? P.p.x * .6 : fx, cy = kind === "car" ? 4.6 : c.hgt, cz = kind === "car" ? P.p.z + 8.5 : fz + c.d;
+    const c = ST.cam, fx = c.fixed ? c.fixed.x : P.p.x, fz = c.fixed ? c.fixed.z : P.p.z, vw = VIEWS[z.view | 0] || VIEWS[0];
+    const cx = kind === "car" ? P.p.x * .6 : fx, cy = kind === "car" ? 4.6 : c.hgt * vw.h, cz = kind === "car" ? P.p.z + 8.5 : fz + c.d * vw.d;
     const k = Math.min(1, dt * (kind === "car" ? 12 : 6)); cam.position.x += (cx - cam.position.x) * k; cam.position.y += (cy - cam.position.y) * k; cam.position.z += (cz - cam.position.z) * k;
     if (kind === "car") cam.lookAt(P.p.x * .8, 1, P.p.z - 7); else cam.lookAt(fx, c.look, fz - 1.5);
     sun.position.set(P.p.x + 10, 26, P.p.z + 8); sun.target.position.set(P.p.x, 0, P.p.z);
     if (S.coins !== coinPill._c) { coinPill._c = S.coins; coinPill.textContent = "🪙 " + S.coins; coinPill.classList.remove("pop"); void coinPill.offsetWidth; coinPill.classList.add("pop"); }
     for (let i = PART.length - 1; i >= 0; i--) { const p = PART[i]; p.life -= dt; p.v.y -= 14 * dt; p.m.position.addScaledVector(p.v, dt); p.m.rotation.x += dt * 6; if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); PART.splice(i, 1); } }
-    renderer.render(scene, cam); requestAnimationFrame(frame);
+    renderer.render(scene, cam);
   }
   function resize() { const w = wrap.clientWidth || innerWidth, hh = wrap.clientHeight || innerHeight; renderer.setSize(w, hh, false); cam.aspect = w / hh; cam.fov = w < hh ? 66 : 55; cam.updateProjectionMatrix(); }
   window.addEventListener("resize", resize); resize();
