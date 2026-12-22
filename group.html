@@ -424,11 +424,13 @@ const UI = {
   ja: { title: "参加する人", hint: "2〜4人まで。名前（なくてもOK）と、その人が話す言葉を選んでください。話すときは自分のボタンを押します。", add: "＋ 人を追加", done: "はじめる",
         name: "名前", empty: "自分のボタンを押して話すと、ほかの全員の言葉に訳されて読み上げられます。", auto: "🎙 置いておくだけ通訳（AIが言葉を聞き分ける）", autoOn: "■ ずっと聞いています（もう一度押すと止まる）",
         speakOn: "🔊 読み上げ ON", speakOff: "🔇 読み上げ OFF", typePh: "聞き取れない時は文字で入力（言語は自動で判定）", detected: "判定", noSr: "このブラウザは音声入力に未対応です。⌨で入力してください", micErr: "マイクが使えませんでした。もう一度押してください",
-        listening: "聞いています…", translating: "訳しています…", ready: "✓ OK", aiErr: "言葉を聞き分けられませんでした。自分のボタンで話してください" },
+        listening: "聞いています…", translating: "訳しています…", ready: "✓ OK", aiErr: "言葉を聞き分けられませんでした。自分のボタンで話してください",
+        cTitle: "言葉をえらぶ", cHint: "スタッフが話す言葉と、お客さまの言葉を選んでください。お客さまが別の言葉で話すと、自動でその言葉に切り替わります。", cStaff: "スタッフ", cVisitor: "お客さま", cDone: "OK", cBtn: "🌐 言葉" },
   en: { title: "Who's talking?", hint: "Up to 4 people. Add a name (optional) and the language each person speaks. Press your own button when you talk.", add: "+ Add person", done: "Start",
         name: "Name", empty: "Press your button and speak. Everyone else sees and hears it in their own language.", auto: "🎙 Hands-free (AI detects every language)", autoOn: "■ Listening all the time (press to stop)",
         speakOn: "🔊 Read aloud ON", speakOff: "🔇 Read aloud OFF", typePh: "Type (language detected automatically)", detected: "detected", noSr: "Voice input isn't supported here. Use ⌨ to type", micErr: "The microphone didn't start. Press again",
-        listening: "Listening…", translating: "Translating…", ready: "✓ OK", aiErr: "Couldn't tell the language. Please use your own button" },
+        listening: "Listening…", translating: "Translating…", ready: "✓ OK", aiErr: "Couldn't tell the language. Please use your own button",
+        cTitle: "Choose languages", cHint: "Pick the language the staff speak and the visitor's language. If the visitor speaks another language, it switches to it by itself.", cStaff: "Staff", cVisitor: "Visitor", cDone: "OK", cBtn: "🌐 Language" },
 };
 const pickLang = c => { c = (c || "").toLowerCase(); if (c === "zh-tw" || c.startsWith("zh-hant")) return "tw"; if (c === "iw") return "he"; if (c === "fil") return "tl"; return c.startsWith("zh") ? "zh" : LANG[c.slice(0, 2)] ? c.slice(0, 2) : null; };
 const uiLang = (() => { let q = null; try { q = new URLSearchParams(location.search).get("ui") || localStorage.getItem("t4-ui"); } catch {}
@@ -445,9 +447,23 @@ const label = (p, i) => p.name?.trim() || `${i + 1}`;
 const langsInRoom = () => [...new Set(people.map(p => p.lang))];
 
 function paintSetup() {
-  $("setTitle").textContent = ui.title; $("setHint").textContent = ui.hint; $("addBtn").textContent = ui.add; $("doneBtn").textContent = ui.done;
-  $("addBtn").hidden = people.length >= 4;
+  // Counter mode: just two languages, staff and visitor (no names, no extra people)
+  const cm = counter;
+  $("setTitle").textContent = cm ? ui.cTitle : ui.title; $("setHint").textContent = cm ? ui.cHint : ui.hint; $("addBtn").textContent = ui.add; $("doneBtn").textContent = cm ? ui.cDone : ui.done;
+  $("addBtn").hidden = cm || people.length >= 4;
   const rows = $("rows"); rows.replaceChildren();
+  if (cm) {
+    if (people.length < 2) people.push({ name: "", lang: people[0].lang === "en" ? "ja" : "en" });
+    const { visitor } = counterLangs(); people[1].lang = visitor;
+    [[0, ui.cStaff], [1, ui.cVisitor]].forEach(([i, who]) => {
+      const p = people[i], sel = document.createElement("select"); sel.id = `pl${i}`; sel.setAttribute("aria-label", who);
+      for (const k in LANG) sel.add(new Option(LANG[k].name, k)); sel.value = p.lang; sel.onchange = () => { p.lang = sel.value; };
+      const lb = document.createElement("span"); lb.className = "who"; lb.textContent = who; lb.style.cssText = "min-width:5.5em;font-weight:700";
+      const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLORS[i];
+      const row = document.createElement("div"); row.className = "row"; row.append(dot, lb, sel); rows.append(row);
+    });
+    return;
+  }
   people.forEach((p, i) => {
     const sel = document.createElement("select"); sel.id = `pl${i}`; sel.setAttribute("aria-label", "language");
     for (const k in LANG) sel.add(new Option(LANG[k].name, k)); sel.value = p.lang; sel.onchange = () => { p.lang = sel.value; };
@@ -459,7 +475,7 @@ function paintSetup() {
   });
 }
 $("addBtn").onclick = () => { if (people.length < 4) { people.push({ name: "", lang: ["en", "ru", "ko", "zh", "ja", "ka"].find(l => !people.some(p => p.lang === l)) || "en" }); paintSetup(); } };
-$("doneBtn").onclick = () => { unlockAudio(); save(); $("setup").hidden = true; paint(); warmAll(); };
+$("doneBtn").onclick = () => { unlockAudio(); if (counter) vFrom = log.length; save(); $("setup").hidden = true; paint(); warmAll(); };
 $("setBtn").onclick = () => { paintSetup(); $("setup").hidden = false; };
 
 /* ---------- Main screen ---------- */
@@ -504,7 +520,7 @@ function paintLog() {
   box.scrollTop = last && last.offsetHeight > box.clientHeight ? last.offsetTop - box.offsetTop - 6 : box.scrollHeight;   // a long newest message: show where it starts
 }
 $("spkBtn").onclick = () => { autoSpeak = !autoSpeak; save(); paint(); };
-$("clearBtn").onclick = () => { log = []; paintLog(); };
+$("clearBtn").onclick = () => { log = []; vFrom = 0; paintLog(); };
 // Text size: tap A＋ to go bigger (3 steps), remembered on this phone
 const ZOOMS = [1, 1.3, 1.65];
 let zoom = 0; try { zoom = Math.min(2, +localStorage.getItem("t4-zoom") || 0); } catch {}
@@ -516,12 +532,13 @@ $("kbBtn").onclick = () => { $("typer").hidden = !$("typer").hidden; if (!$("typ
 
 /* ---------- Counter mode (窓口モード) ---------- */
 // Staff = the first person in the setup. Visitor = the other language (follows whoever spoke last, so one device can serve any visitor).
+let vFrom = 0;   // counter mode: the visitor language follows lines said after the last manual pick
 let counter = false; try { counter = sessionStorage.getItem("t4-counter") === "1" || /(^#|&)counter\b/.test(location.hash); } catch {}
 const CT = { ja: { staff: "スタッフ", visitor: "お客さま", empty: "下の「🎙 置いておくだけ通訳」を押すと聞き取りが始まります。話すと、お客さまの言葉に訳して表示します。", emptyNoAi: "下の自分のボタンを押して話すと、お客さまの言葉に訳して表示します。", on: "🪟 窓口モード ON", hear: "聞こえた言葉" },
              en: { staff: "Staff", visitor: "Visitor", empty: "Press \"🎙 Hands-free\" below to start listening. Speech is translated and shown here.", emptyNoAi: "Press your button below and speak. It is translated and shown here.", on: "🪟 Counter mode ON", hear: "Heard" } };
 function counterLangs() {
   const staff = people[0].lang;
-  const lastV = [...log].reverse().find(m => m.lang !== staff);
+  const lastV = log.slice(vFrom).reverse().find(m => m.lang !== staff);
   const visitor = lastV?.lang || people.find(p => p.lang !== staff)?.lang || (staff === "ja" ? "en" : "ja");
   return { staff, visitor };
 }
@@ -540,11 +557,12 @@ function paintCounter() {
   $("cntBtn").style.background = counter ? "var(--gold)" : ""; $("cntBtn").style.color = counter ? "#ffffff" : "";
   $("people").style.display = counter && !AI.proxy ? "flex" : "";   // without the AI helper the person buttons are the only way to start
   if (counter && AI.proxy && !handsFree) $("autoBtn").hidden = false;
+  $("setBtn").textContent = counter ? ui.cBtn : "👥"; $("setBtn").title = counter ? ui.cTitle : "";
   if (!counter) return;
   const c = CT[uiLang], { staff, visitor } = counterLangs(), last = log[log.length - 1];
   for (const [id, lang, who] of [["cV", visitor, c.visitor], ["cS", staff, c.staff]]) {
     const box = $(id), t = paneText(last, lang); box.replaceChildren(); box.classList.toggle("empty", !t);
-    const l = document.createElement("div"); l.className = "cl"; l.textContent = `${who} · ${LANG[lang].name}`;
+    const l = document.createElement("div"); l.className = "cl"; l.textContent = `${who} · ${LANG[lang].name} ▾`; l.style.cursor = "pointer"; l.onclick = () => $("setBtn").click();
     const x = document.createElement("div"); x.className = "ct"; x.lang = lang; x.textContent = t ? t.text : (id === "cS" ? (AI.proxy ? c.empty : c.emptyNoAi || c.empty) : "…");
     box.append(l, x);
     if (t?.rom) { const r = document.createElement("div"); r.className = "cr"; r.textContent = t.rom; box.append(r); }
