@@ -30,7 +30,15 @@ async function speakTest(text, g) {
   const j = await r.json(), ms = Math.round(performance.now() - t0);
   if (!j.audio) { log("speak failed " + JSON.stringify(j).slice(0, 200)); return; }
   let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
-  if (bin.startsWith("RIFF")) { rate = bin.charCodeAt(24) | (bin.charCodeAt(25) << 8) | (bin.charCodeAt(26) << 16); bin = bin.slice(44); }
+  if (bin.startsWith("RIFF")) {
+    const u32 = o => (bin.charCodeAt(o) | (bin.charCodeAt(o + 1) << 8) | (bin.charCodeAt(o + 2) << 16) | (bin.charCodeAt(o + 3) << 24)) >>> 0;
+    let o = 12, chunks = [], dataAt = -1, dataLen = 0;
+    while (o + 8 <= bin.length) { const id = bin.slice(o, o + 4), len = u32(o + 4); chunks.push(id + ":" + len + "@" + o); if (id === "fmt ") rate = u32(o + 12); if (id === "data") { dataAt = o + 8; dataLen = len; break; } o += 8 + len + (len & 1); }
+    log(`wav total ${bin.length} B, riff size ${u32(4)}, chunks ${chunks.join(" ")}, data ${dataLen} B, after data ${bin.length - dataAt - dataLen} B`);
+    const head = bin.slice(dataAt, dataAt + 16), tail = bin.slice(Math.max(dataAt, bin.length - 64));
+    log("first bytes " + [...head].map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join(" ") + " | last bytes " + [...tail].map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join(" "));
+    bin = bin.slice(dataAt, dataLen > 0 && dataLen < 0xFFFFFF00 ? dataAt + dataLen : undefined);
+  }
   const n = bin.length >> 1, pcm = new Float32Array(n);
   for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = v / 32768; }
   report(`AI voice ${g} "${text.slice(0, 30)}" mime=${j.mime} t4=${j.t4}`, pcm, rate, ms);
@@ -44,13 +52,8 @@ async function trTest(text, from, to, quality) {
 document.getElementById("go").onclick = async () => {
   out.textContent = "";
   try {
-    await trTest("朝ごはんは7時からです", "ja", "en", ""); await trTest("朝ごはんは7時からです", "ja", "ka", "high"); await trTest("チェックアウトは11時です", "ja", "en", "");
+    
     await speakTest("საუზმე დილის 7 საათზე იწყება.", "f"); await speakTest("Breakfast starts at seven.", "f"); await speakTest("Check-out is at eleven. Please leave the key at the front desk.", "f");
-    const g = document.getElementById("g").contentWindow.__t4g;
-    for (const id of ["en_US-hfc_female-medium", "ru_RU-irina-medium"]) {
-      const t0 = performance.now(); const { pcm, rate } = await g.synth(id.startsWith("en") ? "Breakfast starts at seven." : "Завтрак начинается в семь.", id);
-      report("downloaded voice " + id, pcm, rate, Math.round(performance.now() - t0));
-    }
   } catch (e) { log("ERR " + (e?.stack || e)); }
   log("DONE");
 };
