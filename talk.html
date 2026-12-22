@@ -133,6 +133,14 @@ body{background:#f6f2ec}
 @keyframes orbTalk{from{transform:scaleY(.3)}to{transform:scaleY(1.15)}}
 @keyframes orbRing{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){#orb .eye,#orb.talk .ob,#orb.listen .ring{animation:none}}
+
+/* one row in the middle: language · ⇅ · orb · language · ☰ */
+.bar{flex-wrap:nowrap;gap:6px;padding:2px 10px}
+.bar select{flex:1;min-width:0;max-width:170px;font-size:16px;padding:9px 6px}
+#meSel{order:1}.bar .sw{order:2}#orb{order:3}#themSel{order:4}.bar .more{order:5;font-size:0;padding:8px 12px}
+.bar .more::before{content:"☰";font-size:20px}
+.bar .st{position:absolute;left:0;right:0;bottom:-14px;font-size:11px;pointer-events:none}
+.said{overflow:hidden}
 </style>
 </head>
 <body>
@@ -140,7 +148,7 @@ body{background:#f6f2ec}
 <section class="half them" id="themHalf">
   <div class="lang"><span id="themLabel"></span><button class="gbtn" id="themG" aria-label="voice"></button></div>
   <div class="said" id="themSaid"><div class="big wait" id="themBig"></div><div class="rom" id="themRom"></div><div class="small" id="themSmall"></div></div>
-  <div class="typerow" id="themType"><input id="themInput" enterkeyhint="send"><button id="themSend">OK</button></div>
+  <div class="typerow" id="themType" hidden><input id="themInput" enterkeyhint="send"><button id="themSend">OK</button></div>
   <div class="ctrl"><button class="mic" id="themMic"></button><button class="icon" id="themKb" aria-label="keyboard">⌨</button><button class="icon" id="themQ" aria-label="question" title="Make it a question">？</button><button class="icon" id="themRe" aria-label="replay">🔊</button></div>
 </section>
 
@@ -166,7 +174,7 @@ body{background:#f6f2ec}
 
 <section class="half me" id="meHalf">
   <div class="ctrl"><button class="mic" id="meMic"></button><button class="icon" id="meKb" aria-label="キーボード">⌨</button><button class="icon" id="meQ" aria-label="疑問文にする" title="疑問文にして訳し直す">？</button><button class="icon" id="meRe" aria-label="もう一度読む">🔊</button></div>
-  <div class="typerow" id="meType"><input id="meInput" enterkeyhint="send" placeholder="文字で入力"><button id="meSend">訳す</button></div>
+  <div class="typerow" id="meType" hidden><input id="meInput" enterkeyhint="send" placeholder="文字で入力"><button id="meSend">訳す</button></div>
   <div class="said" id="meSaid"><div class="big wait" id="meBig"></div><div class="rom" id="meRom"></div><div class="small" id="meSmall"></div></div>
   <div class="lang"><span id="meLabel"></span><button class="gbtn" id="meG" aria-label="声"></button></div>
 </section>
@@ -1136,7 +1144,7 @@ function stopRec() {
 $("meMic").onclick = () => { unlockAudio(); startRec("me"); };
 $("themMic").onclick = () => { unlockAudio(); startRec("them"); };
 
-function showType(side) { const row = $(side + "Type"); row.hidden = false; $(side + "Input").focus(); }
+function showType(side) { const row = $(side + "Type"); row.hidden = !row.hidden; if (!row.hidden) $(side + "Input").focus(); }
 // Tap what was heard to correct it: it goes into the text box, fix the word, press 訳す
 // Tapping a line opens it big (nav.js). From there, "✎ 直す" puts your own line in the text box to correct it.
 window.T4edit = el => {
@@ -1175,6 +1183,12 @@ try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
   const realSpeak = speechSynthesis?.speak?.bind(speechSynthesis);
   if (realSpeak) speechSynthesis.speak = u => { u.addEventListener("start", () => orbEl.classList.add("talk")); u.addEventListener("end", () => orbEl.classList.remove("talk")); talkFor(1500); realSpeak(u); };
   if (UIL) document.documentElement.style.setProperty("--heard", JSON.stringify({ en: "Heard: ", ka: "გავიგე: ", ru: "Услышано: " }[UIL] || "Heard: ")); }
+// Long translations shrink to fit their card (no scrolling), short ones stay large
+{ const fit = side => { const box = $(side + "Said"), big = $(side + "Big"); if (big.classList.contains("wait")) { big.style.fontSize = ""; return; }
+    let px = Math.min(52, Math.max(26, innerWidth * 0.085)); big.style.fontSize = px + "px";
+    while (box.scrollHeight > box.clientHeight + 1 && px > 16) { px -= 2; big.style.fontSize = px + "px"; } };
+  for (const side of ["me", "them"]) new MutationObserver(() => requestAnimationFrame(() => fit(side))).observe($(side + "Said"), { childList: true, subtree: true, characterData: true });
+  addEventListener("resize", () => { fit("me"); fit("them"); }); }
 $("moreBtn").onclick = () => document.body.classList.add("tools-open");
 $("toolsClose").onclick = () => document.body.classList.remove("tools-open");
 for (const id of ["camBtn", "qpBtn", "linkBtn", "logBtn", "nmBtn"]) $(id).addEventListener("click", () => document.body.classList.remove("tools-open"));
