@@ -460,7 +460,10 @@ export function startScene(X, kind) {
   if (kind === "adv") {
     ground("#7CC46A", 120); ST.bounds = { box: [-14, 14, -40, 12] };
     const path = mesh(new THREE.PlaneGeometry(4, 54), "#E8D5A8", 0, .02, -14); path.rotation.x = -Math.PI / 2;
-    for (let i = 0; i < 46; i++) { const x = (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 11), zz = 10 - Math.random() * 30; tree(x, zz, .8 + Math.random() * .7); ST.solids.push({ x, z: zz, r: .6 }); }
+    // trees never stand on a picture, an animal or the start, so everything can be reached
+    const KEEP = [...Array.from({ length: 6 }, (_, i) => { const an = i / 6 * Math.PI * 2 + .4; return [Math.sin(an) * 8, -6 + Math.cos(an) * 9]; }), [-5, 2], [6, -6], [-6, -14], [0, 6]];
+    for (let i = 0, n = 0; i < 400 && n < 46; i++) { const x = (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 11), zz = 10 - Math.random() * 30;
+      if (KEEP.some(([kx, kz]) => Math.hypot(x - kx, zz - kz) < 2.6)) continue; n++; tree(x, zz, .8 + Math.random() * .7); ST.solids.push({ x, z: zz, r: .6 }); }
     for (let i = 0; i < 18; i++) { const sx = i % 2 ? 1 : -1; mesh(rbox(1.5, 3 + Math.random(), 1.5, .3), "#90A4AE", sx * (15 + Math.random()), 1.5, 10 - i * 3); }
     // the gate to the boss
     const gate = new THREE.Group(); gate.position.set(0, 0, -22); scene.add(gate);
@@ -491,7 +494,7 @@ export function startScene(X, kind) {
                 if (keys >= 3) { tipOnly(T("🔓 もんが ひらいた！ おくへ すすもう", "🔓 The gate opened! Go further")); ST.solids.splice(ST.solids.indexOf(gateSolid), 1); gate.remove(lockS); door.position.y = -3; sfx("whoosh"); }
                 else tipOnly(T("ほかの ❗の どうぶつも たすけよう", "Help the other animals with ❗")); }
             else { say2(v.n, ph("no")); carry.sp.position.set(carry.x, 1.3, carry.z); carry = null; { const ri = ITEMS.find(x => x.w === v.want); if (ri) setArrow(ri.sp.position, 2.8); } hurt(T("それじゃ ないみたい", "That's not it")); setTimeout(() => say(v.want[lang], true), 900); } } }
-        for (const it of ITEMS) if (it !== carry && Math.hypot(P.p.x - it.x, P.p.z - it.z) < 1 && (!carry || carry !== it) && !it.cool) { if (carry) { carry.sp.position.set(carry.x, 1.3, carry.z); carry.cool = 1; setTimeout(() => carry && (carry.cool = 0), 0); }
+        for (const it of ITEMS) if (it !== carry && Math.hypot(P.p.x - it.x, P.p.z - it.z) < 1.25 && (!carry || carry !== it) && !it.cool) { if (carry) { carry.sp.position.set(carry.x, 1.3, carry.z); carry.cool = 1; setTimeout(() => carry && (carry.cool = 0), 0); }
           carry = it; sfx("pop"); say(it.w[lang]); if (cur && !cur.done) setArrow(cur.n.root.position, 3.8); setTimeout(() => ITEMS.forEach(x => x.cool = 0), 800); }
         if (carry) carry.sp.position.set(P.p.x, 2.9, P.p.z);
         if (keys >= 3 && P.p.z < -25 && !boss) { boss = makeBoss(new V3(0, 0, -34), "cloud"); actB.style.display = ""; sfx("boss"); big(T("⛈ かみなり ぐもが きた！", "⛈ The storm cloud!")); }
@@ -707,7 +710,10 @@ export function startScene(X, kind) {
       const opts = [target]; let guard = 0; while (opts.length < 6 && guard++ < 200) { const c = pick(POOL); if (!opts.includes(c) && c.e !== target.e && c[lang] !== target[lang]) opts.push(c); }
       for (let k = opts.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [opts[k], opts[j]] = [opts[j], opts[k]]; }
       const a0 = rnd() * Math.PI * 2;
-      opts.forEach((w, i) => { const an = a0 + i / opts.length * Math.PI * 2 + (rnd() - .5) * .5, rr = 5 + rnd() * 6.5; H.items.push(makeItem(w, i, Math.sin(an) * rr, Math.cos(an) * rr)); });
+      // never inside a tree, crate, pumpkin or another picture (same on every phone: the layout comes from the round's number)
+      const clear = (x, zz) => ST.solids.every(s => s.r ? Math.hypot(x - s.x, zz - s.z) > s.r + 1.7 : !(x > s.box[0] - 1.7 && x < s.box[1] + 1.7 && zz > s.box[2] - 1.7 && zz < s.box[3] + 1.7)) && H.items.every(it => Math.hypot(x - it.base.x, zz - it.base.z) > 2.4);
+      opts.forEach((w, i) => { let x = 0, zz = 0; for (let k = 0; k < 14; k++) { const an = a0 + i / opts.length * Math.PI * 2 + (rnd() - .5) * (.5 + k * .3), rr = 5 + rnd() * 6.5; x = Math.sin(an) * rr; zz = Math.cos(an) * rr; if (clear(x, zz)) break; }
+        H.items.push(makeItem(w, i, x, zz)); });
       rdT.textContent = `${WD.icon}${Math.min(r, ROUNDS)}/${ROUNDS}`;
       showWord(target, T(`の ${WD.item}を さがそう！`, `: find it!`)); setTimeout(() => { if (H.r === r && !ended) say(target[lang]); }, 600);
       if (r === 1 && !H.toldHow) { H.toldHow = true; setTimeout(() => guide(`ことばを きいて、おなじ えの ${WD.item}に さわってね。いちばん はやく みつけた ひとに ほしが つくよ`, `Listen to the word and touch the ${WD.en === "Pirate island" ? "chest" : "one"} with the same picture. The fastest finder gets a star`), 1500); }
@@ -1058,7 +1064,7 @@ export function startScene(X, kind) {
     try { scene.traverse(o => { o.geometry?.dispose?.(); }); renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} try { if (!window.__snd) ac?.close(); } catch (e) {} if (RUN?.stop === stop) RUN = null; }
   RUN = { stop };
   requestAnimationFrame(frame);
-  DBG.clock = () => clock;
+  DBG.clock = () => clock; DBG.solids = () => ST.solids;
   window.__sc = { kind, P, input, get pow() { return pow; }, get ended() { return ended; }, fps: () => fpsN / Math.max(.1, clock), hurt, win, scene, DBG };
   return true;
 }
