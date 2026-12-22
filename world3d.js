@@ -80,7 +80,7 @@ export function startWorld(X) {
   const words = X.KW.map(w => [w, (S.kw[X.keyOf(w, lang)] || 0) + Math.random() * 2]).sort((a, b) => a[1] - b[1]).slice(0, NST).map(x => x[0]);
   const STG = []; let zc = ARCH_Z - 4;
   // a short bridge from the island to the first stage
-  for (let k = 0; k < 2; k++) { const b = mesh(rbox(3, .6, 2.4, .15), "#FFE0A3", 0, -.3, zc - k * 3.2); addBox(b, 3, .6, 2.4); }
+  for (let k = 0; k < 2; k++) { const b = mesh(rbox(3, .6, 3.4, .15), "#FFE0A3", 0, -.3, zc - k * 3.2); addBox(b, 3, .6, 3.4); }   // no gap before the first stage
   zc -= 7.4;
   words.forEach((w, k) => {
     const type = k % 2 ? "gate" : "jump", st = { k, w, type, miss: 0, done: false, z0: zc };
@@ -126,9 +126,11 @@ export function startWorld(X) {
   /* ---------- me ---------- */
   const me = makeAvatar(av); scene.add(me.root);
   const blob = mesh(new THREE.CircleGeometry(.42, 20), new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: .22, depthWrite: false }), 0, .02, 0); blob.rotation.x = -Math.PI / 2;
-  const start = z.w3 && Math.hypot(z.w3.x, z.w3.z) < IR - 2 ? z.w3 : { x: 0, z: 8 };
+  const start = X.toCourse ? { x: 0, z: ARCH_Z + 3, face: Math.PI } : z.w3 && Math.hypot(z.w3.x, z.w3.z) < IR - 2 ? z.w3 : { x: 0, z: 8 };
   const P = { p: new V3(start.x, 0, start.z), v: new V3(), face: start.face ?? Math.PI, ground: true, coyote: 0, jbuf: 0, on: null, cp: new V3(start.x, 0, start.z), stage: -1, walk: 0 };
-  let camYaw = start.face != null ? start.face + Math.PI : 0, camPitch = .42, lastDrag = -9;
+  // three views: normal, close behind, from above (kept between games)
+  const VIEWS = [{ D: 8.2, p: .42 }, { D: 5.2, p: .2 }, { D: 13, p: 1.05 }];
+  let camYaw = start.face != null ? start.face + Math.PI : 0, camPitch = VIEWS[z.view | 0]?.p ?? .42, camD = VIEWS[z.view | 0]?.D ?? 8.2, lastDrag = -9;
 
   /* ---------- particles ---------- */
   const PART = []; const pGeo = new THREE.BoxGeometry(.14, .14, .14);
@@ -152,7 +154,13 @@ export function startWorld(X) {
   const actB = h("button", { class: "g-w3act" });
   const stick = h("div", { class: "g-w3stick" }, h("div", { class: "g-w3knob" })); stick.style.cssText = "left:90px;bottom:auto;top:calc(100% - 120px);opacity:.55";
   const fade = h("div", { class: "g-w3fade" });
-  wrap.append(topBar, stick, jumpB, actB, fade);
+  const VNAME = [T("🎥 ふつう", "🎥 Normal"), T("🎥 ちかく", "🎥 Close"), T("🎥 うえから", "🎥 From above")];
+  const camB = h("button", { class: "g-w3b", "aria-label": "view" }, "🎥"), langB = h("button", { class: "g-w3b", "aria-label": "language" }, "🌐"), courseB = h("button", { class: "g-w3b", "aria-label": "course" }, "🌈");
+  camB.onclick = () => { z.view = ((z.view | 0) + 1) % 3; X.save(); camD = VIEWS[z.view].D; camPitch = VIEWS[z.view].p; big(VNAME[z.view]); X.beep("ok"); };
+  langB.onclick = () => X.lang?.();
+  courseB.onclick = () => { if (P.stage >= 0) return; P.cp.set(0, 0, ARCH_Z + 3); respawn(new V3(0, 0, ARCH_Z + 3), -1); P.face = Math.PI; camYaw = 0; X.say(T("まっすぐ すすむと にじの アスレチックだよ", "Go straight through the rainbow to the obstacle course"), S.mine === "ja" ? "ja" : "en"); };
+  const side = h("div", { class: "g-w3side" }, langB, camB, courseB);
+  wrap.append(topBar, side, stick, jumpB, actB, fade);
   const big = txt => { const e = h("div", { class: "g-w3big" }, txt); wrap.append(e); setTimeout(() => e.remove(), 1500); };
   function hubQuest() { qBox.innerHTML = ""; qBox.append(h("div", { class: "tip" }, X.todayLine?.() || T("🌈 にじの アーチから アスレチックへ！ まわりの ゲートは いろんな あそびだよ", "🌈 Go through the rainbow to the course! The gates around are other games"))); }
   hubQuest();
@@ -178,6 +186,8 @@ export function startWorld(X) {
   menuB.onclick = () => openMenu();
   function openMenu() { if (wrap.querySelector(".g-w3sheet")) return; const sh = h("div", { class: "g-w3sheet" },
       h("div", { class: "g-h" }, T("メニュー", "Menu")),
+      X.btn(T("🌈 ことば アスレチックへ", "🌈 To the obstacle course"), "main", () => { sh.remove(); courseB.onclick(); }),
+      X.btn(T("🌐 ことばを かえる", "🌐 Change language"), "", () => { sh.remove(); X.lang?.(); }),
       X.btn(T("👗 きせかえ", "👗 Dress up"), "egg", () => leave(() => X.wardrobe())),
       X.btn(T("🔤 ことば ずかん", "🔤 Word book"), "", () => leave(() => X.words())),
       X.btn(T("🗺 まちで ことば さがし", "🗺 Word hunt in town"), "", () => leave(() => X.town())),
@@ -275,6 +285,7 @@ export function startWorld(X) {
         if (d < c.r + R) { if (P.v.y <= 0 && py >= c.y1 - .3 && P.p.y <= c.y1 + .02) { P.p.y = c.y1; P.v.y = 0; P.ground = true; landOn = c; }
           else if (P.p.y < c.y1 - .3 && P.p.y + 1.6 > c.y0 && d > .001) { const k = (c.r + R) / d; P.p.x = c.x + dx * k; P.p.z = c.z + dz * k; } } } }
     P.on = landOn; P.onY = landOn?.t === "box" ? boxOf(landOn).y1 : null;
+    if (P.ground && landOn?.role === "pad") activate(landOn.stage);   // walking onto a start pad starts that stage too (no jump needed)
     if (P.ground) { P.coyote = .12; if (landOn?.bounce || (!wasGround && py - P.p.y > -.01)) { if (landOn?.bounce) { P.v.y = 14; P.ground = false; sfx("boing"); burst(P.p.x, P.p.y, P.p.z, 10, ["#FF4081", "#FFFFFF"], 4); } else sfx("land"); onLand(landOn); } }
     // walking through gates
     STG.forEach(st => { if (st.type !== "gate" || st.done || !st.active) return;
@@ -282,7 +293,7 @@ export function startWorld(X) {
         if (!ch) return;
         if (ch.o === st.w) { ch.mem.visible = false; win(st, new V3(ch.x, 0, st.gz)); }
         else { P.p.z = st.gz + .7; P.v.z = 10; P.v.y = 6; sfx("boing"); ch.flash = .5; if (clock - (st.lastMiss ?? -9) > 1.5) { st.lastMiss = clock; miss(st, ch); } } } });
-    if (P.p.y < -7) { const st = STG[P.stage]; respawn(st ? new V3(0, 0, st.z0) : new V3(0, 0, 8)); }
+    if (P.p.y < -7) { const st = STG[P.stage]; respawn(st ? new V3(0, 0, st.z0) : new V3(0, 0, P.p.z < ARCH_Z ? ARCH_Z + 3 : 8)); }
   }
   function onLand(c) {
     if (!c) return;
@@ -299,6 +310,10 @@ export function startWorld(X) {
   const FIX = 1 / 60; let stepAcc = 0;
   function frame(now) {
     if (!alive) return; if (!document.body.contains(cv)) return stop();
+    try { frameBody(now); } catch (e) { console.error(e); window.__w3err = String(e && e.stack || e); last = now; }
+    if (alive) requestAnimationFrame(frame);
+  }
+  function frameBody(now) {
     const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = Math.max(last, now); clock += dt; fpsN++;
     stepAcc += dt; while (stepAcc >= FIX) { stepAcc -= FIX; W3D.auto?.(FIX); physics(FIX); }
     // the character
@@ -315,7 +330,7 @@ export function startWorld(X) {
       else if (Math.hypot(P.p.x - c.x, P.p.z - c.z) < c.r && c.y1 <= P.p.y + .05) gy = Math.max(gy, c.y1); }
     blob.visible = gy > -50; blob.position.set(P.p.x, gy + .03, P.p.z); const hgt = P.p.y - gy; blob.scale.setScalar(Math.max(.4, 1 - hgt * .08)); blob.material.opacity = Math.max(.08, .26 - hgt * .02);
     // camera
-    const D = 8.2, tgt = tmp.set(P.p.x, P.p.y + 1.3, P.p.z);
+    const D = camD, tgt = tmp.set(P.p.x, P.p.y + 1.3, P.p.z);
     const cx = tgt.x + Math.sin(camYaw) * D * Math.cos(camPitch), cy = tgt.y + Math.sin(camPitch) * D + .6, cz = tgt.z + Math.cos(camYaw) * D * Math.cos(camPitch);
     const k = Math.min(1, dt * 8); cam.position.x += (cx - cam.position.x) * k; cam.position.y += (cy - cam.position.y) * k; cam.position.z += (cz - cam.position.z) * k;
     cam.lookAt(tgt);
@@ -343,7 +358,6 @@ export function startWorld(X) {
     clouds.forEach((c, i) => { c.position.x += dt * (.4 + i % 3 * .2); if (c.position.x > 120) c.position.x = -120; });
     water.position.y = -4 + Math.sin(clock * .8) * .06;
     renderer.render(scene, cam);
-    requestAnimationFrame(frame);
   }
   function resize() { const w = wrap.clientWidth || innerWidth, hh = wrap.clientHeight || innerHeight; renderer.setSize(w, hh, false); cam.aspect = w / hh; cam.fov = w < hh ? 66 : 55; cam.updateProjectionMatrix(); }
   window.addEventListener("resize", resize); resize();
