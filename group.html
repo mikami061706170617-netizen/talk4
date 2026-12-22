@@ -94,12 +94,54 @@ body.counter #typer[hidden]{display:none}
 .cpane .cr{font-size:calc(18px * var(--z,1));color:var(--gold)}
 .cpane .cs{font-size:calc(15px * var(--z,1));color:var(--muted)}
 .cpane.empty .ct{color:var(--muted);font-size:calc(clamp(20px,5vw,32px) * var(--z,1));font-weight:400}
+/* Counter mode, hotel look: ivory, eucalyptus and deep sage. The app's own menus step back so the two screens lead. */
+body.counter{background:#f6f2ec}
+body.counter .t4nav{display:none}
+body.counter{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+body.counter #liveBtn{display:none!important}
+body.counter #counter{gap:14px;width:100%;align-self:stretch;box-sizing:border-box}
+body.counter .cpane{border:0;border-radius:26px;background:#fffdfa;padding:18px 22px;box-shadow:0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
+body.counter .cpane.staff{box-shadow:inset 5px 0 0 #3e6b5b,0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
+body.counter .cpane.visitor{box-shadow:inset 5px 0 0 #9cc3b5,0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
+body.counter .cpane .cl{color:#8a8f88;letter-spacing:.2em;font-weight:600;text-transform:uppercase;font-size:calc(11px * var(--z,1))}
+body.counter .cpane .ct{color:#1f2d29;font-weight:600}
+body.counter .cpane .cr{color:#3e6b5b}
+body.counter .cpane .cs{color:#8a8f88;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.counter .cpane .cr{display:none}   /* each side reads its own language: no need for the romanised line */
+body.counter .cpane.empty .ct{color:#a3a69f;font-weight:400}
+body.counter .typer input{background:#fffdfa;border-color:#e6dfd4}
+body.counter #tsend{background:#3e6b5b;border-color:#3e6b5b;color:#fff}
+body.counter #autoBtn{background:#3e6b5b;border-color:#3e6b5b;color:#fff;border-radius:16px}
+body.counter header.top .brand b{color:#3e6b5b}
+body.counter .tool{background:#fffdfa;border-color:#e6dfd4;color:#1f2d29}
+body.counter #cntBtn{background:#3e6b5b!important;border-color:#3e6b5b}
+@media (max-width:700px){body.counter header.top{gap:6px;flex-wrap:nowrap}body.counter #spkBtn{font-size:0;padding-left:10px;padding-right:10px}body.counter #spkBtn::before{content:attr(data-icon);font-size:16px}}
+body.counter .setup{background:rgba(31,45,41,.55)}body.counter .setup .box{background:#fffdfa;border-color:#e6dfd4;border-radius:24px}body.counter .setup input,body.counter .setup select{background:#f6f2ec;border-color:#e6dfd4}body.counter .setup .main{background:#3e6b5b}body.counter .setup .sub{background:#f6f2ec;border-color:#e6dfd4}
+body.counter .t4z{background:#f6f2ec;color:#1f2d29}body.counter .t4z textarea{border-color:#3e6b5b;background:#fffdfa}body.counter .t4z button{background:#fffdfa;border-color:#e6dfd4;color:#1f2d29}body.counter .t4z button.ok{background:#3e6b5b;border-color:#3e6b5b;color:#fff}
+.cpane.empty{max-width:none;margin:0;text-align:left}
+.cpane.empty .ct{text-align:center;justify-content:center}
+/* Interpreter character (the orb): sits where the two screens meet, looks at both sides, talks while a translation plays */
+#counter{position:relative}
+#orb{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;z-index:3;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(43,64,56,.22));transition:opacity .3s}
+body:not(.counter) #orb,body.no-orb #orb{display:none}
+#orb .eye{animation:orbBlink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+#orb .bar{transform-origin:center;transform-box:fill-box;transform:scaleY(.25);transition:transform .12s}
+#orb.talk .bar{animation:orbTalk .42s ease-in-out infinite alternate}
+#orb.talk .bar:nth-child(2n){animation-duration:.33s}#orb.talk .bar:nth-child(3n){animation-duration:.51s}
+#orb.listen .ring{animation:orbRing 1.8s ease-out infinite}
+#orb .ring{opacity:0;transform-origin:center;transform-box:fill-box}
+@keyframes orbBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes orbTalk{from{transform:scaleY(.3)}to{transform:scaleY(1.15)}}
+@keyframes orbRing{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){#orb .eye,#orb.talk .bar,#orb.listen .ring{animation:none}}
+   /* a waiting pane keeps its full size (the general .empty rule made it narrower) */
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">TALK4 <b>GROUP</b></div>
   <button class="tool" id="cntBtn" aria-label="counter mode">🪟</button>
+  <button class="tool" id="orbBtn" aria-label="interpreter character" hidden>◉</button>
   <button class="tool" id="zoomBtn" aria-label="text size" style="font-weight:700">A＋</button>
   <button class="tool" id="kbBtn" aria-label="keyboard">⌨</button>
   <button class="tool" id="spkBtn"></button>
@@ -108,7 +150,7 @@ body.counter #typer[hidden]{display:none}
 </header>
 <div class="st" id="status"></div>
 <main class="log" id="log"></main>
-<section id="counter" aria-live="polite"><div class="cpane visitor" id="cV"></div><div class="cpane staff" id="cS"></div></section>
+<section id="counter" aria-live="polite"><div class="cpane visitor" id="cV"></div><div class="cpane staff" id="cS"></div><div id="orb" aria-hidden="true"><svg viewBox="0 0 120 120" width="86" height="86"><defs><radialGradient id="orbG" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#d9efe8"/><stop offset=".55" stop-color="#9cc3b5"/><stop offset="1" stop-color="#3e6b5b"/></radialGradient></defs><circle class="ring" cx="60" cy="60" r="56" fill="none" stroke="#9cc3b5" stroke-width="3"/><circle cx="60" cy="60" r="50" fill="url(#orbG)"/><ellipse cx="44" cy="32" rx="15" ry="7" fill="#fff" opacity=".35" transform="rotate(-25 44 32)"/><rect x="26" y="45" width="68" height="40" rx="20" fill="#22342f"/><rect class="eye" x="41" y="53" width="8" height="10" rx="4" fill="#e9fff8"/><rect class="eye" x="71" y="53" width="8" height="10" rx="4" fill="#e9fff8"/><g><rect class="bar" x="45" y="68" width="3" height="10" rx="1.5" fill="#cfeee4"/><rect class="bar" x="50" y="66" width="3" height="14" rx="1.5" fill="#cfeee4"/><rect class="bar" x="55" y="64" width="3" height="18" rx="1.5" fill="#cfeee4"/><rect class="bar" x="60" y="66" width="3" height="14" rx="1.5" fill="#cfeee4"/><rect class="bar" x="65" y="64" width="3" height="18" rx="1.5" fill="#cfeee4"/><rect class="bar" x="70" y="67" width="3" height="12" rx="1.5" fill="#cfeee4"/></g></svg></div></section>
 <div class="typer" id="typer"><input id="tin" enterkeyhint="send" autocomplete="off"><button id="tsend">→</button></div>
 <button class="auto" id="autoBtn" hidden></button>
 <button class="auto" id="liveBtn" hidden style="margin-top:8px;border-color:#d8443a;color:#ff8a7a"></button>
@@ -201,7 +243,8 @@ function restore(out, lang) {
   if (lang === "ka") out = out.replace(/ZQX(\d)-?([ა-ჰ]{1,4})?(?![ა-ჰ])/g, (m, d, suf) => suf ? GLOSS[d - 1].kaStem + suf : GLOSS[d - 1].ka);
   out = out.replace(/ZQX(\d)/gi, (m, d) => GLOSS[d - 1][lang]).replace(/ +([。、，．！？])/g, "$1");
   if (lang === "zh" || lang === "ja") out = out.replace(/([。、，！？\u3040-\u30ff\u4e00-\u9fff]) +/g, "$1").replace(/ +([\u3040-\u30ff\u4e00-\u9fff])/g, "$1");
-  return lang === "ru" ? out.replace(/(^|[.!?]\s+)([а-яё])/g, (m, a, c) => a + c.toUpperCase()) : out;
+  // Sentences start with a capital letter (Russian and Latin-script languages)
+  return /^(ru|en|es|fr|de|it|pt|tr|id|vi)$/.test(lang) ? out.replace(/(^|[.!?]\s+)([a-zа-яё])/g, (m, a, c) => a + c.toUpperCase()) : out;
 }
 const restoreRom = (r, lang) => r && r.replace(/zqx\s?(\d)/gi, (m, d) => GLOSS[d - 1].rom[lang] || GLOSS[d - 1].en);
 async function translate(text, from, to) {
@@ -423,6 +466,7 @@ $("setBtn").onclick = () => { paintSetup(); $("setup").hidden = false; };
 function paint() {
   try { paintLiveVoice(); } catch {}
   $("spkBtn").textContent = autoSpeak ? ui.speakOn : ui.speakOff;
+  $("spkBtn").dataset.icon = autoSpeak ? "🔊" : "🔇"; $("spkBtn").setAttribute("aria-label", $("spkBtn").textContent);
   $("tin").placeholder = ui.typePh;
   const nav = $("people"); nav.replaceChildren(); nav.className = "people" + (people.length === 1 ? " n1" : "");
   people.forEach((p, i) => {
@@ -484,7 +528,11 @@ function counterLangs() {
 function paneText(m, lang) {
   if (!m) return null;
   if (m.lang === lang) return { text: m.text, rom: "", orig: true };
-  const o = m.out.find(t => t.lang === lang);
+  let o = m.out.find(t => t.lang === lang);
+  if (!o) {   // the language was changed after this line was said: translate it now instead of leaving "…"
+    o = { lang, text: null, rom: "" }; m.out.push(o); const t = o;
+    translate(m.text, m.lang, lang).then(r => { t.text = r.text; t.rom = r.rom; }).catch(() => { t.text = "⚠"; }).finally(() => { try { paint(); } catch {} });
+  }
   return o ? { text: o.text ?? "…", rom: o.rom || "", orig: false } : { text: "…", rom: "", orig: false };
 }
 function paintCounter() {
@@ -586,7 +634,8 @@ async function addUtterance(text, lang, who, color, detected, ai) {
     if (mm) {
       await Promise.all(m.out.map(async t => {
         try {
-          if (t.lang === "ka" && lang !== "en" && mm.en) { const r = await translate(mm.en, "en", "ka"); t.text = r.text; t.rom = r.rom; }
+          const kaOk = t.lang === "ka" && mm.ka && !/[^\u10A0-\u10FF\s\d.,!?;:'"()«»\-–—%₾$€/]/.test(mm.ka);   // the AI's own Georgian, if it is clean
+          if (t.lang === "ka" && !kaOk && mm.en) { const r = await translate(mm.en, "en", "ka"); t.text = r.text; t.rom = r.rom; }   // otherwise: its clear English, then Google
           else if (mm[t.lang]) { t.text = Names.postNames(restore(protect(mm[t.lang]), t.lang), t.lang); t.rom = romFor(t.text, t.lang); }
         } catch {}
       }));
@@ -599,20 +648,22 @@ async function addUtterance(text, lang, who, color, detected, ai) {
 const JA_HINT = `Japanese often leaves out who and what, and says things indirectly. Translate the MEANING, not the words: fill in the missing subject or object from the conversation, and turn set phrases into what they really mean in context (e.g. 検討します = we will think about it / probably no; 大丈夫です or 結構です = no thank you, or that's fine; よろしくお願いします = thank you, I look forward to working with you; ちょっと… = that is difficult). Short, clear sentences the listener cannot misunderstand. Japanese questions often have no question mark after voice input and may drop か: if the line asks something (question word, ending like か/の/かな/ですか/ます, or it only makes sense as a question in context), translate it as a clear question ending with "?".`;
 async function aiMeaning(text, lang, targets) {
   if (!AI?.proxy || !targets.length) return null;
-  const want = [...new Set(targets.map(l => l === "ka" ? "en" : l))];
+  const want = [...new Set(targets.flatMap(l => l === "ka" ? ["ka", "en"] : [l]))];   // Georgian: the AI writes it directly; its English is the fallback
   const recent = log.slice(-5, -1).map(x => `${x.who} (${x.lang}): ${x.text}`).join("\n") || "(none yet)";
   const prompt = `You are a professional interpreter in Tbilisi (business meetings, classes, a restaurant). Translate the last line from ${LANG[lang].name} into: ${want.map(l => `${l} (${LANG[l].name})`).join(", ")}, so each listener understands exactly what the speaker means, in natural polite spoken style. Keep names and numbers exactly. Never add ideas that were not said. Use the conversation only to understand words like it/that/he; NEVER add any detail (a day, time, place, number, name or reason) that is not in the last line itself. Keep who is who exactly: I/we/us/our = the speaker's side, you = the listener. The line may come from voice input with misheard words (sounds similar but makes no sense here): translate what the speaker really meant.\n${Names.namesPrompt([lang, ...want], text)}${lang === "ja" ? "\n" + JA_HINT : ""}
 Conversation so far:\n${recent}
 Last line: ${text}
 Reply ONLY JSON {${want.map(l => `"${l}":""`).join(",")},${Names.learnAsk}}`;
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), lang === "ka" || targets.includes("ka") ? 14000 : 9000), t0 = Date.now();   // the careful (Georgian) AI can take 6-7 s
+  const dbg = x => { if (!/debug/.test(location.search)) return; let d = document.getElementById("t4dbg"); if (!d) { d = document.createElement("pre"); d.id = "t4dbg"; d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99;background:#ffe;font:11px monospace;white-space:pre-wrap;max-height:40vh;overflow:auto;margin:0;padding:4px"; document.body.append(d); } d.textContent = (Date.now() - t0) + "ms " + x; };
   try {
     const r = await fetch(AI.proxy, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ quality: lang === "ka" || targets.includes("ka") ? "high" : "", request: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2, thinkingConfig: { thinkingLevel: "low" } } } }) });
     const j = await r.json(), raw = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").replace(/^```json|```$/g, "").trim();
+    dbg(r.status + " t4=" + j.t4 + " " + (j.error?.message || "") + "\n" + raw.slice(0, 400));
     if (j.t4 === "free") return null;   // free AI: Google Translate's version is better, keep it
     try { return JSON.parse(raw); } catch { return JSON.parse(raw.replace(/\\(?!["\\/bfnrtu])/g, "")); }
-  } catch { return null; } finally { clearTimeout(tm); }
+  } catch (e) { dbg("ERR " + e); return null; } finally { clearTimeout(tm); }
 }
 
 /* ---------- Per-person microphone ---------- */
@@ -1016,6 +1067,21 @@ function paintBarge() { const b = $("bargeBtn"); b.hidden = !AI.proxy || !Live.o
   b.style.borderColor = Live.barge ? "var(--gold)" : ""; b.style.color = Live.barge ? "var(--gold)" : ""; }
 $("bargeBtn").onclick = () => { Live.barge = !Live.barge; try { localStorage.setItem("t4-barge", Live.barge ? "1" : "0"); } catch {} paintBarge(); };
 paintBarge();
+// Interpreter character: talks while a translation is read out (or just after it appears), listens while hands-free is on.
+// Shown in counter mode only; the ◉ button hides it, and the choice stays on this device.
+{
+  const orbEl = $("orb"), orbBtn = $("orbBtn"); let talkUntil = 0, lastText = "";
+  const orbOn = () => { try { return localStorage.getItem("t4-orb") !== "0"; } catch { return true; } };
+  const paintOrb = () => { document.body.classList.toggle("no-orb", !orbOn()); orbBtn.hidden = !counter; orbBtn.style.opacity = orbOn() ? "1" : ".45"; };
+  orbBtn.onclick = () => { try { localStorage.setItem("t4-orb", orbOn() ? "0" : "1"); } catch {} paintOrb(); };
+  new MutationObserver(() => { const t = $("cV").textContent + "|" + $("cS").textContent; if (t !== lastText) { lastText = t; if (!/…$/.test(t)) talkUntil = Date.now() + Math.min(5000, 900 + t.length * 35); } }).observe($("counter"), { childList: true, subtree: true, characterData: true });
+  setInterval(() => {
+    if (!counter) { orbBtn.hidden = true; return; }
+    paintOrb();
+    const talking = (!player.paused && !player.ended && player.src && player.src !== SILENT) || speechSynthesis.speaking || Date.now() < talkUntil;
+    orbEl.classList.toggle("talk", talking); orbEl.classList.toggle("listen", !talking && handsFree);
+  }, 200);
+}
 window.__t4g = { aiHear, synth, voicePlan, loadVoice, langsInRoom, get log() { return log; } };   // for testing
 
 /* ---------- Voices for every language in the room ---------- */
@@ -1042,10 +1108,13 @@ if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll
   const fit = () => {
     for (const x of document.querySelectorAll("#counter .ct")) {
       x.style.fontSize = ""; x.classList.remove("fit");
+      x.style.alignItems = "flex-start";   // measure from the top: centred text that spills over the top is not counted in scrollHeight
       let size = parseFloat(getComputedStyle(x).fontSize), n = 0;
-      while (x.scrollHeight > x.clientHeight + 1 && size > 16 && n++ < 30) { size *= 0.92; x.style.fontSize = size + "px"; }
-      if (x.scrollHeight > x.clientHeight + 1) x.classList.add("fit");   // still too long at the smallest size: start at the top and scroll
+      while (x.scrollHeight > x.clientHeight && size > 16 && n++ < 30) { size *= 0.92; x.style.fontSize = size + "px"; }
+      x.style.alignItems = "";
+      if (x.scrollHeight > x.clientHeight) x.classList.add("fit");   // still too long at the smallest size: start at the top and scroll
     }
+    if (/debug/.test(location.search)) { let d = document.getElementById("t4fit"); if (!d) { d = document.createElement("pre"); d.id = "t4fit"; d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99;background:#eef;font:11px monospace;margin:0;padding:4px"; document.body.append(d); } d.textContent = [...document.querySelectorAll("#counter .ct")].map(x => `${x.scrollHeight}/${x.clientHeight} ${getComputedStyle(x).fontSize} n=${++fit.n || (fit.n = 1)}`).join(" | "); }
   };
   const box = document.getElementById("counter"); if (!box) return;
   let t; const later = () => { cancelAnimationFrame(t); t = requestAnimationFrame(fit); };
@@ -1053,6 +1122,6 @@ if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll
   if (window.ResizeObserver) new ResizeObserver(later).observe(box);
 })();
 </script>
-<script src="nav.js?v=16"></script>
+<script src="nav.js?v=17"></script>
 </body>
 </html>

@@ -59,7 +59,8 @@ window.T4UI = T4UI;
   const realFetch = window.fetch.bind(window);
   window.fetch = async (u, o) => {
     if (!isRelay(u) || !o || o.method !== "POST" || typeof o.body !== "string") return realFetch(u, o);
-    try { const b = JSON.parse(o.body); b.code = T4plan.code(); b.trial = !b.code && T4plan.trialLeft() > 0; o = { ...o, body: JSON.stringify(b) }; } catch {}
+    try { const b = JSON.parse(o.body); b.code = T4plan.code(); b.trial = !b.code && T4plan.trialLeft() > 0; if (document.body?.classList.contains("counter")) b.counter = 1; o = { ...o, body: JSON.stringify(b) }; } catch {}
+    // (counter mode: a shop's guests speak there, so the relay never sends it to the free AI key)
     // Fast relay first; if it can't be reached or breaks, the backup relay answers instead
     let r;
     try { r = await realFetch(u, o); if (r.status >= 500 && u !== BACKUP) throw new Error("relay " + r.status); }
