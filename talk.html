@@ -97,6 +97,42 @@ body.tools-open .tools{display:flex;flex-direction:column;gap:12px;position:fixe
 .trow{display:flex;flex-direction:column;gap:4px}
 .trow .tog{font-size:19px;padding:14px 16px;text-align:left;border-radius:14px;color:var(--fg);display:block}
 .trow .tip{font-size:14px;color:var(--muted);padding-left:6px}
+
+/* Same look as the counter screen (窓口モード): cream background, white cards, the orb between the two sides */
+body{background:#f6f2ec}
+.half{gap:12px;padding:12px 16px}
+.said{border:0;border-radius:26px;background:#fffdfa;padding:20px 22px;gap:8px;justify-content:center;
+  box-shadow:inset 5px 0 0 #3e6b5b,0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
+.half.them .said{box-shadow:inset 5px 0 0 #9cc3b5,0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
+.big{color:#1f2d29;font-weight:700}
+.big.wait{color:#a3a69f;font-weight:400}
+.rom{color:#3e6b5b}
+.small{color:#8a8f88}
+.small.heard:not(:empty)::before{content:var(--heard,"聞こえた言葉: ")}
+.lang{color:#8a8f88;letter-spacing:.12em}
+.lang b{color:#3e6b5b}
+.mic{background:#3e6b5b;border-radius:18px}
+.mic.on{background:#9cc3b5;color:#1f2d29}
+.icon{background:#fffdfa;border-color:#e6dfd4;border-radius:16px}
+.typerow input{background:#fffdfa;border-color:#e6dfd4}
+.typerow button{background:#3e6b5b}
+.gbtn{background:#fffdfa;border-color:#e6dfd4}
+.bar{background:transparent;border:0;justify-content:center;padding:4px 12px;position:relative}
+.bar select{background:#fffdfa;border-color:#e6dfd4;border-radius:14px}
+.bar .tog{background:#fffdfa;border-color:#e6dfd4;border-radius:14px}
+.bar .sw{color:#3e6b5b}
+.bar .st{flex-basis:100%;text-align:center;min-width:0}
+#orb{width:72px;height:72px;filter:drop-shadow(0 8px 14px rgba(43,64,56,.22));flex:none}
+#orb .eye{animation:orbBlink 4.2s infinite;transform-origin:center;transform-box:fill-box}
+#orb .ob{transform-origin:center;transform-box:fill-box;transform:scaleY(.25);transition:transform .12s}
+#orb.talk .ob{animation:orbTalk .42s ease-in-out infinite alternate}
+#orb.talk .ob:nth-child(2n){animation-duration:.33s}#orb.talk .ob:nth-child(3n){animation-duration:.51s}
+#orb .ring{opacity:0;transform-origin:center;transform-box:fill-box}
+#orb.listen .ring{animation:orbRing 1.8s ease-out infinite}
+@keyframes orbBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes orbTalk{from{transform:scaleY(.3)}to{transform:scaleY(1.15)}}
+@keyframes orbRing{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){#orb .eye,#orb.talk .ob,#orb.listen .ring{animation:none}}
 </style>
 </head>
 <body>
@@ -110,6 +146,7 @@ body.tools-open .tools{display:flex;flex-direction:column;gap:12px;position:fixe
 
 <div class="bar">
   <select id="meSel" aria-label="自分の言語"></select>
+<div id="orb" aria-hidden="true"><svg viewBox="0 0 120 120" width="72" height="72"><defs><radialGradient id="orbG" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#d9efe8"/><stop offset=".55" stop-color="#9cc3b5"/><stop offset="1" stop-color="#3e6b5b"/></radialGradient></defs><circle class="ring" cx="60" cy="60" r="56" fill="none" stroke="#9cc3b5" stroke-width="3"/><circle cx="60" cy="60" r="50" fill="url(#orbG)"/><ellipse cx="44" cy="32" rx="15" ry="7" fill="#fff" opacity=".35" transform="rotate(-25 44 32)"/><rect x="26" y="45" width="68" height="40" rx="20" fill="#22342f"/><rect class="eye" x="41" y="53" width="8" height="10" rx="4" fill="#e9fff8"/><rect class="eye" x="71" y="53" width="8" height="10" rx="4" fill="#e9fff8"/><g><rect class="ob" x="45" y="68" width="3" height="10" rx="1.5" fill="#cfeee4"/><rect class="ob" x="50" y="66" width="3" height="14" rx="1.5" fill="#cfeee4"/><rect class="ob" x="55" y="64" width="3" height="18" rx="1.5" fill="#cfeee4"/><rect class="ob" x="60" y="66" width="3" height="14" rx="1.5" fill="#cfeee4"/><rect class="ob" x="65" y="64" width="3" height="18" rx="1.5" fill="#cfeee4"/><rect class="ob" x="70" y="67" width="3" height="12" rx="1.5" fill="#cfeee4"/></g></svg></div>
   <button class="sw" id="swap" aria-label="入れ替え">⇅</button>
   <select id="themSel" aria-label="相手の言語"></select>
   <button class="tog more" id="moreBtn">☰ その他</button>
@@ -793,7 +830,7 @@ function qpSay(p) {
   const from = speakerSide === "me" ? me : them, to = listenerSide === "me" ? me : them;
   const S = sideEls(speakerSide), L = sideEls(listenerSide); job++;
   S.big.className = "big"; S.big.textContent = p[from]; S.rom.textContent = qpRead(p, from); S.small.textContent = "";
-  L.big.className = "big"; L.big.textContent = p[to]; L.rom.textContent = qpRead(p, to); L.small.textContent = p[from];
+  L.big.className = "big"; L.big.textContent = p[to]; L.rom.textContent = qpRead(p, to); L.small.textContent = p[from]; L.small.classList.add("heard"); S.small.classList.remove("heard");
   orig = { text: p[from], lang: from, side: speakerSide };
   last[speakerSide] = { text: p[from], lang: from, own: true, g: voice[speakerSide] }; last[listenerSide] = { text: p[to], lang: to, g: voice[speakerSide] };
   $("qp").hidden = true; logIt(from, p[from], to, p[to]);
@@ -861,7 +898,7 @@ async function show(o) {
   const L = sideEls(listenerSide), S = sideEls(speakerSide);
   S.small.textContent = ""; S.big.className = "big"; S.big.textContent = o.text; S.rom.textContent = romFor(o.text, o.lang, o.srcRom);
   last[speakerSide] = { text: o.text, lang: o.lang, own: true, g: voice[speakerSide] };
-  L.big.className = "big"; L.big.textContent = "…"; L.rom.textContent = ""; L.small.textContent = o.text;
+  L.big.className = "big"; L.big.textContent = "…"; L.rom.textContent = ""; L.small.textContent = o.text; L.small.classList.add("heard"); S.small.classList.remove("heard");
   if (o.lang === to) { L.big.textContent = o.text; L.rom.textContent = romFor(o.text, to); last[listenerSide] = { text: o.text, lang: to }; return; }
   try {
     // The AI (meaning) starts at the same time as the quick word-for-word draft
@@ -1129,6 +1166,15 @@ for (const side of ["me", "them"]) $(side + "Re").onclick = () => { unlockAudio(
 
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
 try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
+// The orb: rings while listening, talks while a translation is read aloud
+{ const orbEl = $("orb"), setOrb = () => orbEl.classList.toggle("listen", !!document.querySelector(".mic.on"));
+  for (const m of document.querySelectorAll(".mic")) new MutationObserver(setOrb).observe(m, { attributes: true, attributeFilter: ["class"] });
+  player.addEventListener("play", () => orbEl.classList.add("talk"));
+  for (const ev of ["ended", "pause", "error"]) player.addEventListener(ev, () => orbEl.classList.remove("talk"));
+  const talkFor = ms => { orbEl.classList.add("talk"); clearTimeout(talkFor.t); talkFor.t = setTimeout(() => { if (player.paused) orbEl.classList.remove("talk"); }, ms); };
+  const realSpeak = speechSynthesis?.speak?.bind(speechSynthesis);
+  if (realSpeak) speechSynthesis.speak = u => { u.addEventListener("start", () => orbEl.classList.add("talk")); u.addEventListener("end", () => orbEl.classList.remove("talk")); talkFor(1500); realSpeak(u); };
+  if (UIL) document.documentElement.style.setProperty("--heard", JSON.stringify({ en: "Heard: ", ka: "გავიგე: ", ru: "Услышано: " }[UIL] || "Heard: ")); }
 $("moreBtn").onclick = () => document.body.classList.add("tools-open");
 $("toolsClose").onclick = () => document.body.classList.remove("tools-open");
 for (const id of ["camBtn", "qpBtn", "linkBtn", "logBtn", "nmBtn"]) $(id).addEventListener("click", () => document.body.classList.remove("tools-open"));
