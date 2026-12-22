@@ -141,6 +141,11 @@ body{background:#f6f2ec}
 .bar .more::before{content:"☰";font-size:20px}
 .bar .st{position:absolute;left:0;right:0;bottom:-14px;font-size:11px;pointer-events:none}
 .said{overflow:hidden}
+
+/* like the counter screen: each side reads only its own language (no romanised line), the heard line is two lines at most */
+.said .rom{display:none}
+.said{justify-content:flex-start}
+.said .small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}
 </style>
 </head>
 <body>
