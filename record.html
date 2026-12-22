@@ -128,6 +128,7 @@ const TX = {
   rec: ["録音中… 話した内容は1分ごとに文字になります", "Recording… text appears about every minute"],
   wait: ["残りを文字にしています…", "Finishing the transcript…"],
   think: ["AIがまとめています…", "The AI is summarising…"],
+  thinkTr: ["AIが訳しています…", "The AI is translating…"], thinkQa: ["AIが答えを探しています…", "The AI is finding the answer…"],
   noai: ["AIにつながりません。電波を確認してください", "Can't reach the AI. Check the connection"],
   fail: ["区間が送れませんでした（電波）。🔄で再送します", "part(s) could not be sent. 🔄 retries"],
   empty: ["声が入っていませんでした", "No speech was recorded"],
@@ -366,7 +367,7 @@ $("redoBtn").onclick = async () => {
 };
 $("trBtn").onclick = async () => {
   if (!cur?.lines.length) return;
-  const name = LANGS[$("outLang").value][1]; st(t("think"));
+  const name = LANGS[$("outLang").value][1]; st(t("thinkTr"));
   try {
     const j = await ask([{ text: `Translate this transcript into ${name}, line by line, keeping the [mm:ss] times. Translate faithfully, keep numbers and names. Reply ONLY JSON {"text":""}.\n\n` + fullText(cur) }], false);
     cur.translation = j.text || ""; keep(); st("");
@@ -375,7 +376,7 @@ $("trBtn").onclick = async () => {
 };
 const qa = async () => {
   const q = $("qIn").value.trim(); if (!q || !cur?.lines.length) return;
-  st(t("think"));
+  st(t("thinkQa"));
   try {
     const j = await ask([{ text: `Answer the question using only this transcript. If the transcript does not say, answer that it was not mentioned. Quote the time [mm:ss] where it was said. Answer briefly in the language of the question. Reply ONLY JSON {"answer":""}.\n\nQUESTION: ${q}\n\nTRANSCRIPT:\n` + fullText(cur) }], false);
     $("qOut").insertAdjacentHTML("afterbegin", `<p><b>Q. ${esc(q)}</b><br>${esc(j.answer || "")}</p>`); $("qIn").value = ""; st("");
@@ -397,6 +398,6 @@ paintHist();
 const left = store("t4r-cur");
 if (left?.lines?.length) { cur = left; paintTx(); $("tools").hidden = false; st(t("resume")); }
 </script>
-<script src="nav.js?v=15"></script>
+<script src="nav.js?v=17"></script>
 </body>
 </html>

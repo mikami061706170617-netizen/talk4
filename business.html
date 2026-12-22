@@ -3,122 +3,517 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Talk4 窓口モード｜受付・フロントの多言語通訳</title>
-<meta name="description" content="受付・フロント・窓口に置くだけ。話すと相手の言葉に訳して大きく表示。専用機器なし、タブレット1台で今日から。">
-<meta name="theme-color" content="#81d8d0">
+<title>Talk4 窓口モード｜ホテル・飲食店・受付の多言語通訳</title>
+<meta name="description" content="受付に置くだけの通訳。話すとお客さまの言葉に訳して大きく表示・読み上げ。27言語を自動で聞き分け。いまあるタブレットで使えます。">
+<meta name="theme-color" content="#1f2d29">
+<meta property="og:image" content="media/biz/oldtown.jpg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+JP:wght@400;600&family=Noto+Sans+JP:wght@300;400;500&family=Noto+Sans:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+JP:wght@400;600&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Sans:wght@300;400;500;700&display=swap">
 <style>
-:root{--bg:#fbfdfd;--ink:#1d2a2b;--muted:#6b7b7c;--aqua:#81d8d0;--aqua-d:#2f9d96;--mist:#eaf7f6;--line:#cfe9e7;color-scheme:light}
+:root{--bg:#f6f2ec;--card:#fffdfa;--ink:#1f2d29;--muted:#7c827a;--green:#3e6b5b;--deep:#1f2d29;--sage:#9cc3b5;--sand:#d9c9b0;--line:#e6dfd4;--mist:#eef1ea;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.95 "Noto Sans JP","Noto Sans",system-ui,sans-serif;letter-spacing:.02em}
-main{max-width:860px;margin:0 auto;padding:0 20px 100px}
-.hero{margin:0 -20px;padding:84px 28px 72px;text-align:center;background:linear-gradient(180deg,#bfeeea 0%,var(--mist) 60%,var(--bg) 100%)}
-.eyebrow{font:500 13px "Cormorant Garamond",serif;letter-spacing:.42em;text-transform:uppercase;color:var(--aqua-d)}
-h1{font:600 clamp(28px,6vw,46px)/1.5 "Noto Serif JP","Cormorant Garamond",serif;margin:18px 0 16px;letter-spacing:.06em}
-h1 b{font-weight:600;color:var(--aqua-d)}
-.lead{color:#3f5254;font-size:17px;max-width:600px;margin:0 auto 30px}
-h2{font:600 22px/1.6 "Noto Serif JP",serif;letter-spacing:.12em;text-align:center;margin:76px 0 28px}
-h2:after{content:"";display:block;width:44px;height:1px;background:var(--aqua-d);margin:14px auto 0}
-.card{background:#fff;border:1px solid var(--line);border-radius:4px;padding:20px 24px;margin:12px 0;box-shadow:0 1px 0 rgba(47,157,150,.06)}
-.card b{font:600 16px "Noto Serif JP",serif;color:var(--aqua-d);display:block;margin-bottom:4px;letter-spacing:.06em}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-.grid .card{text-align:center;margin:0;font-family:"Noto Serif JP",serif;font-weight:400;background:var(--mist);border-color:var(--line)}
-.btn{display:inline-block;background:var(--ink);color:#fff;font-weight:400;letter-spacing:.14em;border-radius:2px;padding:15px 30px;text-decoration:none;margin:6px 6px;border:1px solid var(--ink);transition:.2s}
-.btn:hover{background:var(--aqua-d);border-color:var(--aqua-d)}
-.btn.sub{background:transparent;color:var(--ink);border-color:var(--aqua-d)}
-.btn.sub:hover{background:var(--aqua-d);color:#fff}
-.cta{text-align:center}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
-td,th{border-bottom:1px solid var(--line);padding:16px 18px;text-align:left;vertical-align:top;font-size:15px}
-th{background:var(--mist);color:var(--aqua-d);font:500 12px "Cormorant Garamond","Noto Sans JP",serif;letter-spacing:.2em;text-transform:uppercase}
-td:nth-child(2){font:600 18px "Noto Serif JP",serif;white-space:nowrap}
-small,.note{color:var(--muted);font-size:13px}
-.lang{text-align:right;padding:16px 0 0;position:relative;z-index:1;font-size:13px;letter-spacing:.12em}.lang a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--aqua-d)}
-footer{text-align:center;margin-top:80px;color:var(--muted);font:500 12px "Cormorant Garamond",serif;letter-spacing:.4em}
-[lang=en]{display:none}body.en [lang=ja]{display:none}body.en [lang=en]{display:block}body.en span[lang=en],body.en a[lang=en]{display:inline}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.95 "Noto Sans JP","Noto Sans",system-ui,sans-serif;letter-spacing:.02em;overflow-x:hidden}
+img{display:block;max-width:100%}
+body:not(.en) [lang=en],body.en [lang=ja]{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.eyebrow{font:600 13px "Cormorant Garamond",serif;letter-spacing:.42em;text-transform:uppercase;color:var(--green)}
+h2{font:600 clamp(22px,3.4vw,30px)/1.6 "Noto Serif JP",serif;letter-spacing:.1em;margin:10px 0 12px}
+.center{text-align:center}
+.sub{color:var(--muted);margin:0 0 34px;font-size:15px}
+.rule{width:44px;height:1px;background:var(--green);margin:16px 0 0}
+.center .rule{margin:16px auto 0}
+section{padding:96px 0}
+.btn{display:inline-block;background:var(--green);color:#fff;font-weight:500;letter-spacing:.1em;border-radius:999px;padding:15px 30px;text-decoration:none;margin:6px 10px 6px 0;border:1px solid var(--green);transition:.2s}
+.btn:hover{background:#2f5447}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.btn.ghost:hover{background:#fff;color:var(--deep)}
+.btn.light{background:#fff;color:var(--green);border-color:#fff}
+
+.bar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:20px 26px;color:#fff;font-size:13px;letter-spacing:.14em}
+.bar .logo{font:700 16px "Noto Sans",sans-serif;letter-spacing:.1em}.bar .logo span{color:var(--sage)}
+.bar a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.6);padding-bottom:2px}
+
+.hero{position:relative;min-height:100vh;min-height:100svh;color:#fff;display:flex;align-items:center;overflow:hidden}
+.hero .bg{position:absolute;inset:0;background:url(media/biz/oldtown.jpg) center 45%/cover;transform:scale(1.04)}
+.hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(18,30,26,.92) 0%,rgba(18,30,26,.78) 45%,rgba(18,30,26,.35) 100%)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-top:90px;padding-bottom:70px;width:100%}
+.hero .eyebrow{color:var(--sage)}
+.hero h1{font:600 clamp(30px,5.4vw,52px)/1.45 "Noto Serif JP","Cormorant Garamond",serif;margin:16px 0 18px;letter-spacing:.05em}
+.hero h1 em{font-style:normal;color:var(--sand)}
+.hero .lead{color:rgba(255,255,255,.86);font-size:17px;margin:0 0 30px;max-width:520px}
+.facts{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}
+.facts div{border-left:1px solid rgba(255,255,255,.35);padding-left:14px;font-size:13px;color:rgba(255,255,255,.8);line-height:1.5}
+.facts b{display:block;font:600 30px "Cormorant Garamond",serif;color:#fff;letter-spacing:.04em}
+.phone{position:relative;border-radius:38px;overflow:hidden;background:#111;box-shadow:0 30px 80px rgba(0,0,0,.45);aspect-ratio:9/16;max-width:320px;width:100%;margin:0 auto;border:9px solid #0f1714}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.scroll{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:2;font:600 11px "Cormorant Garamond",serif;letter-spacing:.4em;color:rgba(255,255,255,.7)}
+
+.langs{background:var(--deep);color:rgba(255,255,255,.75);overflow:hidden;white-space:nowrap;padding:16px 0;font:500 15px "Noto Sans","Noto Sans JP",sans-serif;letter-spacing:.12em}
+.langs div{display:inline-block;animation:run 48s linear infinite;padding-left:100%}
+.langs span{margin:0 22px}.langs span:nth-child(3n){color:var(--sage)}
+@keyframes run{to{transform:translateX(-100%)}}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.photo{border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(31,45,41,.18)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.pains{list-style:none;padding:0;margin:26px 0 0}
+.pains li{font:400 17px/1.7 "Noto Serif JP",serif;padding:16px 0 16px 34px;border-bottom:1px solid var(--line);position:relative}
+.pains li:before{content:"";position:absolute;left:4px;top:28px;width:14px;height:1px;background:var(--green)}
+.answer{margin-top:24px;font:600 18px/1.7 "Noto Serif JP",serif;color:var(--green)}
+
+.screens{background:var(--deep);color:#fff}
+.screens .eyebrow{color:var(--sage)}
+.screens .sub{color:rgba(255,255,255,.65)}
+.rail{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 22px 26px;margin:0 -22px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(156,195,181,.5) transparent}
+.rail::-webkit-scrollbar{height:6px}.rail::-webkit-scrollbar-track{background:transparent}.rail::-webkit-scrollbar-thumb{background:rgba(156,195,181,.45);border-radius:9px}
+.shot{flex:0 0 230px;scroll-snap-align:center}
+.shot .frame{border-radius:30px;overflow:hidden;border:7px solid #0c1411;box-shadow:0 20px 50px rgba(0,0,0,.45);background:#fff;aspect-ratio:9/16}
+.shot .frame img{width:100%;height:100%;object-fit:cover;object-position:top}
+.shot p{margin:16px 4px 0;font-size:14px;line-height:1.7;color:rgba(255,255,255,.85)}
+.shot p b{display:block;font:600 12px "Cormorant Garamond",serif;letter-spacing:.3em;color:var(--sage);text-transform:uppercase}
+.hint{font-size:12px;color:rgba(255,255,255,.5);letter-spacing:.2em;text-align:right;margin:0}
+
+.feat{display:grid;gap:1px;grid-template-columns:repeat(3,1fr);background:var(--line);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.feat div{background:var(--card);padding:30px 28px}
+.feat .n{font:600 40px/1 "Cormorant Garamond",serif;color:var(--sage)}
+.feat b{display:block;font:600 18px/1.6 "Noto Serif JP",serif;color:var(--green);margin:12px 0 8px;letter-spacing:.04em}
+.feat p{margin:0;font-size:15px;color:#47524d}
+
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.scene{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/4;color:#fff}
+.scene img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.scene:hover img{transform:scale(1.05)}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(18,30,26,.85),rgba(18,30,26,0) 55%)}
+.scene span{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;font:600 16px/1.5 "Noto Serif JP",serif;letter-spacing:.06em}
+
+.more{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.pair{display:flex;gap:18px;justify-content:center}
+.pair .frame{flex:0 0 46%;max-width:220px;border-radius:28px;overflow:hidden;border:7px solid var(--deep);box-shadow:0 20px 50px rgba(31,45,41,.25);aspect-ratio:390/666}
+.pair .frame:nth-child(2){margin-top:44px}
+.pair img{width:100%;height:100%;object-fit:cover}
+.list{list-style:none;padding:0;margin:18px 0 0}
+.list li{padding:14px 0;border-bottom:1px solid var(--line)}
+.list b{font:600 16px "Noto Serif JP",serif;color:var(--green);margin-right:10px}
+
+.steps{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);counter-reset:s}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:44px 22px 22px;position:relative}
+.steps div:before{counter-increment:s;content:"STEP " counter(s);position:absolute;top:18px;left:22px;font:600 12px "Cormorant Garamond",serif;letter-spacing:.3em;color:var(--green)}
+.steps b{display:block;font:600 17px "Noto Serif JP",serif;margin-bottom:6px}
+
+.tbl{border-radius:22px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid var(--line);padding:17px 20px;text-align:left;vertical-align:top;font-size:15px}
+tr:last-child td{border-bottom:0}
+th{background:var(--mist);color:var(--green);font:600 12px "Cormorant Garamond","Noto Sans JP",serif;letter-spacing:.2em;text-transform:uppercase}
+td:nth-child(1){font:600 16px "Noto Serif JP",serif;white-space:nowrap}
+td:nth-child(2){font:600 19px "Noto Serif JP",serif;white-space:nowrap;color:var(--green)}
+tr.pick td{background:#f3f7f2}
+.tag{display:inline-block;font:600 10px "Noto Sans",sans-serif;letter-spacing:.15em;background:var(--green);color:#fff;border-radius:99px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+.note{color:var(--muted);font-size:13px;margin:14px 4px}
+
+.story{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.portrait{border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(31,45,41,.18);aspect-ratio:4/5}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.quote{font:500 clamp(20px,2.6vw,26px)/1.7 "Noto Serif JP",serif;color:var(--green);margin:0 0 22px;letter-spacing:.04em}
+.story p{margin:0 0 14px}
+.sign{color:var(--muted);font-size:14px;margin-top:20px}
+.collage{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:12px;margin-top:44px}
+.collage figure{margin:0;border-radius:18px;overflow:hidden;position:relative}
+.collage figure img{width:100%;height:100%;object-fit:cover}
+.collage .w2{grid-column:span 2}.collage .h2{grid-row:span 2}
+.collage figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 10px;font-size:12px;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.6),transparent);letter-spacing:.05em}
+
+.band{position:relative;color:#fff;overflow:hidden;border-radius:28px}
+.band .bg{position:absolute;inset:0;background:url(media/biz/city.jpg) center 40%/cover}
+.band:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(31,58,49,.95),rgba(31,58,49,.7))}
+.band .in{position:relative;z-index:2;padding:56px 48px;max-width:680px}
+.band .eyebrow{color:var(--sage)}
+.band .big{display:flex;gap:36px;margin:22px 0 10px}
+.band .big b{display:block;font:600 52px/1 "Cormorant Garamond",serif}
+.band .big span{font-size:13px;color:rgba(255,255,255,.8)}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px 24px;margin:10px 0}
+summary{cursor:pointer;font:600 16px "Noto Serif JP",serif;list-style:none}summary::-webkit-details-marker{display:none}
+summary:before{content:"Q.";color:var(--green);margin-right:10px;font-family:"Cormorant Garamond",serif;font-size:20px}
+details p{margin:10px 0 0}
+
+.final{position:relative;color:#fff;text-align:center;padding:130px 22px;overflow:hidden}
+.final .bg{position:absolute;inset:0;background:url(media/biz/terrace-night.jpg) center 70%/cover}
+.final:before{content:"";position:absolute;inset:0;z-index:1;background:rgba(18,30,26,.72)}
+.final .in{position:relative;z-index:2}
+.final h2{font-size:clamp(24px,4vw,38px)}
+footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;padding:30px 20px;font-size:12px;letter-spacing:.2em}
+
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+.rv.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.langs div{animation:none}}
+
+@media (max-width:860px){
+  section{padding:70px 0}
+  .hero .wrap{grid-template-columns:1fr;padding-top:96px;gap:30px}
+  .hero:before{background:linear-gradient(180deg,rgba(18,30,26,.88),rgba(18,30,26,.72))}
+  .phone{max-width:250px}
+  .scroll{display:none}
+  .split,.more,.story{grid-template-columns:1fr;gap:34px}
+  .split .photo{aspect-ratio:4/5;max-height:520px}
+  .feat{grid-template-columns:1fr 1fr}.feat div{padding:22px 16px}.feat .n{font-size:30px}.feat b{font-size:15px;margin:8px 0 6px}.feat p{font-size:13px;line-height:1.75}
+  .scenes{grid-template-columns:1fr}.scene{aspect-ratio:16/10}
+  .steps{grid-template-columns:1fr 1fr}
+  .collage{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
+  .band .in{padding:40px 26px}
+  .tbl table,.tbl tbody,.tbl tr,.tbl td{display:block;width:auto}
+  .tbl tr:first-child{display:none}
+  .tbl tr{border-bottom:1px solid var(--line);padding:16px 18px}.tbl tr:last-child{border-bottom:0}
+  .tbl td{border:0;padding:0}
+  .tbl td:nth-child(1),.tbl td:nth-child(2){display:inline-block;margin-right:12px}
+  .tbl td:nth-child(3){margin-top:6px;color:#47524d}
+}
+@media (max-width:480px){.steps{grid-template-columns:1fr}.facts{gap:18px}.facts b{font-size:26px}}
+
+/* pricing explained */
+.q3{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 34px}
+.q3>span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 18px;font-size:14px;font-weight:500}
+.q3 b{color:var(--green);margin-right:6px}
+.step-h{display:flex;align-items:baseline;gap:12px;margin:46px 0 8px}
+.step-h i{font:700 15px/30px "Noto Sans",sans-serif;color:#fff;background:var(--green);border-radius:50%;width:30px;height:30px;text-align:center;font-style:normal;flex:none;align-self:center}
+.step-h h3{margin:0;font-size:21px;font-weight:600}
+.step-p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.pc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pc>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;display:flex;flex-direction:column;gap:6px;position:relative}
+.pc>div.pick{border:2px solid var(--green);background:#f3f7f2}
+.pc .nm{font-weight:600;font-size:16px}
+.pc .pr{font:600 34px/1.1 "Noto Sans",sans-serif;color:var(--deep)}.pc .pr small{font-size:13px;font-weight:400;color:var(--muted);margin-left:3px}
+.pc .who{font-size:13px;color:var(--green);font-weight:500;line-height:1.6}
+.pc .day{font-size:13px;background:var(--mist);border-radius:10px;padding:6px 10px;line-height:1.6}
+.pc ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.7}
+.pc .tag{position:absolute;top:-11px;left:16px;margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;font-size:14px;line-height:1.85;margin-top:14px}
+.box b{color:var(--green)}
+.exs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.exs>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.exs h4{margin:0 0 8px;font-size:16px;font-weight:600}
+.exs .ln{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-bottom:1px dashed var(--line);padding:5px 0}
+.exs .tot{display:flex;justify-content:space-between;gap:10px;font-weight:600;padding-top:8px;font-size:15px}
+.exs .tot b{color:var(--green)}
+@media (max-width:1000px){.pc{grid-template-columns:repeat(2,minmax(0,1fr))}.exs{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.pc{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<main>
-<div class="lang"><a href="#" id="tg">日本語 / English</a></div>
 
-<section lang="ja">
-<div class="hero"><div class="eyebrow">Talk4 Counter Mode</div><h1>受付に置くだけで、<b>100言語に近い</b>お客さまと話せる。</h1>
-<p class="lead">Talk4 窓口モード。話すとお客さまの言葉に訳して大きく表示。お客さまの話も日本語で読めます。専用の機械は要りません。いまあるタブレットかスマホで、今日から。</p>
-<a class="btn" href="group.html#counter">デモを開く（無料・登録なし）</a><a class="btn sub" id="waJ" href="#">相談する（WhatsApp）</a></div>
+<header class="hero">
+  <div class="bg"></div>
+  <div class="bar"><div class="logo">TALK4 <span>COUNTER</span></div><a href="#" id="tg"><span lang="ja">English</span><span lang="en">日本語</span></a></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Talk4 Counter Mode</div>
+      <h1 lang="ja">受付に置くだけで、<br><em>外国のお客さまと</em><br>話せる。</h1>
+      <h1 lang="en">Put it on your counter.<br><em>Talk to any guest.</em></h1>
+      <p class="lead" lang="ja">話すと、お客さまの言葉に訳して大きく表示・読み上げ。お客さまの話も日本語で読めます。言語は自動で聞き分け。いまあるタブレットやスマホで使えます。</p>
+      <p class="lead" lang="en">Speak, and the guest reads it in their language, large on the screen and read aloud. You read their answer in yours. The language is detected automatically. Works on the tablet or phone you already have.</p>
+      <a class="btn" data-wa="demo" href="#"><span lang="ja">無料デモを申し込む</span><span lang="en">Book a free demo</span></a><a class="btn ghost" data-demo href="group.html#counter"><span lang="ja">デモ画面を開く</span><span lang="en">Open the demo screen</span></a>
+      <div class="facts">
+        <div><b>27</b><span lang="ja">の言語を自動で聞き分け</span><span lang="en">languages detected</span></div>
+        <div><b>0</b><span lang="ja">インストール不要</span><span lang="en">apps to install</span></div>
+        <div><b>₾0</b><span lang="ja">から始められる</span><span lang="en">to start</span></div>
+      </div>
+    </div>
+    <div class="phone">
+      <video lang="ja" src="media/cm_ja.mp4" poster="media/cm_ja.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <video lang="en" src="media/cm_en.mp4" poster="media/cm_en.jpg" muted loop playsinline preload="none"></video>
+    </div>
+  </div>
+  <div class="scroll">SCROLL</div>
+</header>
 
-<h2>こんな場所で</h2>
-<div class="grid"><div class="card">ホテル・旅館のフロント</div><div class="card">飲食店のレジ・案内</div><div class="card">市役所・病院・薬局の窓口</div><div class="card">駅・観光案内所・イベント受付</div></div>
+<div class="langs" aria-hidden="true"><div><span>日本語</span><span>English</span><span>ქართული</span><span>Русский</span><span>中文</span><span>한국어</span><span>Español</span><span>Français</span><span>Deutsch</span><span>Türkçe</span><span>العربية</span><span>Italiano</span><span>Português</span><span>Українська</span><span>Հայերեն</span><span>Azərbaycan</span><span>עברית</span><span>हिन्दी</span><span>ไทย</span><span>Tiếng Việt</span><span>Bahasa Indonesia</span><span>Nederlands</span><span>Polski</span><span>Ελληνικά</span><span>فارسی</span><span>繁體中文</span><span>Қазақша</span></div></div>
 
-<h2>できること</h2>
-<div class="card"><b>画面を2つに分ける。</b>お客さま側の面は上下逆さまに表示。カウンターをはさんで、お互い正面から読めます。</div>
-<div class="card"><b>話すだけ。言語は自動で判定。</b>ハンズフリーで聞き続け、お客さまの言語を聞き分けます。ボタン操作は不要。</div>
-<div class="card"><b>読み上げと文字の両方。</b>相手の言葉で大きく表示し、音声でも読み上げます（切り替え可）。</div>
-<div class="card"><b>耳が聞こえにくい方にも。</b>話した言葉を大きな文字にし、キーボード入力でも会話できます。</div>
-<div class="card"><b>お店の言葉をそのまま。</b>よく使う案内（チェックイン・会計・アレルギー）は定型文に。電波が弱い所でも出せます。</div>
-<div class="card"><b>ジョージア語・ロシア語・韓国語・中国語・英語・日本語。</b>ジョージア語の読み上げは本アプリならでは。実際にトビリシの店で使っています。</div>
-
-<h2>導入は3ステップ</h2>
-<div class="card">① デモを開く（URLを開くだけ） → ② 設定で言語を選ぶ → ③ ホーム画面に追加して、カウンターに置く。<br>最短で当日から使えます。アプリのインストールは不要です。</div>
-
-<h2>料金</h2>
-<table>
-<tr><th>プラン</th><th>月額</th><th>内容</th></tr>
-<tr><td>無料</td><td>₾0</td><td>窓口モードを含む全機能（標準AI）。まずはここから。</td></tr>
-<tr><td>お店・会社</td><td>¥4,980（ジョージアは₾49）</td><td>高精度AIで聞き取り。ホテル・飲食店・ツアー会社向け。1店舗あたり、税別。</td></tr>
-</table>
-<p class="note">請求書払い・複数店舗はご相談ください。東京都の多言語対応の補助金が使える場合があります（対象かどうかは店舗ごとの確認が必要です）。</p>
-
-<h2>プライバシー</h2>
-<div class="card">会話の記録は、画面を閉じると消えます。サーバーに履歴は残しません。聞き取りと翻訳のため、音声と文字をAIの翻訳サービスに一時的に送ります。個人情報（氏名・病名など）を話す窓口では、先にご相談ください。</div>
-
-<h2>まず試してみませんか</h2>
-<div class="cta"><a class="btn" href="group.html#counter">デモを開く</a><a class="btn sub" id="waJ2" href="#">WhatsAppで相談</a><a class="btn sub" href="mailto:admin@omeletrice.com?subject=Talk4%20%E7%AA%93%E5%8F%A3%E3%83%A2%E3%83%BC%E3%83%89%E3%81%AE%E7%9B%B8%E8%AB%87">メールで相談</a></div>
+<section>
+  <div class="wrap split">
+    <div class="photo rv"><img src="media/biz/talk.jpg" alt="" loading="lazy"></div>
+    <div class="rv">
+      <div class="eyebrow">The problem</div>
+      <h2 lang="ja">こんなこと、ありませんか</h2>
+      <h2 lang="en">Sound familiar?</h2>
+      <div class="rule"></div>
+      <ul class="pains" lang="ja">
+        <li>英語を話せるスタッフがいない時間がある</li>
+        <li>翻訳アプリだと、スマホの渡し合いで会話が止まる</li>
+        <li>アレルギーや支払いなど、間違えられない話がある</li>
+        <li>耳の不自由なお客さまにも、きちんと伝えたい</li>
+      </ul>
+      <ul class="pains" lang="en">
+        <li>Some shifts have no staff who speak English</li>
+        <li>With a phone translator, you keep passing the phone back and forth</li>
+        <li>Allergies and payments must not be misunderstood</li>
+        <li>You want to serve guests with hearing loss properly</li>
+      </ul>
+      <p class="answer" lang="ja">カウンターのタブレット1台が、通訳になります。</p>
+      <p class="answer" lang="en">One tablet on the counter becomes your interpreter.</p>
+    </div>
+  </div>
 </section>
 
-<section lang="en">
-<div class="hero"><div class="eyebrow">Talk4 Counter Mode</div><h1>Put it on your counter and <b>talk to any guest.</b></h1>
-<p class="lead">Talk4 Counter Mode: speak, and it shows the translation in big text in your guest's language. What they say appears for you too. No special hardware — a tablet or phone you already have.</p>
-<a class="btn" href="group.html#counter">Open the demo (free, no sign-up)</a><a class="btn sub" id="waE" href="#">Ask us (WhatsApp)</a></div>
-
-<h2>Where it fits</h2>
-<div class="grid"><div class="card">Hotel & guesthouse front desks</div><div class="card">Restaurant tills & host stands</div><div class="card">Clinics, pharmacies, city counters</div><div class="card">Stations, tourist info, event desks</div></div>
-
-<h2>What it does</h2>
-<div class="card"><b>Split screen.</b> The guest's half is turned upside-down, so both of you read it face-on across the counter.</div>
-<div class="card"><b>Hands-free, language auto-detected.</b> It keeps listening and works out which language the guest speaks. No buttons.</div>
-<div class="card"><b>Text and voice.</b> Big text in the guest's language, read aloud if you wish.</div>
-<div class="card"><b>Deaf and hard-of-hearing guests.</b> Speech becomes large text; typing works too.</div>
-<div class="card"><b>Your own set phrases</b> for check-in, payment, allergies — they work even with weak signal.</div>
-<div class="card"><b>Japanese, English, Georgian, Russian, Korean, Chinese.</b> Georgian voice output included — we use it ourselves in Tbilisi.</div>
-
-<h2>Start in 3 steps</h2>
-<div class="card">1. Open the demo link. 2. Pick the languages. 3. Add to home screen and put it on the counter. Nothing to install.</div>
-
-<h2>Pricing</h2>
-<table>
-<tr><th>Plan</th><th>Monthly</th><th>Includes</th></tr>
-<tr><td>Free</td><td>₾0</td><td>Everything incl. Counter Mode (standard AI).</td></tr>
-<tr><td>Business</td><td>₾49 (¥4,980 in Japan)</td><td>Precise AI listening, for hotels, restaurants, tour companies.</td></tr>
-</table>
-
-<h2>Privacy</h2>
-<div class="card">The conversation is not kept: it disappears when you close the screen, and we store no history. To listen and translate, speech and text are sent briefly to an AI translation service. If your desk handles sensitive personal data, talk to us first.</div>
-
-<h2>Try it</h2>
-<div class="cta"><a class="btn" href="group.html#counter">Open the demo</a><a class="btn sub" id="waE2" href="#">WhatsApp us</a><a class="btn sub" href="mailto:admin@omeletrice.com?subject=Talk4%20Counter%20Mode">Email us</a></div>
+<section class="screens">
+  <div class="wrap">
+    <div class="eyebrow">Real screens</div>
+    <h2 lang="ja">実際の画面</h2>
+    <h2 lang="en">The real screens</h2>
+    <p class="sub" lang="ja">下はスタッフ側、上はお客さま側（逆さま）。カウンターをはさんで、お互い正面から読めます。</p>
+    <p class="sub" lang="en">Staff side at the bottom, guest side upside down at the top. Both read it the right way up across the counter.</p>
+    <div class="rail">
+      <div class="shot"><div class="frame"><img src="media/biz/s-j1.jpg" alt="" loading="lazy"></div><p><b>English</b><span lang="ja">「2人の席と英語のメニューは？」を日本語で表示</span><span lang="en">"A table for two and an English menu?" shown in Japanese</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-j3.jpg" alt="" loading="lazy"></div><p><b>中文</b><span lang="ja">エビのアレルギーの確認も、間違えずに</span><span lang="en">A shrimp allergy, checked without mistakes</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-j5.jpg" alt="" loading="lazy"></div><p><b>한국어</b><span lang="ja">チェックアウトの時間とタクシーの手配</span><span lang="en">Checkout time and a taxi to the airport</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-g1.jpg" alt="" loading="lazy"></div><p><b>ქართული × English</b><span lang="ja">ジョージア語のスタッフが、英語のチェックインに対応</span><span lang="en">Georgian-speaking staff handle an English check-in</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-g3.jpg" alt="" loading="lazy"></div><p><b>Long request</b><span lang="ja">長い問い合わせも、文字の大きさを合わせて1画面に</span><span lang="en">A long request fits on one screen</span></p></div>
+      <div class="shot"><div class="frame"><img src="media/biz/s-g6.jpg" alt="" loading="lazy"></div><p><b>Русский</b><span lang="ja">朝食の時間と、チェックアウト後の荷物の預かり</span><span lang="en">Breakfast hours and keeping luggage after checkout</span></p></div>
+    </div>
+    <p class="hint">SWIPE →</p>
+  </div>
 </section>
-<footer>OMURICELAND LLC · TBILISI</footer>
-</main>
+
+<section>
+  <div class="wrap">
+    <div class="center rv">
+      <div class="eyebrow">Features</div>
+      <h2 lang="ja">Talk4 窓口モードでできること</h2>
+      <h2 lang="en">What Counter Mode does</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="feat rv" style="margin-top:40px">
+      <div><span class="n">01</span><b lang="ja">向かい合って読める</b><b lang="en">Face to face</b><p lang="ja">画面を上下2つに分け、お客さま側は逆さまに表示。カウンターをはさんで、お互い正面から読めます。</p><p lang="en">The screen is split in two and the guest's half is upside down, so both sides read it the right way up.</p></div>
+      <div><span class="n">02</span><b lang="ja">置いておくだけ</b><b lang="en">Leave it on</b><p lang="ja">話すだけで、27の言語を自動で聞き分けます。言語を選ぶボタンを押す必要はありません。</p><p lang="en">Just talk. It tells 27 languages apart automatically. Nobody has to pick a language.</p></div>
+      <div><span class="n">03</span><b lang="ja">文字と声の両方</b><b lang="en">Text and voice</b><p lang="ja">相手の言葉で大きく表示し、声でも読み上げます。読み上げは切り替えられます。</p><p lang="en">Shown large in the other person's language and read aloud. Voice can be switched off.</p></div>
+      <div><span class="n">04</span><b lang="ja">意味が伝わる訳</b><b lang="en">Meaning, not just words</b><p lang="ja">言葉どおりではなく、前後の流れから意味が伝わるように、ていねいな言い方で訳します。</p><p lang="en">It translates what the speaker means, using the conversation so far, in a polite tone.</p></div>
+      <div><span class="n">05</span><b lang="ja">長い文も画面に収まる</b><b lang="en">Long requests fit</b><p lang="ja">文字の大きさを自動で合わせます。ホテルの長い問い合わせも、スクロールなしで読めます。</p><p lang="en">The text size adjusts itself, so long hotel requests are readable without scrolling.</p></div>
+      <div><span class="n">06</span><b lang="ja">通訳キャラクター</b><b lang="en">An interpreter character</b><p lang="ja">画面の真ん中で、訳している間は光る球のキャラクターが話して見せます。今訳していることがひと目で分かります。</p><p lang="en">A glowing orb in the middle of the screen talks while it translates, so the guest can see it is working.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="center rv">
+      <div class="eyebrow">Where it fits</div>
+      <h2 lang="ja">こんな場所で使えます</h2>
+      <h2 lang="en">Where it fits</h2>
+      <div class="rule"></div>
+    </div>
+    <div class="scenes rv" style="margin-top:40px">
+      <div class="scene"><img src="media/biz/terrace.jpg" alt="" loading="lazy"><span lang="ja">ホテル・ゲストハウスのフロント</span><span lang="en">Hotel and guesthouse front desks</span></div>
+      <div class="scene"><img src="media/biz/inside.jpg" alt="" loading="lazy"><span lang="ja">飲食店のレジ・注文・案内</span><span lang="en">Restaurant counters and ordering</span></div>
+      <div class="scene"><img src="media/biz/river.jpg" alt="" loading="lazy"><span lang="ja">観光案内所・ツアーの受付</span><span lang="en">Tourist info and tour desks</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--mist)">
+  <div class="wrap more">
+    <div class="pair rv">
+      <div class="frame"><img src="media/biz/s-kids1.jpg" alt="" loading="lazy"></div>
+      <div class="frame"><img src="media/biz/s-kids2.jpg" alt="" loading="lazy"></div>
+    </div>
+    <div class="rv">
+      <div class="eyebrow">More in Talk4</div>
+      <h2 lang="ja">窓口のほかにも、<br>ひとつのアプリで</h2>
+      <h2 lang="en">More than a counter,<br>in one app</h2>
+      <div class="rule"></div>
+      <ul class="list" lang="ja">
+        <li><b>対面の通訳</b>スマホを置いて向かい合うだけ。商談にも</li>
+        <li><b>グループ</b>団体やグループで、みんなが自分の言葉で話せる</li>
+        <li><b>語学の勉強</b>使った言葉を保存して、あとで覚える</li>
+        <li><b>子ども向けゲーム</b>島を走って、遊びながら英語を覚える</li>
+      </ul>
+      <ul class="list" lang="en">
+        <li><b>Face to face</b>Put the phone down between you. Good for meetings</li>
+        <li><b>Group</b>Everyone in a group speaks their own language</li>
+        <li><b>Learning</b>Save the words you used and learn them later</li>
+        <li><b>Kids game</b>Run around an island and learn English by playing</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="center rv">
+      <div class="eyebrow">How to start</div>
+      <h2 lang="ja">使い始めるまで</h2>
+      <h2 lang="en">How to start</h2>
+      <p class="sub" lang="ja">最短で当日から。アプリのインストールは要りません。</p>
+      <p class="sub" lang="en">Ready the same day. Nothing to install.</p>
+    </div>
+    <div class="steps rv">
+      <div><b lang="ja">お問い合わせ</b><b lang="en">Contact us</b><span lang="ja">WhatsAppかメールでご連絡ください。</span><span lang="en">Message us on WhatsApp or by email.</span></div>
+      <div><b lang="ja">無料デモ・お試し</b><b lang="en">Free demo and trial</b><span lang="ja">こちらの機材で実演します。お店の端末で7日間、無料で試せます。</span><span lang="en">We show it on our own hardware. Try it on your device free for 7 days.</span></div>
+      <div><b lang="ja">お申し込み</b><b lang="en">Sign up</b><span lang="ja">プランと機材を選びます。</span><span lang="en">Choose a plan and hardware.</span></div>
+      <div><b lang="ja">設定・説明</b><b lang="en">Setup and training</b><span lang="ja">よく使う言葉の登録とスタッフへの説明をして、使い始めます。</span><span lang="en">We add your common phrases, brief your staff, and you're live.</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0" id="price">
+  <div class="wrap">
+    <div class="center rv">
+      <div class="eyebrow">Pricing</div>
+      <h2 lang="ja">料金</h2>
+      <h2 lang="en">Pricing</h2>
+      <p class="sub" lang="ja">かかるのは「毎月の使用料」と、必要なときだけ「最初の機材代」の2つです。<br>次の3つを順番に決めれば、金額が分かります。</p>
+      <p class="sub" lang="en">You pay a monthly fee, plus hardware once if you need it.<br>Answer three questions and you know the price.</p>
+    </div>
+    <div class="q3 rv"><span><b>1</b><span lang="ja">1日に何回くらい話す？</span><span lang="en">How much do you talk a day?</span></span><span><b>2</b><span lang="ja">タブレットはある？</span><span lang="en">Do you have a tablet?</span></span><span><b>3</b><span lang="ja">合計はいくら？</span><span lang="en">What is the total?</span></span></div>
+
+    <div class="step-h rv"><i>1</i><h3><span lang="ja">毎月の使用料（プラン）を選ぶ</span><span lang="en">Pick a monthly plan</span></h3></div>
+    <p class="step-p rv" lang="ja">「1回」＝お客さまかスタッフが1回話して、それを訳すこと。1日に何回くらい話すかで選びます。1窓口（1台）あたりの金額です。</p>
+    <p class="step-p rv" lang="en">One turn = a guest or staff member says something once and it is translated. Pick by how many turns a day. Prices are per counter (one device).</p>
+    <div class="pc rv">
+      <div><div class="nm"><span lang="ja">無料</span><span lang="en">Free</span></div><div class="pr">₾0</div><div class="who"><span lang="ja">まず試したいお店・静かな場所</span><span lang="en">Trying it out, quiet places</span></div><div class="day"><span lang="ja">回数の上限なし（標準AI）</span><span lang="en">No limit (standard AI)</span></div><ul><li><span lang="ja">窓口モードを含む全機能</span><span lang="en">Every feature incl. Counter Mode</span></li><li><span lang="ja">標準AIで通訳</span><span lang="en">Translated by the standard AI</span></li></ul></div>
+      <div><div class="nm"><span lang="ja">お試し</span><span lang="en">Trial</span></div><div class="pr">₾0<small><span lang="ja">7日間</span><span lang="en">7 days</span></small></div><div class="who"><span lang="ja">買う前に本番で試したいお店</span><span lang="en">Try it for real before you buy</span></div><div class="day"><span lang="ja">高精度AIを7日で100回まで</span><span lang="en">100 precise-AI turns over 7 days</span></div><ul><li><span lang="ja">高精度AI 100回</span><span lang="en">100 precise-AI turns</span></li><li><span lang="ja">使い切ったら標準AIで続く</span><span lang="en">Then the standard AI keeps going</span></li></ul></div>
+      <div><div class="nm"><span lang="ja">ライト</span><span lang="en">Light</span></div><div class="pr">₾49<small><span lang="ja">／月</span><span lang="en">/ month</span></small></div><div class="who"><span lang="ja">小さな宿・カフェ</span><span lang="en">Small hotels and cafés</span></div><div class="day"><span lang="ja">1日30回くらいまで</span><span lang="en">About 30 a day</span></div><ul><li><span lang="ja">高精度AI 月1,000回</span><span lang="en">1,000 precise-AI turns a month</span></li></ul></div>
+      <div class="pick"><span class="tag" lang="ja">おすすめ</span><span class="tag" lang="en">RECOMMENDED</span><div class="nm"><span lang="ja">スタンダード</span><span lang="en">Standard</span></div><div class="pr">₾99<small><span lang="ja">／月</span><span lang="en">/ month</span></small></div><div class="who"><span lang="ja">ホテルのフロント・忙しいレストラン</span><span lang="en">Hotel front desks, busy restaurants</span></div><div class="day"><span lang="ja">1日115回くらいまで</span><span lang="en">About 115 a day</span></div><ul><li><span lang="ja">高精度AI 月3,500回</span><span lang="en">3,500 precise-AI turns a month</span></li></ul></div>
+      <div><div class="nm"><span lang="ja">プレミアム</span><span lang="en">Premium</span></div><div class="pr">₾199<small><span lang="ja">／月</span><span lang="en">/ month</span></small></div><div class="who"><span lang="ja">飲食店（お店の仕組みも一緒に）</span><span lang="en">Restaurants (with shop tools)</span></div><div class="day"><span lang="ja">1日200回くらいまで</span><span lang="en">About 200 a day</span></div><ul><li><span lang="ja">高精度AI 月6,000回</span><span lang="en">6,000 precise-AI turns a month</span></li><li><span lang="ja">QR注文・オンライン決済</span><span lang="en">QR ordering, online payment</span></li><li><span lang="ja">HACCPの記録</span><span lang="en">HACCP records</span></li><li><span lang="ja">勤怠とシフト</span><span lang="en">Attendance and shifts</span></li></ul></div>
+    </div>
+    <div class="box rv" lang="ja"><b>高精度AIとは？</b> 店のざわざわの中でも聞き取れるAIです。無料プランの標準AIは、静かな場所なら十分ですが、うるさい所では聞き間違えることがあります。<br><b>回数を使い切ったら？</b> 止まりません。その月の残りは標準AIに切り替わって、そのまま使えます。追加の料金はかかりません。</div>
+    <div class="box rv" lang="en"><b>What is the precise AI?</b> An AI that hears well even in a noisy room. The free plan's standard AI is fine in quiet places but can mishear in noise.<br><b>What if I use them all?</b> It never stops. For the rest of the month it switches to the standard AI and keeps working, with no extra charge.</div>
+
+    <div class="step-h rv"><i>2</i><h3><span lang="ja">機材を決める（最初だけ）</span><span lang="en">Choose hardware (once)</span></h3></div>
+    <p class="step-p rv" lang="ja">お店にタブレットかスマホがあれば、買わなくて大丈夫です。設定と説明（₾150）だけで始められます。年払いなら設定は無料です。</p>
+    <p class="step-p rv" lang="en">If you already have a tablet or phone, you don't need to buy anything. Just setup and training (₾150), free with a yearly plan.</p>
+    <div class="tbl rv"><table>
+      <tr><th><span lang="ja">選び方</span><span lang="en">Option</span></th><th><span lang="ja">料金</span><span lang="en">Price</span></th><th><span lang="ja">内容</span><span lang="en">What's included</span></th></tr>
+      <tr><td><span lang="ja">お店の端末を使う</span><span lang="en">Your own device</span></td><td><span lang="ja">設定 ₾150</span><span lang="en">Setup ₾150</span></td><td><span lang="ja">設定・よく使う言葉の登録・スタッフへの説明1時間（ライト以上）。年払いなら無料。</span><span lang="en">Setup, your common phrases, 1 hour of staff training (Light and up). Free with a yearly plan.</span></td></tr>
+      <tr><td><span lang="ja">マイクを足す</span><span lang="en">Add a microphone</span></td><td>₾159</td><td><span lang="ja">会議用マイク＋充電しながらつなぐ分岐。ざわざわした店でも聞き取りが安定します。</span><span lang="en">Conference microphone and a charge-through adapter. Steadier hearing in a noisy room.</span></td></tr>
+      <tr><td><span lang="ja">セットを買う（8.7インチ）</span><span lang="en">Buy a kit (8.7")</span></td><td>₾890</td><td><span lang="ja">タブレット・マイク・スタンド・分岐・設定込み。</span><span lang="en">Tablet, microphone, stand, adapter and setup.</span></td></tr>
+      <tr><td><span lang="ja">セットを買う（11インチ）</span><span lang="en">Buy a kit (11")</span></td><td>₾1,490</td><td><span lang="ja">同じ内容で大きい画面。ホテルのフロント向け。</span><span lang="en">The same with a bigger screen, for hotel front desks.</span></td></tr>
+      <tr><td><span lang="ja">セットを借りる</span><span lang="en">Rent a kit</span></td><td><span lang="ja">月 ₾59／₾109</span><span lang="en">₾59 / ₾109 a month</span></td><td><span lang="ja">8.7インチ／11インチ。ライト以上で、12か月分を前払い。設定 ₾150。</span><span lang="en">8.7" / 11". Light and up, 12 months paid in advance. Setup ₾150.</span></td></tr>
+    </table></div>
+
+    <div class="step-h rv"><i>3</i><h3><span lang="ja">合計の例</span><span lang="en">Example totals</span></h3></div>
+    <p class="step-p rv" lang="ja">よくある3つの例です。最初の月だけ機材代がかかり、2か月目からは月額だけです。</p>
+    <p class="step-p rv" lang="en">Three common examples. Hardware is paid in the first month only; after that it's just the monthly fee.</p>
+    <div class="exs rv">
+      <div><h4><span lang="ja">小さなカフェ（お店のスマホを使う）</span><span lang="en">Small café (using its own phone)</span></h4><div class="ln"><span><span lang="ja">ライト（月額）</span><span lang="en">Light (monthly)</span></span><span>₾49</span></div><div class="ln"><span><span lang="ja">設定・説明（最初だけ）</span><span lang="en">Setup and training (once)</span></span><span>₾150</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en">First month</span></span><b>₾199</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en">From month 2, each month</span></span><span>₾49</span></div></div>
+      <div><h4><span lang="ja">ホテルのフロント（11インチのセットを買う）</span><span lang="en">Hotel front desk (buying the 11" kit)</span></h4><div class="ln"><span><span lang="ja">スタンダード（月額）</span><span lang="en">Standard (monthly)</span></span><span>₾99</span></div><div class="ln"><span><span lang="ja">11インチのセット（設定込み・最初だけ）</span><span lang="en">11" kit incl. setup (once)</span></span><span>₾1,490</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en">First month</span></span><b>₾1,589</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en">From month 2, each month</span></span><span>₾99</span></div></div>
+      <div><h4><span lang="ja">レストラン（お店のタブレット＋マイク）</span><span lang="en">Restaurant (own tablet + microphone)</span></h4><div class="ln"><span><span lang="ja">プレミアム（月額）</span><span lang="en">Premium (monthly)</span></span><span>₾199</span></div><div class="ln"><span><span lang="ja">マイク（最初だけ）</span><span lang="en">Microphone (once)</span></span><span>₾159</span></div><div class="ln"><span><span lang="ja">設定・説明（最初だけ）</span><span lang="en">Setup and training (once)</span></span><span>₾150</span></div><div class="tot"><span><span lang="ja">最初の月</span><span lang="en">First month</span></span><b>₾508</b></div><div class="ln" style="border:0"><span><span lang="ja">2か月目から毎月</span><span lang="en">From month 2, each month</span></span><span>₾199</span></div></div>
+    </div>
+    <p class="note" lang="ja">まずは無料のお試し（7日間）を、お店の端末でどうぞ。デモのときはこちらの機材をお見せします。プレミアムのQR注文はお客さまのスマホで注文するので、追加の機材は要りません。日本のお店は円でご案内します。</p>
+    <p class="note" lang="en">Start with the free 7-day trial on your own device. At the demo we bring our kit. Premium QR ordering runs on the guest's phone, so it needs no extra hardware.</p>
+  </div>
+</section>
+
+<section style="background:var(--card)">
+  <div class="wrap">
+    <div class="story">
+      <div class="portrait rv"><img src="media/biz/mikami.jpg" alt="三上恭平 / Kyohei Mikami" loading="lazy"></div>
+      <div class="rv">
+        <div class="eyebrow">Who made it</div>
+        <h2 lang="ja">作った人</h2>
+        <h2 lang="en">Who made it</h2>
+        <div class="rule" style="margin-bottom:26px"></div>
+        <p class="quote" lang="ja">言葉が分からないから、<br>自分のために作りました。</p>
+        <p class="quote" lang="en">I couldn't speak the language,<br>so I built this for myself.</p>
+        <div lang="ja">
+          <p>言葉が分からないまま、日本から海外に出ました。44歳でジョージアのトビリシに来て、英語もジョージア語も分からない。それでも仕事をしなければ生きていけない。だから、自分のために翻訳アプリを作りました。それが Talk4 です。</p>
+          <p>今はトビリシで、飲食店、ブライダル、不動産、旅行の手配、移住サポート、会社設立など、いくつもの事業をしています。外国の人との商談も、ほとんどこのアプリとやる気だけでやってきました。毎日使って困ったところを直してきたので、仕事でそのまま使えます。</p>
+          <p class="sign">三上恭平　OMURICELAND LLC（ジョージア登録番号 422961726）</p>
+        </div>
+        <div lang="en">
+          <p>I left Japan without speaking the language. I came to Tbilisi, Georgia, at 44, speaking neither English nor Georgian, and I still had to make a living. So I built a translation app for myself. That app is Talk4.</p>
+          <p>Today I run a restaurant, weddings, real estate, travel arrangements, relocation support and company setup in Tbilisi. Almost every meeting with foreign partners, I did with this app and a lot of drive. I fixed everything that bothered me in daily use, so it is ready for real work.</p>
+          <p class="sign">Kyohei Mikami, OMURICELAND LLC (Georgia, ID 422961726)</p>
+        </div>
+      </div>
+    </div>
+    <div class="collage rv">
+      <figure class="w2 h2"><img src="media/biz/crew.jpg" alt="" loading="lazy"><figcaption><span lang="ja">トビリシの店で、仲間と</span><span lang="en">With the team at our shop in Tbilisi</span></figcaption></figure>
+      <figure><img src="media/biz/instore.jpg" alt="" loading="lazy"></figure>
+      <figure><img src="media/biz/toast.jpg" alt="" loading="lazy"></figure>
+      <figure class="w2"><img src="media/biz/friends.jpg" alt="" loading="lazy"><figcaption><span lang="ja">言葉の違う人たちと、毎日</span><span lang="en">Every day with people who speak other languages</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="band rv">
+      <div class="bg"></div>
+      <div class="in">
+        <div class="eyebrow">Partners</div>
+        <h2 lang="ja">販売代理店を募集しています</h2>
+        <h2 lang="en">Become a sales partner</h2>
+        <div class="big">
+          <div><b>20%</b><span lang="ja">1年目・毎月</span><span lang="en">every month, year 1</span></div>
+          <div><b>10%</b><span lang="ja">2年目から・毎月</span><span lang="en">every month, from year 2</span></div>
+        </div>
+        <p lang="ja">紹介してくれたお店の月額料金から、1年目は毎月20%、2年目からは毎月10%をお支払いします。ホテル・飲食店・観光のお仕事をしている方、使いながら世界中にお客さんを作りましょう。</p>
+        <p lang="en">For every business you bring, you get 20% of its monthly fee every month for the first year, and 10% from the second year. If you work with hotels, restaurants or tourism, let's find customers all over the world together.</p>
+        <a class="btn light" data-wa="agent" href="#"><span lang="ja">代理店について聞く</span><span lang="en">Ask about partnering</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap" style="max-width:820px">
+    <div class="center rv">
+      <div class="eyebrow">FAQ</div>
+      <h2 lang="ja">よくある質問</h2>
+      <h2 lang="en">Questions</h2>
+      <div class="rule" style="margin-bottom:30px"></div>
+    </div>
+    <div lang="ja">
+      <details><summary>何が必要ですか？</summary><p>インターネットにつながるタブレットかスマホ（ブラウザで開くだけ）。ざわざわした店では、マイクを足すと聞き取りが安定します。</p></details>
+      <details><summary>どの言語に対応していますか？</summary><p>日本語・英語・ジョージア語・ロシア語・中国語（簡体・繁体）・韓国語・スペイン語・フランス語・ドイツ語・トルコ語・アラビア語など27の言語です。</p></details>
+      <details><summary>会話は保存されますか？</summary><p>Talk4 は会話を保存しません。画面を閉じると消えます。聞き取りと翻訳のため、音声と文字を翻訳AIに送ります。氏名や病名など個人の情報を話す窓口では、先にご相談ください。</p></details>
+      <details><summary>決まった回数を超えたらどうなりますか？</summary><p>止まりません。標準AIに切り替わって、そのまま使い続けられます。</p></details>
+      <details><summary>試せますか？</summary><p>デモ画面は登録なしで開けます。お試しプランなら7日間、高精度AIを100回まで無料で使えます。</p></details>
+    </div>
+    <div lang="en">
+      <details><summary>What do I need?</summary><p>A tablet or phone with internet. It opens in the browser. In a noisy room, an added microphone makes hearing steadier.</p></details>
+      <details><summary>Which languages?</summary><p>27, including English, Georgian, Russian, Chinese (simplified and traditional), Japanese, Korean, Spanish, French, German, Turkish and Arabic.</p></details>
+      <details><summary>Are conversations stored?</summary><p>Talk4 does not save conversations. They disappear when the screen is closed. To hear and translate, voice and text are sent to a translation AI. If your desk handles personal details such as names or health, please talk to us first.</p></details>
+      <details><summary>What happens past the monthly number?</summary><p>It does not stop. It switches to the standard AI and keeps working.</p></details>
+      <details><summary>Can I try it?</summary><p>The demo screen opens without signing up. The trial plan gives 100 precise-AI turns free for 7 days.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="final">
+  <div class="bg"></div>
+  <div class="in">
+    <div class="eyebrow" style="color:var(--sage)">Free demo</div>
+    <h2 lang="ja">まずは、無料デモから。</h2>
+    <h2 lang="en">Start with a free demo.</h2>
+    <p lang="ja" style="color:rgba(255,255,255,.8);margin:0 0 28px">WhatsAppかメールで、お気軽にどうぞ。</p>
+    <p lang="en" style="color:rgba(255,255,255,.8);margin:0 0 28px">Message us on WhatsApp or by email.</p>
+    <a class="btn" data-wa="demo" href="#"><span lang="ja">無料デモを申し込む（WhatsApp）</span><span lang="en">Book a free demo (WhatsApp)</span></a><a class="btn ghost" data-mail href="#"><span lang="ja">メールで相談</span><span lang="en">Email us</span></a>
+    <p style="color:rgba(255,255,255,.85);margin:26px 0 0;font-size:15px;line-height:1.9">WhatsApp <b style="font-weight:600;user-select:all">+81 90 8708 0598</b><br><span lang="ja">メール</span><span lang="en">Email</span> <b style="font-weight:600;user-select:all">admin@omeletrice.com</b></p>
+  </div>
+</div>
+
+<footer>OMURICELAND LLC · ID 422961726 · TBILISI<br>WhatsApp +81 90 8708 0598 · admin@omeletrice.com</footer>
+
 <script>
-const WA="819087080598", w=m=>`https://wa.me/${WA}?text=${encodeURIComponent(m)}`;
-const ja=w("Talk4の窓口モードについて相談したいです。"), en=w("I'd like to ask about Talk4 Counter Mode.");
-for(const[i,u]of[["waJ",ja],["waJ2",ja],["waE",en],["waE2",en]])document.getElementById(i).href=u;
-const q=new URLSearchParams(location.search).get("l")||(navigator.language||"ja").slice(0,2);
-const set=e=>{document.body.classList.toggle("en",e);document.documentElement.lang=e?"en":"ja"};
-let en_=q!=="ja";set(en_);
-document.getElementById("tg").onclick=e=>{e.preventDefault();en_=!en_;set(en_)};
+const WA = "819087080598", wa = m => `https://wa.me/${WA}?text=${encodeURIComponent(m)}`;
+const MSG = { ja: { demo: "Talk4の窓口モードの無料デモについて相談したいです。", agent: "Talk4の販売代理店について聞きたいです。", mail: "Talk4 窓口モードの相談" },
+              en: { demo: "I'd like a free demo of Talk4 Counter Mode.", agent: "I'd like to ask about becoming a Talk4 sales partner.", mail: "Talk4 Counter Mode" } };
+function setLang(en) {
+  const k = en ? "en" : "ja";
+  document.body.classList.toggle("en", en); document.documentElement.lang = k;
+  for (const a of document.querySelectorAll("[data-wa]")) a.href = wa(MSG[k][a.dataset.wa]);
+  for (const a of document.querySelectorAll("[data-mail]")) a.href = "mailto:admin@omeletrice.com?subject=" + encodeURIComponent(MSG[k].mail);
+  for (const a of document.querySelectorAll("[data-demo]")) a.href = `group.html?ui=${k}#counter`;
+  for (const v of document.querySelectorAll(".phone video")) { if (v.lang === k) { v.preload = "metadata"; v.play().catch(() => {}); } else v.pause(); }
+}
+const q = new URLSearchParams(location.search).get("l") || (navigator.language || "ja").slice(0, 2);
+let en = q !== "ja"; setLang(en);
+document.getElementById("tg").onclick = e => { e.preventDefault(); en = !en; setLang(en); };
+// fade sections in as they scroll into view
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("on"); io.unobserve(x.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
+const all = !io || new URLSearchParams(location.search).has("all");
+for (const el of document.querySelectorAll(".rv")) all ? el.classList.add("on") : io.observe(el);
 </script>
 </body>
 </html>

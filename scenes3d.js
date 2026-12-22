@@ -13,6 +13,10 @@ const PH = {
   thanks: { en: "Thank you!", ja: "ありがとう！", ru: "Спасибо!", ka: "გმადლობთ!", ko: "감사합니다!", zh: "谢谢！" },
   yummy: { en: "Yummy!", ja: "おいしい！", ru: "Вкусно!", ka: "გემრიელია!", ko: "맛있어요!", zh: "好吃！" },
   no: { en: "No!", ja: "ちがうよ！", ru: "Нет!", ka: "არა!", ko: "아니요!", zh: "不对！" },
+  hello: { en: "Hello!", ja: "こんにちは！", ru: "Привет!", ka: "გამარჯობა!", ko: "안녕하세요!", zh: "你好！" },
+  play: { en: "Let's play!", ja: "あそぼう！", ru: "Давай играть!", ka: "მოდი ვითამაშოთ!", ko: "같이 놀자!", zh: "一起玩吧！" },
+  nice: { en: "Nice!", ja: "いいね！", ru: "Классно!", ka: "მაგარია!", ko: "좋아!", zh: "太棒了！" },
+  bye: { en: "Bye-bye!", ja: "バイバイ！", ru: "Пока!", ka: "ნახვამდის!", ko: "안녕!", zh: "拜拜！" },
   go: { en: "Ready, go!", ja: "よーい、どん！", ru: "Внимание, марш!", ka: "მზად, წავედით!", ko: "준비, 출발!", zh: "预备，开始！" },
 };
 const PK = {   // katakana for the fixed part (shown only to Japanese speakers)
@@ -21,10 +25,15 @@ const PK = {   // katakana for the fixed part (shown only to Japanese speakers)
   thanks: { en: "サンキュー", ru: "スパシーバ", ka: "グマドロブト", ko: "カムサハムニダ", zh: "シェイシェイ" },
   yummy: { en: "ヤミー", ru: "フクースナ", ka: "ゲムリエリア", ko: "マシッソヨ", zh: "ハオチー" },
   no: { en: "ノー", ru: "ニェット", ka: "アラ", ko: "アニヨ", zh: "ブードゥイ" },
+  hello: { en: "ハロー", ru: "プリヴェート", ka: "ガマルジョバ", ko: "アンニョンハセヨ", zh: "ニーハオ" },
+  play: { en: "レッツ プレイ", ru: "ダヴァイ イグラーチ", ka: "モディ ヴィタマショト", ko: "カチ ノルジャ", zh: "イーチー ワン バ" },
+  nice: { en: "ナイス", ru: "クラースナ", ka: "マガリア", ko: "チョア", zh: "タイ バン ラ" },
+  bye: { en: "バイバイ", ru: "パカー", ka: "ナフヴァムディス", ko: "アンニョン", zh: "バイバイ" },
 };
 const GL = {   // what the phrase means, for the child
   please: { ja: "〜を ください", en: "… please" }, what: { ja: "なにに しますか？", en: "What would you like?" }, thanks: { ja: "ありがとう", en: "Thank you" },
   yummy: { ja: "おいしい", en: "Yummy" }, no: { ja: "ちがうよ", en: "No" },
+  hello: { ja: "こんにちは", en: "Hello" }, play: { ja: "あそぼう", en: "Let's play" }, nice: { ja: "いいね", en: "Nice" }, bye: { ja: "バイバイ", en: "Bye-bye" },
 };
 
 export function startScene(X, kind) {
@@ -57,7 +66,7 @@ export function startScene(X, kind) {
     for (let k = 0; k < n; k++) { const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: cols[k % cols.length] })); m.position.set(x, y, zz); scene.add(m);
       PART.push({ m, v: new V3((Math.random() - .5) * sp, Math.random() * sp + 2, (Math.random() - .5) * sp), life: .8 + Math.random() * .5 }); } }
   let ac = null;
-  function sfx(k) { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.connect(g).connect(ac.destination);
+  function sfx(k) { try { const SN = window.__snd; if (SN?.sfxOff()) return; ac = SN ? SN.audio() : (ac || new (window.AudioContext || window.webkitAudioContext)()); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.connect(g).connect(SN ? SN.sfxDest() : ac.destination);
     const f = { pew: [[900, 0], [500, .08]], pop: [[300, 0], [900, .1], [1400, .18]], hurt: [[300, 0], [120, .3]], boost: [[200, 0], [900, .4]], bump: [[120, 0], [70, .15]], spin: [[600, 0], [200, .5]], munch: [[220, 0], [160, .06], [240, .12]], whoosh: [[900, 0], [200, .35]], boss: [[90, 0], [60, .5]] }[k] || [[440, 0]];
     o.type = k === "pew" ? "sine" : k === "hurt" || k === "boss" ? "sawtooth" : "triangle"; o.frequency.setValueAtTime(f[0][0], t); for (const [fr, d] of f.slice(1)) o.frequency.exponentialRampToValueAtTime(fr, t + d);
     const len = f[f.length - 1][1] + .08; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(k === "pew" ? .05 : .13, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.start(t); o.stop(t + len + .02); } catch (e) {} }
@@ -69,7 +78,8 @@ export function startScene(X, kind) {
   drawPow();
   const qBox = h("div", { class: "g-w3q" }), exitB = h("button", { class: "g-w3b", "aria-label": "exit" }, "✖");
   const row2 = h("div", { class: "g-scrow2" }, powEl, h("span", { class: "sp" }));
-  wrap.append(h("div", { class: "g-w3top g-sctop" }, h("div", { class: "g-scrow1" }, coinPill, qBox, exitB), row2));
+  const row3 = h("div", { class: "g-scrow3" }, X.sndBtn ? X.sndBtn() : "");
+  wrap.append(h("div", { class: "g-w3top g-sctop" }, h("div", { class: "g-scrow1" }, coinPill, qBox, exitB), row2, row3));
   const DBG = {};
   const stick = h("div", { class: "g-w3stick" }, h("div", { class: "g-w3knob" })); stick.style.cssText = "left:90px;top:calc(100% - 120px);opacity:.55";
   const actB = h("button", { class: "g-w3jump g-scact" }), fade = h("div", { class: "g-w3fade" });
@@ -98,13 +108,13 @@ export function startScene(X, kind) {
   function hurt(why) {
     if (P.hurt > 0 || ended) return false; pow--; misses++; P.hurt = 1.4; drawPow(); sfx("hurt"); X.vib?.(60); powEl.classList.remove("shake"); void powEl.offsetWidth; powEl.classList.add("shake");
     if (why) X.toast(why);
-    if (pow <= 0) setTimeout(fail, 500); return true;
+    if (pow <= 0) setTimeout(ST.onOut || fail, 500); return true;
   }
 
   /* ---------- input: stick on the left, taps on the right ---------- */
   const input = { x: 0, y: 0, keys: {}, act: false, tap: null, swipe: 0 };
   let stickId = null, stickO = null, tapId = null, tapO = null;
-  const onDown = e => { if (e.target.closest("button") || e.target.closest(".g-w3sheet") || e.target.closest(".g-w3q") || e.target.closest(".g-scmenu")) return; X.unlockAudio(); try { ac?.resume(); } catch {}
+  const onDown = e => { if (e.target.closest("button") || e.target.closest(".g-w3sheet") || e.target.closest(".g-w3q") || e.target.closest(".g-scmenu")) return; X.unlockAudio();
     const r = wrap.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (x < r.width * .5 && stickId == null && !ST.noStick) { stickHint(false); stickId = e.pointerId; stickO = { x, y }; stick.style.cssText = `left:${x}px;top:${y}px;opacity:1`; }
     else { tapId = e.pointerId; tapO = { x, y, t: performance.now() }; }
@@ -128,7 +138,7 @@ export function startScene(X, kind) {
       X.btn(T("▶ つづける", "▶ Keep playing"), "main", () => sh.remove()), X.btn(T("🏝 しまに もどる", "🏝 Back to the island"), "", () => { stop(); X.island(); })); wrap.append(sh); };
 
   /* ---------- the end ---------- */
-  const NAMES = { water: T("💦 みずでっぽう バトル", "💦 Water-gun battle"), car: T("🚗 ことば レース", "🚗 Word race"), food: T("🍽 レストラン", "🍽 Restaurant"), adv: T("🗺 ぼうけん", "🗺 Adventure") };
+  const NAMES = { pirate: T("🏴‍☠️ かいぞくの しま", "🏴‍☠️ Pirate island"), space: T("🚀 うちゅう", "🚀 Space"), ghost: T("👻 おばけ やしき", "👻 Ghost house"), dino: T("🦖 きょうりゅうの もり", "🦖 Dino jungle"), plaza: T("🎡 ひろば", "🎡 Plaza"), water: T("💦 みずでっぽう バトル", "💦 Water-gun battle"), car: T("🚗 ことば レース", "🚗 Word race"), food: T("🍽 レストラン", "🍽 Restaurant"), adv: T("🗺 ぼうけん", "🗺 Adventure") };
   function fail() {
     if (ended) return; ended = true; X.beep("ng"); X.save();
     const sh = h("div", { class: "g-w3sheet" }, h("div", { class: "g-big center" }, kind === "car" ? "⛽" : "💤"),
@@ -450,7 +460,10 @@ export function startScene(X, kind) {
   if (kind === "adv") {
     ground("#7CC46A", 120); ST.bounds = { box: [-14, 14, -40, 12] };
     const path = mesh(new THREE.PlaneGeometry(4, 54), "#E8D5A8", 0, .02, -14); path.rotation.x = -Math.PI / 2;
-    for (let i = 0; i < 46; i++) { const x = (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 11), zz = 10 - Math.random() * 30; tree(x, zz, .8 + Math.random() * .7); ST.solids.push({ x, z: zz, r: .6 }); }
+    // trees never stand on a picture, an animal or the start, so everything can be reached
+    const KEEP = [...Array.from({ length: 6 }, (_, i) => { const an = i / 6 * Math.PI * 2 + .4; return [Math.sin(an) * 8, -6 + Math.cos(an) * 9]; }), [-5, 2], [6, -6], [-6, -14], [0, 6]];
+    for (let i = 0, n = 0; i < 400 && n < 46; i++) { const x = (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 11), zz = 10 - Math.random() * 30;
+      if (KEEP.some(([kx, kz]) => Math.hypot(x - kx, zz - kz) < 2.6)) continue; n++; tree(x, zz, .8 + Math.random() * .7); ST.solids.push({ x, z: zz, r: .6 }); }
     for (let i = 0; i < 18; i++) { const sx = i % 2 ? 1 : -1; mesh(rbox(1.5, 3 + Math.random(), 1.5, .3), "#90A4AE", sx * (15 + Math.random()), 1.5, 10 - i * 3); }
     // the gate to the boss
     const gate = new THREE.Group(); gate.position.set(0, 0, -22); scene.add(gate);
@@ -481,7 +494,7 @@ export function startScene(X, kind) {
                 if (keys >= 3) { tipOnly(T("🔓 もんが ひらいた！ おくへ すすもう", "🔓 The gate opened! Go further")); ST.solids.splice(ST.solids.indexOf(gateSolid), 1); gate.remove(lockS); door.position.y = -3; sfx("whoosh"); }
                 else tipOnly(T("ほかの ❗の どうぶつも たすけよう", "Help the other animals with ❗")); }
             else { say2(v.n, ph("no")); carry.sp.position.set(carry.x, 1.3, carry.z); carry = null; { const ri = ITEMS.find(x => x.w === v.want); if (ri) setArrow(ri.sp.position, 2.8); } hurt(T("それじゃ ないみたい", "That's not it")); setTimeout(() => say(v.want[lang], true), 900); } } }
-        for (const it of ITEMS) if (it !== carry && Math.hypot(P.p.x - it.x, P.p.z - it.z) < 1 && (!carry || carry !== it) && !it.cool) { if (carry) { carry.sp.position.set(carry.x, 1.3, carry.z); carry.cool = 1; setTimeout(() => carry && (carry.cool = 0), 0); }
+        for (const it of ITEMS) if (it !== carry && Math.hypot(P.p.x - it.x, P.p.z - it.z) < 1.25 && (!carry || carry !== it) && !it.cool) { if (carry) { carry.sp.position.set(carry.x, 1.3, carry.z); carry.cool = 1; setTimeout(() => carry && (carry.cool = 0), 0); }
           carry = it; sfx("pop"); say(it.w[lang]); if (cur && !cur.done) setArrow(cur.n.root.position, 3.8); setTimeout(() => ITEMS.forEach(x => x.cool = 0), 800); }
         if (carry) carry.sp.position.set(P.p.x, 2.9, P.p.z);
         if (keys >= 3 && P.p.z < -25 && !boss) { boss = makeBoss(new V3(0, 0, -34), "cloud"); actB.style.display = ""; sfx("boss"); big(T("⛈ かみなり ぐもが きた！", "⛈ The storm cloud!")); }
@@ -496,6 +509,517 @@ export function startScene(X, kind) {
       }
     };
     ST.bounds.box[2] = -40;
+  }
+
+  /* ===== 🎡 plaza (online, family and friends only): walk together, say hello with voiced phrases,
+     water-balloon fight (soaked → back at the fountain), word quiz at the fountain fills your balloons, food stand ===== */
+  /* ---------- playing together: other players' characters, voiced phrases, where everyone is ---------- */
+  // Every message is numbers only. k:10 where I stand (+ which world w), k:11 a phrase, k:20.. the word hunt.
+  function netCore(N, W, o = {}) {
+    const where = N.where || (N.where = {}), RM = {}, ME = { food: null };
+    const PHR = [["hello", "😊"], ["play", "🙌"], ["nice", "👍"], ["thanks", "🙏"], ["yummy", "😋"], ["bye", "👋"]];
+    let phT = 0, hiT = 0, sendT = 0, hbT = 0, lastS = null;
+    const bar = h("div", { class: "g-plbar" }, ...PHR.map(([k, e], i) => { const b = h("button", { class: "g-plb", "aria-label": k }, e);
+      b.onclick = ev => { ev.stopPropagation(); X.unlockAudio(); if (phT > 0) return; phT = 1.2; sayPhrase(N.me, i); N.send({ k: 11, i, w: W }); }; return b; }));
+    wrap.append(bar);
+    function bubble(root, txt) { if (root.userData.bub) root.remove(root.userData.bub); const s = labelSprite(txt, "#5C6BC0", 3.6); s.position.y = 3.45; root.add(s); root.userData.bub = s;
+      setTimeout(() => { if (root.userData.bub === s) { root.remove(s); root.userData.bub = null; } }, 3200); }
+    function sayPhrase(p, i) {
+      const k = PHR[i]?.[0]; if (!k) return;
+      const r = p === N.me ? null : RM[p]; if (p !== N.me && !r) return;
+      const txt = showLine(k, null, r ? N.name(p) : ""); bubble(r ? r.a.root : me.root, PHR[i][1] + " " + txt); say(txt);
+      if (k === "yummy") { const who = r || ME; if (who.food) { (r ? r.a.root : me.root).remove(who.food); who.food = null; sfx("munch"); if (!r) earn(1); } }
+    }
+    function addRemote(p) {
+      const avd = N.av(p), a = makeAvatar(avd); scene.add(a.root);
+      const tag = labelSprite(N.name(p), N.col(p), 3.2); tag.position.y = 2.75; a.root.add(tag);
+      const r = { p, a, cur: new V3(0, 0, 5), to: new V3(0, 0, 5), face: Math.PI, toF: Math.PI, seen: false, throwT: 0, food: null, y: 0, toY: 0, avKey: JSON.stringify(avd) };
+      a.root.visible = false; RM[p] = r; return r;
+    }
+    const here = p => (where[p] | 0) === W;
+    function roster() {
+      const all = N.ids().filter(p => p !== N.me), ids = all.filter(here); let added = false;
+      for (const p of Object.keys(RM).map(Number)) if (!ids.includes(p)) { scene.remove(RM[p].a.root); delete RM[p]; }
+      for (const p of ids) {
+        const old = RM[p];
+        if (old && old.avKey !== JSON.stringify(N.av(p))) { scene.remove(old.a.root); const r = addRemote(p); r.cur.copy(old.cur); r.to.copy(old.to); r.face = old.face; r.toF = old.toF; r.seen = old.seen; r.a.root.visible = old.seen; }
+        else if (!old) { addRemote(p); added = true; }
+      }
+      for (const p of Object.keys(where).map(Number)) if (!N.ids().includes(p)) delete where[p];
+      o.onCount?.(ids.length + 1, all.length + 1);
+      if (added) { lastS = null; setTimeout(() => sendPos(true), 300); setTimeout(sayHi, 500); }
+      o.onRoster?.();
+    }
+    function sayHi() { if (hiT > 0 || ended) return; hiT = 8; tipOnly(T("ともだちが きたよ！ 😊 ボタンで あいさつ しよう", "A friend is here! Say hello with 😊")); pulse(bar.firstChild, true); setTimeout(() => pulse(bar.firstChild, false), 4000); }
+    function sendPos(force) {
+      if (!force && N.busy()) return false;
+      const x = Math.round(P.p.x * 100), zz = Math.round(P.p.z * 100), f = Math.round(Math.atan2(Math.sin(P.face), Math.cos(P.face)) * 100), y = Math.round((P.p.y || 0) * 100);
+      if (!force && lastS && Math.abs(x - lastS[0]) < 8 && Math.abs(zz - lastS[1]) < 8 && Math.abs(f - lastS[2]) < 20 && Math.abs(y - lastS[3]) < 30) return false;
+      lastS = [x, zz, f, y]; where[N.me] = W; N.send({ k: 10, x, z: zz, f, y, w: W }); return true;
+    }
+    N.onRoster = roster;
+    N.onG = (p, d) => {
+      if (!alive || !d) return;
+      if (d.k === 10) where[p] = d.w | 0;
+      if (p === N.me) { o.onMine?.(d); return; }
+      if (d.k === 10) {
+        if (!here(p)) { if (RM[p]) roster(); return; }
+        const r = RM[p] || (N.ids().includes(p) ? (roster(), RM[p]) : null); if (!r) return;
+        r.to.set((d.x | 0) / 100, 0, (d.z | 0) / 100); r.toF = (d.f | 0) / 100; r.toY = (d.y | 0) / 100;
+        if (!r.seen) { r.seen = true; r.cur.copy(r.to); r.face = r.toF; r.a.root.visible = true; } return;
+      }
+      if (!here(p)) return o.onAway?.(p, d);
+      const r = RM[p] || (N.ids().includes(p) ? (roster(), RM[p]) : null); if (!r) return;
+      if (d.k === 11) return sayPhrase(p, d.i | 0);
+      o.onMsg?.(p, d, r);
+    };
+    function tick(dt, t) {
+      phT -= dt; hiT -= dt;
+      sendT -= dt; hbT -= dt; if (sendT <= 0) { sendT = .3; if (sendPos(hbT <= 0)) hbT = 3; }
+      for (const r of Object.values(RM)) {
+        if (!r.seen) continue; const px = r.cur.x, pz = r.cur.z; r.cur.lerp(r.to, Math.min(1, dt * 7)); r.y += (r.toY - r.y) * Math.min(1, dt * 9);
+        let da = r.toF - r.face; da = Math.atan2(Math.sin(da), Math.cos(da)); r.face += da * Math.min(1, dt * 10);
+        r.a.root.position.set(r.cur.x, r.y, r.cur.z); r.a.root.rotation.y = r.face; animate(r.a, Math.hypot(r.cur.x - px, r.cur.z - pz) / Math.max(dt, .001), dt, t);
+        r.throwT -= dt; if (r.throwT > 0) r.a.arms[1].rotation.x = -2.4;
+      }
+    }
+    return { RM, ME, bar, bubble, sayPhrase, sendPos, roster, tick, here, where, PHR };
+  }
+  // a stand-in room for playing alone: my own messages come straight back, so the same game runs
+  function soloNet() {
+    const N = { me: 0, code: "", solo: true, where: {}, send: d => setTimeout(() => N.onG?.(0, JSON.parse(JSON.stringify(d))), 20), busy: () => false, ids: () => [0], av: () => av, name: () => T("あなた", "You"), col: () => "#ff7a59", invite: () => null, onG: null, onRoster: null };
+    return N;
+  }
+
+  /* ===== 🌍 worlds to play in together: each one has its own place, music, words and a word hunt ===== */
+  const WORLD = {
+    pirate: { w: 1, icon: "🏴‍☠️", ja: "かいぞくの しま", en: "Pirate island", cats: ["sea", "food", "animal"], item: "たからばこ", sky: ["#4FC3F7", "#B3E5FC", "#FFF8E1"], fog: 0xBFE9FF },
+    space: { w: 2, icon: "🚀", ja: "うちゅう ステーション", en: "Space station", cats: ["space", "thing", "color", "num"], item: "ほし", sky: ["#0B0F2E", "#1A237E", "#311B92"], fog: 0x14184A },
+    ghost: { w: 3, icon: "👻", ja: "おばけ やしき", en: "Ghost house", cats: ["night", "animal", "color"], item: "おばけ", sky: ["#1A0F33", "#4A2C6E", "#7E57C2"], fog: 0x3A2458 },
+    dino: { w: 4, icon: "🦖", ja: "きょうりゅうの もり", en: "Dino jungle", cats: ["jungle", "animal", "food"], item: "たまご", sky: ["#7FD3FF", "#C8F0C8", "#FFF3D6"], fog: 0xCDEFD8 },
+  };
+  if (WORLD[kind]) {
+    const WD = WORLD[kind], N = X.net || soloNet(), R = 15, ROUNDS = 8;
+    ST.bounds = { r: R - .6 }; ST.speed = 6.2;
+    const wName = T(WD.ja, WD.en);
+    // sky, fog and light for this world
+    scene.background = tex(2, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, WD.sky[0]); gr.addColorStop(.55, WD.sky[1]); gr.addColorStop(1, WD.sky[2]); g.fillStyle = gr; g.fillRect(0, 0, 2, 256); });
+    scene.fog.color.set(WD.fog); scene.fog.near = 30; scene.fog.far = 90;
+    const dark = kind === "space" || kind === "ghost";
+    if (dark) { scene.traverse(o => { if (o.isHemisphereLight) o.intensity = kind === "ghost" ? .9 : 1.05; }); sun.intensity = kind === "ghost" ? .9 : 1.3; }
+
+    /* --- the place itself --- */
+    const deco = [];   // things that move a little every frame
+    if (kind === "pirate") {
+      const sea = mesh(new THREE.PlaneGeometry(260, 260), "#29B6F6", 0, -.25, 0); sea.rotation.x = -Math.PI / 2;
+      mesh(new THREE.CylinderGeometry(R + 1.5, R + 3, .5, 48), "#F4D58D", 0, -.1, 0);
+      for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2 + .2, rr = R - 1 + (i % 2) * .8, t = new THREE.Group(); t.position.set(Math.sin(an) * rr, 0, Math.cos(an) * rr); scene.add(t);
+        for (let k = 0; k < 5; k++) { const seg = mesh(rbox(.42 - k * .03, .7, .42 - k * .03, .1), "#A1887F", Math.sin(k * .5) * .15, .35 + k * .66, 0, t); seg.castShadow = true; }
+        for (let k = 0; k < 6; k++) { const lf = mesh(rbox(2.2, .12, .55, .05), k % 2 ? "#43A047" : "#66BB6A", 0, 3.4, 0, t); lf.rotation.y = k / 6 * Math.PI * 2; lf.rotation.z = -.35; lf.position.x = Math.cos(k / 6 * Math.PI * 2) * .8; lf.position.z = -Math.sin(k / 6 * Math.PI * 2) * .8; lf.castShadow = true; }
+        ST.solids.push({ x: t.position.x, z: t.position.z, r: .45 }); }
+      // the pirate ship out at sea
+      const ship = new THREE.Group(); ship.position.set(0, -.2, -R - 9); scene.add(ship);
+      mesh(rbox(10, 2.2, 3.4, .6), "#6D4C41", 0, 1, 0, ship); mesh(rbox(10.4, .4, 3.6, .1), "#FFC93C", 0, 2.2, 0, ship); mesh(rbox(3, 1.6, 3, .3), "#5D4037", -3.5, 2.8, 0, ship);
+      mesh(new THREE.CylinderGeometry(.18, .22, 8, 10), "#4E342E", 1, 6, 0, ship);
+      const sail = mesh(rbox(4.6, 4, .12, .05), "#FAFAFA", 1, 6.4, .1, ship); const flag = emojiSprite("🏴‍☠️", "#212121", 1.8); flag.position.set(1, 10.5, 0); ship.add(flag);
+      deco.push(t => { ship.position.y = -.2 + Math.sin(t * 1.3) * .25; ship.rotation.z = Math.sin(t * 1.1) * .04; sail.scale.x = 1 + Math.sin(t * 2) * .03; });
+      for (const [x, zz] of [[-7, -6], [8, 3], [-4, 8]]) { const b = mesh(rbox(1.1, .8, .8, .1), "#8D6E63", x, .4, zz); b.rotation.y = x; ST.solids.push({ x, z: zz, r: .7 }); }
+    }
+    if (kind === "space") {
+      mesh(new THREE.CylinderGeometry(R + 2, R + 3, .5, 48), "#B0BEC5", 0, -.2, 0);
+      for (let i = 0; i < 9; i++) { const an = i * 2.4, rr = 3 + (i * 1.37) % 10; const c = mesh(new THREE.RingGeometry(.5, 1.1, 24), "#90A4AE", Math.sin(an) * rr, .07, Math.cos(an) * rr); c.rotation.x = -Math.PI / 2; }
+      const stars = new THREE.BufferGeometry(), sp = []; for (let i = 0; i < 500; i++) { const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * .45, d = 120; sp.push(Math.cos(a) * Math.cos(b) * d, Math.sin(b) * d + 5, Math.sin(a) * Math.cos(b) * d); }
+      stars.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3)); scene.add(new THREE.Points(stars, new THREE.PointsMaterial({ color: "#FFFFFF", size: .6, fog: false })));
+      const earthB = mesh(new THREE.SphereGeometry(9, 32, 24), new THREE.MeshBasicMaterial({ color: "#1E88E5", fog: false }), -30, 26, -70);
+      for (let i = 0; i < 6; i++) mesh(new THREE.SphereGeometry(3 + i % 3, 16, 12), new THREE.MeshBasicMaterial({ color: "#43A047", fog: false }), Math.sin(i * 2) * 6, Math.cos(i * 1.7) * 5, 6.5, earthB);
+      const rocket = new THREE.Group(); rocket.position.set(9, 0, -8); scene.add(rocket);
+      mesh(new THREE.CylinderGeometry(1, 1, 5, 20), "#ECEFF1", 0, 3, 0, rocket); mesh(new THREE.ConeGeometry(1, 2, 20), "#E53935", 0, 6.5, 0, rocket);
+      for (let k = 0; k < 3; k++) { const f = mesh(rbox(.2, 1.4, 1.2, .05), "#E53935", Math.sin(k * 2.1) * 1, 1, Math.cos(k * 2.1) * 1, rocket); f.rotation.y = k * 2.1; }
+      const win1 = mesh(new THREE.CircleGeometry(.4, 20), "#4FC3F7", 0, 4.2, 1.01, rocket); ST.solids.push({ x: 9, z: -8, r: 1.3 });
+      const flame = mesh(new THREE.ConeGeometry(.6, 1.4, 12), new THREE.MeshBasicMaterial({ color: "#FFB300" }), 0, .2, 0, rocket); flame.rotation.x = Math.PI;
+      deco.push(t => { flame.scale.y = .8 + Math.sin(t * 20) * .3; earthB.rotation.y = t * .05; });
+      for (const [x, zz] of [[-9, 4], [6, 9], [-6, -9]]) { const d = mesh(new THREE.CylinderGeometry(1.2, 1.4, .5, 16), "#78909C", x, .25, zz); mesh(new THREE.SphereGeometry(1.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshToonMaterial({ color: "#B3E5FC", transparent: true, opacity: .6, gradientMap: K.grad }), x, .5, zz); ST.solids.push({ x, z: zz, r: 1.4 }); }
+    }
+    if (kind === "ghost") {
+      ground("#3F2D5C", 160); mesh(new THREE.CylinderGeometry(R + .5, R + .5, .15, 48), "#5B4380", 0, .02, 0);
+      const house = new THREE.Group(); house.position.set(0, 0, -R - 3); scene.add(house);
+      mesh(rbox(12, 7, 4, .3), "#4A3B6B", 0, 3.5, 0, house); const roof = mesh(new THREE.ConeGeometry(8, 4, 4), "#2E2246", 0, 9, 0, house); roof.rotation.y = Math.PI / 4;
+      mesh(rbox(3, 5, 2.4, .2), "#4A3B6B", -4, 8.5, 0, house); mesh(new THREE.ConeGeometry(2, 2.6, 4), "#2E2246", -4, 12.2, 0, house).rotation.y = Math.PI / 4;
+      const winM = new THREE.MeshBasicMaterial({ color: "#FFE082" }); for (const [x, y] of [[-3.5, 2.5], [3.5, 2.5], [-3.5, 5.2], [3.5, 5.2], [-4, 9]]) mesh(rbox(1.4, 1.4, .1, .1), winM, x, y, 2.05, house);
+      mesh(rbox(2, 3, .1, .3), "#2E2246", 0, 1.5, 2.05, house);
+      for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2 + .3, rr = R - .8; const tb = mesh(rbox(.9, 1.2, .3, .3), "#9E9E9E", Math.sin(an) * rr, .6, Math.cos(an) * rr); tb.rotation.y = an; ST.solids.push({ x: tb.position.x, z: tb.position.z, r: .5 }); }
+      for (let i = 0; i < 7; i++) { const an = i * 0.9 + 1, rr = 6 + (i % 3) * 2.5, x = Math.sin(an) * rr, zz = Math.cos(an) * rr; const pk = mesh(new THREE.SphereGeometry(.55, 16, 12), "#FF9800", x, .45, zz); pk.scale.y = .8;
+        mesh(new THREE.CylinderGeometry(.06, .08, .3, 6), "#33691E", x, .95, zz); const face = emojiSprite("🎃", "#FF9800", 1.1); face.position.set(x, 1.6, zz); scene.add(face); ST.solids.push({ x, z: zz, r: .5 });
+        if (i < 3) { const lt = new THREE.PointLight("#FFB74D", 2.5, 7, 1.5); lt.position.set(x, 1.2, zz); scene.add(lt); deco.push(t => lt.intensity = 2.2 + Math.sin(t * 9 + i) * .5); } }
+      const moon = mesh(new THREE.SphereGeometry(5, 24, 16), new THREE.MeshBasicMaterial({ color: "#FFF9C4", fog: false }), 30, 35, -80);
+    }
+    if (kind === "dino") {
+      ground("#7CC46A", 160); mesh(new THREE.CylinderGeometry(R, R, .15, 48), "#9BD67E", 0, .02, 0);
+      for (let i = 0; i < 34; i++) { const an = i / 34 * Math.PI * 2, rr = R + 1.5 + (i % 3); tree(Math.sin(an) * rr, Math.cos(an) * rr, 1.1 + (i % 4) * .25); }
+      for (const [x, zz] of [[-8, -3], [7, -6], [3, 8], [-6, 7]]) { tree(x, zz, 1.2); ST.solids.push({ x, z: zz, r: .6 }); }
+      const vol = new THREE.Group(); vol.position.set(14, 0, -32); scene.add(vol);
+      mesh(new THREE.ConeGeometry(12, 14, 24), "#795548", 0, 7, 0, vol); mesh(new THREE.CylinderGeometry(3, 3.6, 1, 20), "#FF7043", 0, 13.6, 0, vol);
+      const puffs = []; for (let i = 0; i < 6; i++) { const p = mesh(new THREE.SphereGeometry(1.6, 12, 10), new THREE.MeshBasicMaterial({ color: "#BDBDBD", transparent: true, opacity: .7 }), 0, 15, 0, vol); puffs.push(p); }
+      deco.push(t => puffs.forEach((p, i) => { const k = (t * .25 + i / 6) % 1; p.position.set(Math.sin(i * 3) * k * 3, 14 + k * 10, 0); p.scale.setScalar(.6 + k * 1.6); p.material.opacity = .75 * (1 - k); }));
+      for (let i = 0; i < 5; i++) { const b = emojiSprite("🦋", "#FFFFFF", .7); scene.add(b); deco.push(t => b.position.set(Math.sin(t * .7 + i * 2) * 9, 2 + Math.sin(t * 3 + i) * .6, Math.cos(t * .5 + i * 1.3) * 9)); }
+    }
+
+    /* --- top bar: invite, how many are here, hearts, score, round --- */
+    const invB = h("button", { class: "g-w3b", "aria-label": "invite" }, "📤");
+    if (!N.solo) row3.append(invB);
+    invB.onclick = () => { pulse(invB, false); if (wrap.querySelector(".g-w3sheet")) return;
+      const sh = h("div", { class: "g-w3sheet" }, h("div", { class: "g-h center" }, T("📤 ともだちや かぞくを よぶ", "📤 Invite friends or family")),
+        h("div", { class: "g-muted center" }, T(`へやばんごう ${N.code}。しっている ひとにだけ おくってね`, `Room ${N.code}. Only send it to people you know`)), N.invite(), X.btn(T("◀ とじる", "◀ Close"), "", () => sh.remove()));
+      wrap.append(sh); };
+    const whoEl = h("div", { class: "g-w3pill" }), rdT = h("b", {}), scEl = h("span", { class: "g-wscs" }), rdEl = h("div", { class: "g-w3pill g-wsc" }, rdT, scEl);
+    row2.append(rdEl);
+    const NC = netCore(N, WD.w, { onCount: (n) => { whoEl.textContent = `👥 ${n}`; if (n > 1) pulse(invB, false); }, onMsg: (p, d, r) => onHunt(p, d), onMine: d => onHunt(N.me, d), onRoster: () => drawScore() });
+    const { RM } = NC;
+    actB.textContent = kind === "space" ? "🚀" : "⤴"; actB.classList.add("jump");
+    const back = h("button", { class: "g-w3b", "aria-label": "plaza" }, "🎡");
+    if (!N.solo) { row3.append(back); back.onclick = () => { stop(); X.go("plaza"); }; }
+
+    /* --- the word hunt: everyone hears the same word (each in the language they learn) and races to find its picture --- */
+    const POOL = X.KW.filter(w => WD.cats.includes(w.c)), THEME = X.KW.filter(w => w.c === WD.cats[0]);
+    const H = { r: 0, s: 0, from: 99, items: [], won: -1, sc: [0, 0, 0, 0], wonT: 0, lastMsg: 0, over: false, target: null };
+    const rngOf = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const SC_KEYS = ["a", "b", "c", "d"];
+    const players = () => [N.me, ...Object.keys(RM).map(Number)].sort((a, b) => a - b);
+    const iAmHost = () => players()[0] === N.me;
+    const itemGeo = { egg: new THREE.SphereGeometry(.55, 18, 14) };
+    function makeItem(w, i, x, zz) {
+      const g = new THREE.Group(); g.position.set(x, 0, zz); scene.add(g); let body = null, lid = null;
+      if (kind === "pirate") { body = mesh(rbox(1.3, .8, .9, .12), "#8D5A3B", 0, .4, 0, g); mesh(rbox(1.34, .12, .94, .04), "#FFC93C", 0, .55, 0, g);
+        lid = new THREE.Group(); lid.position.set(0, .82, -.45); g.add(lid); mesh(rbox(1.3, .32, .9, .15), "#A1673F", 0, .1, .45, lid); mesh(rbox(.2, .3, .1, .03), "#FFC93C", 0, -.05, .92, lid); }
+      if (kind === "space") { body = mesh(new THREE.SphereGeometry(.7, 20, 16), ["#FF8A65", "#BA68C8", "#4DB6AC", "#FFD54F", "#64B5F6", "#F06292"][i % 6], 0, 1.4, 0, g);
+        const ring = mesh(new THREE.TorusGeometry(1, .08, 8, 30), "#FFFFFF", 0, 1.4, 0, g); ring.rotation.x = 1.2; }
+      if (kind === "ghost") { body = mesh(new THREE.SphereGeometry(.65, 18, 14), new THREE.MeshToonMaterial({ color: "#F5F5F5", gradientMap: K.grad, transparent: true, opacity: .92 }), 0, 1.3, 0, g); body.scale.y = 1.15;
+        for (let k = 0; k < 5; k++) { const an = k / 5 * Math.PI * 2; mesh(new THREE.ConeGeometry(.2, .45, 6), "#F5F5F5", Math.sin(an) * .45, .62, Math.cos(an) * .45, g).rotation.x = Math.PI; }
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(.9, .55), new THREE.MeshBasicMaterial({ map: ghostFace("#3B2F2A"), transparent: true, depthWrite: false })); face.position.set(0, 1.38, .66); g.add(face); }
+      if (kind === "dino") { const nest = mesh(new THREE.TorusGeometry(.75, .28, 8, 20), "#8D6E63", 0, .25, 0, g); nest.rotation.x = Math.PI / 2;
+        body = mesh(itemGeo.egg, ["#FFF8E1", "#E1F5FE", "#F1F8E9", "#FCE4EC"][i % 4], 0, .75, 0, g); body.scale.y = 1.3; for (let k = 0; k < 4; k++) mesh(new THREE.SphereGeometry(.12, 8, 6), "#81C784", Math.sin(k * 1.6) * .48, .7 + (k % 2) * .3, Math.cos(k * 1.6) * .48, g); }
+      body && (body.castShadow = true);
+      const pic = emojiSprite(w.e, "#FFB300", 1.15); pic.position.set(0, kind === "space" || kind === "ghost" ? 2.65 : 2, 0); g.add(pic);
+      return { g, w, i, base: new V3(x, 0, zz), body, lid, pic, cool: 0, gone: false, ph: i * 1.7 };
+    }
+    function clearItems() { for (const it of H.items) scene.remove(it.g); H.items = []; }
+    function buildRound(r, s) {
+      clearItems(); H.r = r; H.s = s; H.won = -1; H.over = false; const rnd = rngOf(s + 7);
+      const pick = arr => arr[Math.floor(rnd() * arr.length)];
+      const target = rnd() < .55 && THEME.length ? pick(THEME) : pick(POOL); H.target = target;
+      const opts = [target]; let guard = 0; while (opts.length < 6 && guard++ < 200) { const c = pick(POOL); if (!opts.includes(c) && c.e !== target.e && c[lang] !== target[lang]) opts.push(c); }
+      for (let k = opts.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [opts[k], opts[j]] = [opts[j], opts[k]]; }
+      const a0 = rnd() * Math.PI * 2;
+      // never inside a tree, crate, pumpkin or another picture (same on every phone: the layout comes from the round's number)
+      const clear = (x, zz) => ST.solids.every(s => s.r ? Math.hypot(x - s.x, zz - s.z) > s.r + 1.7 : !(x > s.box[0] - 1.7 && x < s.box[1] + 1.7 && zz > s.box[2] - 1.7 && zz < s.box[3] + 1.7)) && H.items.every(it => Math.hypot(x - it.base.x, zz - it.base.z) > 2.4);
+      opts.forEach((w, i) => { let x = 0, zz = 0; for (let k = 0; k < 14; k++) { const an = a0 + i / opts.length * Math.PI * 2 + (rnd() - .5) * (.5 + k * .3), rr = 5 + rnd() * 6.5; x = Math.sin(an) * rr; zz = Math.cos(an) * rr; if (clear(x, zz)) break; }
+        H.items.push(makeItem(w, i, x, zz)); });
+      rdT.textContent = `${WD.icon}${Math.min(r, ROUNDS)}/${ROUNDS}`;
+      showWord(target, T(`の ${WD.item}を さがそう！`, `: find it!`)); setTimeout(() => { if (H.r === r && !ended) say(target[lang]); }, 600);
+      if (r === 1 && !H.toldHow) { H.toldHow = true; setTimeout(() => guide(`ことばを きいて、おなじ えの ${WD.item}に さわってね。いちばん はやく みつけた ひとに ほしが つくよ`, `Listen to the word and touch the ${WD.en === "Pirate island" ? "chest" : "one"} with the same picture. The fastest finder gets a star`), 1500); }
+      setArrow(null); H.hintT = 9;
+    }
+    function hostRound(r) { const s = 1 + Math.floor(Math.random() * 99000); const d = { k: 20, r, s }; SC_KEYS.forEach((k, i) => d[k] = H.sc[i] | 0); N.send(d); }
+    function drawScore() {
+      const ps = players(); scEl.innerHTML = "";
+      for (const p of ps) scEl.append(h("span", { class: "g-wsci" + (p === N.me ? " me" : "") }, (p === N.me ? "⭐" : "🌟") + (H.sc[p] | 0)));
+    }
+    function onHunt(p, d) {
+      H.lastMsg = clock;
+      if (d.k === 20) {   // a round starts (or the host repeats it for someone who just came)
+        const r = d.r | 0, s = d.s | 0; if (r < 1) return;
+        SC_KEYS.forEach((k, i) => { if (typeof d[k] === "number") H.sc[i] = Math.max(H.sc[i] | 0, d[k] | 0); });
+        if (r === 1 && H.r >= ROUNDS) H.sc = [0, 0, 0, 0];   // a new match
+        if (r > H.r || (r === 1 && H.r >= ROUNDS) || (r === H.r && s !== H.s && p < H.from && H.won < 0)) { H.from = p; closeFinal(); buildRound(r, s); }
+        drawScore(); return;
+      }
+      if (d.k === 21) {   // someone touched the right picture: the first message in the room's order wins
+        const r = d.r | 0, i = d.i | 0, it = H.items[i];
+        if (r !== H.r || H.won >= 0 || !it || it.w !== H.target) return;
+        H.won = p; H.wonT = clock; H.sc[p] = (H.sc[p] | 0) + 1; it.gone = true; drawScore();
+        found(it, p); return;
+      }
+    }
+    function found(it, p) {
+      const mine = p === N.me, nm = mine ? T("あなた", "You") : N.name(p);
+      burst(it.g.position.x, 1.5, it.g.position.z, 46, kind === "ghost" ? ["#E1BEE7", "#FFFFFF", "#B39DDB"] : kind === "space" ? ["#FFD54F", "#FFFFFF", "#80DEEA"] : undefined); sfx("pop");
+      if (it.lid) it.lid.rotation.x = -1.6;
+      if (kind === "pirate") burst(it.g.position.x, 1, it.g.position.z, 30, ["#FFC93C", "#FFE082", "#FFFFFF"], 5);
+      big(`${mine ? "⭐" : "🌟"} ${nm}  ${it.w.e} ${it.w[lang]}!`);
+      say(it.w[lang]); learned(it.w, mine);
+      if (mine) { const bonus = X.wBonus?.(kind) || 1; earn(5 * bonus); X.sticker?.(kind, it.w); X.vib?.(40); }
+      setTimeout(() => { if (H.items.includes(it)) it.g.visible = false; }, 1100);
+      if (H.r >= ROUNDS) setTimeout(final, 1700);
+    }
+    let finSh = null;
+    function closeFinal() { finSh?.remove(); finSh = null; P.lock = false; }
+    function final() {
+      if (finSh || ended) return; const ps = players(), best = Math.max(...ps.map(p => H.sc[p] | 0)), myS = H.sc[N.me] | 0;
+      const rank = 1 + ps.filter(p => (H.sc[p] | 0) > myS).length, stars = N.solo ? (myS >= 7 ? 3 : myS >= 5 ? 2 : 1) : rank === 1 ? 3 : rank === 2 ? 2 : 1;
+      z.wmedal = z.wmedal || {}; const was = z.wmedal[kind] || 0; if (stars > was) z.wmedal[kind] = stars;
+      earn((N.solo ? 10 : rank === 1 ? 30 : 15) * (X.wBonus?.(kind) || 1)); X.daily?.(kind); X.save(); X.beep("up"); X.music?.("win");
+      for (let k = 0; k < 4; k++) setTimeout(() => burst(P.p.x + (Math.random() - .5) * 4, 2, P.p.z + (Math.random() - .5) * 4, 40), k * 250);
+      P.lock = true;
+      finSh = h("div", { class: "g-w3sheet" }, h("div", { class: "g-h center" }, `${WD.icon} ${wName}`),
+        h("div", { class: "g-wpod" }, ...ps.sort((a, b) => (H.sc[b] | 0) - (H.sc[a] | 0)).map((p, i) => h("div", { class: "g-wpodr" + (p === N.me ? " me" : "") }, h("b", {}, ["🥇", "🥈", "🥉", "🎖"][i] || "🎖"), h("span", {}, p === N.me ? T("あなた", "You") : N.name(p)), h("b", {}, "⭐" + (H.sc[p] | 0))))),
+        h("div", { class: "g-big center g-medal" }, ["🥉", "🥈", "🥇"][stars - 1]), stars > was && was ? h("div", { class: "g-muted center" }, T("きろく こうしん！", "New best!")) : null,
+        h("div", { class: "g-big coin center" }, `+${coinsGot} 🪙`), X.luckyBox(),
+        X.btn(T("🔁 もういっかい", "🔁 Play again"), "main big", () => { closeFinal(); X.music?.(kind); if (iAmHost()) { H.sc = [0, 0, 0, 0]; hostRound(1); } }),
+        N.solo ? X.btn(T("🌍 ほかの せかいへ", "🌍 Other worlds"), "", () => { stop(); X.worlds?.(); }) : X.btn(T("🎡 ひろばに もどる", "🎡 Back to the plaza"), "", () => { stop(); X.go("plaza"); }));
+      wrap.append(finSh); H.over = true; H.overT = clock;
+    }
+
+    /* --- hazards (each player sees their own) and hearts --- */
+    let napT = 0;
+    ST.onOut = () => { if (napT > 0) return; napT = 3; P.lock = true; big(T("😵 ひとやすみ…", "😵 Short rest…")); setTimeout(() => { if (!alive) return; pow = POW; drawPow(); P.lock = !!finSh; napT = 0; P.hurt = 2; big(T("✨ ふっかつ！", "✨ Back again!")); }, 2600); };
+    const HZ = [];
+    if (kind === "pirate") for (let i = 0; i < 3; i++) { const c = new THREE.Group(); scene.add(c); mesh(rbox(.9, .45, .7, .2), "#E53935", 0, .3, 0, c); for (const sx of [-1, 1]) { mesh(rbox(.35, .25, .3, .1), "#EF5350", sx * .65, .45, .25, c); mesh(new THREE.SphereGeometry(.09, 8, 6), "#212121", sx * .18, .62, .3, c); }
+      HZ.push({ g: c, t: i * 2.1, upd(dt, t, hz) { const an = t * .35 + i * 2.1, rr = 6 + i * 2.6; c.position.set(Math.sin(an) * rr + Math.sin(t * 4 + i) * .6, 0, Math.cos(an) * rr); c.rotation.y = an; }, hit: T("いたっ！ カニに はさまれた", "Ouch! A crab pinched you"), r: .9 }); }
+    if (kind === "dino") { const d = new THREE.Group(); scene.add(d); const bodyC = "#66BB6A";
+      mesh(rbox(2.6, 1.8, 1.6, .5), bodyC, 0, 2.2, 0, d).castShadow = true; mesh(rbox(1, 1.6, 1, .35), bodyC, 0, 3.3, 1, d); const hd = mesh(rbox(1.3, 1, 1.6, .35), bodyC, 0, 4.2, 1.5, d);
+      mesh(new THREE.SphereGeometry(.14, 8, 6), "#212121", .4, 4.45, 2.2, d); mesh(new THREE.SphereGeometry(.14, 8, 6), "#212121", -.4, 4.45, 2.2, d);
+      const tail = mesh(rbox(.8, .8, 2.4, .3), bodyC, 0, 1.9, -1.8, d); for (let k = 0; k < 5; k++) mesh(new THREE.ConeGeometry(.22, .5, 4), "#FFB74D", 0, 3.2 - k * .1, .5 - k * .6, d);
+      const lg = [-1, 1].map(sx => { const l = mesh(rbox(.7, 1.4, .8, .25), "#4CAF50", sx * .8, .7, 0, d); return l; });
+      HZ.push({ g: d, upd(dt, t) { const an = t * .22, rr = 7; d.position.set(Math.sin(an) * rr, 0, Math.cos(an * 1.3) * rr * .8); d.rotation.y = an + Math.PI / 2 + Math.sin(t) * .2; lg[0].position.y = .7 + Math.max(0, Math.sin(t * 5)) * .3; lg[1].position.y = .7 + Math.max(0, -Math.sin(t * 5)) * .3; tail.rotation.y = Math.sin(t * 3) * .3; hd.rotation.x = Math.sin(t * 2) * .1; },
+        hit: T("ドシン！ きょうりゅうに ぶつかった", "Bump! The dinosaur ran into you"), r: 2, push: 5 }); }
+    const MET = [];
+    if (kind === "space") HZ.push({ upd(dt, t, hz) { hz.k = (hz.k || 2.5) - dt; if (hz.k > 0) return; hz.k = 2.2 + Math.random() * 1.5;
+      const x = P.p.x + (Math.random() - .5) * 5, zz = P.p.z + (Math.random() - .5) * 5, ring = mesh(new THREE.RingGeometry(.6, .9, 24), new THREE.MeshBasicMaterial({ color: "#FF5252", transparent: true, opacity: .8 }), x, .08, zz); ring.rotation.x = -Math.PI / 2;
+      const m = mesh(new THREE.DodecahedronGeometry(.5), "#FF7043", x + 3, 14, zz - 3); MET.push({ m, ring, x, zz, t: 0 }); } });
+    if (kind === "ghost") { const bat = emojiSprite("🦇", "#7E57C2", 1.3); scene.add(bat); bat.visible = false;
+      HZ.push({ upd(dt, t, hz) { hz.k = (hz.k ?? 5) - dt; if (hz.k > 0) { bat.visible = false; return; }
+        if (!hz.dive) { hz.dive = { from: new V3(P.p.x + 10, 6, P.p.z - 10), to: new V3(P.p.x, 1.2, P.p.z), t: 0 }; sfx("whoosh"); X.toast(T("🦇 こうもりが くるよ！ ジャンプで よけよう", "🦇 A bat! Jump to dodge")); }
+        const dv = hz.dive; dv.t += dt / 1.6; bat.visible = true; bat.position.lerpVectors(dv.from, dv.to, Math.min(1, dv.t)); bat.position.y += Math.sin(dv.t * Math.PI) * 2;
+        if (dv.t >= 1 && !dv.hit) { dv.hit = true; if (Math.hypot(P.p.x - dv.to.x, P.p.z - dv.to.z) < 1.4 && (P.p.y || 0) < .6) hurt(T("きゃっ！ こうもりに ぶつかった", "Eek! The bat got you")); }
+        if (dv.t >= 1.5) { hz.dive = null; hz.k = 5 + Math.random() * 4; } } }); }
+
+    /* --- jumping (space: you float for a long time) --- */
+    P.p.y = 0; let vy = 0; const GRAV = kind === "space" ? 7 : 24, JV = kind === "space" ? 7 : 9;
+    P.p.set((Math.random() - .5) * 4, 0, 3);
+    const start = () => {
+      NC.roster(); setTimeout(() => NC.sendPos(true), 150); drawScore();
+      setTimeout(() => { if (!alive) return; if (H.r === 0 && iAmHost()) hostRound(1); }, N.solo ? 900 : 2600);
+      setTimeout(() => guide(`${WD.ja}へ ようこそ！ ひだりの まるで あるいて、みぎの ボタンで ジャンプ。きこえた ことばの えを さがしてね`, `Welcome to ${WD.en}! Walk with the circle on the left and jump with the button on the right. Find the picture of the word you hear`), 400);
+      stickHint(true);
+    };
+    DBG.clock = () => clock; DBG.H = H; DBG.items = () => H.items.map(it => ({ x: it.g.position.x, z: it.g.position.z, e: it.w.e, ok: it.w === H.target, gone: it.gone })); DBG.RM = RM; DBG.N = N; DBG.hostRound = hostRound;
+
+    update = (dt, t) => {
+      NC.tick(dt, t); deco.forEach(f => f(t));
+      // jump
+      if (input.act) { input.act = false; if ((P.p.y || 0) <= .001 && !P.lock) { vy = JV; sfx("boost"); } }
+      if (P.p.y > 0 || vy > 0) { vy -= GRAV * dt; P.p.y = Math.max(0, P.p.y + vy * dt); if (P.p.y === 0) vy = 0; }
+      // items: bob, flee (ghosts), touch
+      for (const it of H.items) {
+        if (!it.g.visible) continue; it.cool -= dt;
+        if (kind === "space") { it.g.position.y = Math.sin(t * 1.6 + it.ph) * .35; it.body.rotation.y += dt; }
+        if (kind === "ghost" && !it.gone) { const dx = it.g.position.x - P.p.x, dz = it.g.position.z - P.p.z, d = Math.hypot(dx, dz);
+          if (d < 3.2 && d > .01) { it.g.position.x += dx / d * dt * 1.6; it.g.position.z += dz / d * dt * 1.6; } else { it.g.position.x += (it.base.x - it.g.position.x) * dt * .3; it.g.position.z += (it.base.z - it.g.position.z) * dt * .3; }
+          const rr = Math.hypot(it.g.position.x, it.g.position.z); if (rr > R - 1.5) { it.g.position.x *= (R - 1.5) / rr; it.g.position.z *= (R - 1.5) / rr; }
+          it.g.position.y = .2 + Math.sin(t * 2 + it.ph) * .25; it.g.rotation.y = Math.atan2(P.p.x - it.g.position.x, P.p.z - it.g.position.z); }
+        if (kind === "dino" && !it.gone) it.body.rotation.z = Math.sin(t * 6 + it.ph) * .08;
+        it.pic.position.y = (kind === "space" || kind === "ghost" ? 2.65 : 2) + Math.sin(t * 3 + it.ph) * .12;
+        if (it.gone || H.won >= 0 || P.lock || it.cool > 0) continue;
+        const d = Math.hypot(it.g.position.x - P.p.x, it.g.position.z - P.p.z);
+        if (d < (kind === "ghost" ? 1.2 : 1.35)) {
+          if (it.w === H.target) { it.cool = 1.5; it.g.scale.setScalar(1.2); setTimeout(() => it.g.scale.setScalar(1), 200); N.send({ k: 21, r: H.r, i: it.i }); }
+          else { it.cool = 1.6; say(it.w[lang]); X.beep("ng"); hurt(T(`それは「${it.w[lang]}」！ よく きいてね`, `That's "${it.w[lang]}"! Listen again`)); setTimeout(() => { if (H.target && H.won < 0) say(H.target[lang], true); }, 1200);
+            const dx = P.p.x - it.g.position.x, dz = P.p.z - it.g.position.z, dd = Math.hypot(dx, dz) || 1; P.p.x += dx / dd * .8; P.p.z += dz / dd * .8; }
+        }
+      }
+      // hint: after a while the right one shines, then the arrow shows it
+      if (H.won < 0 && H.target && !P.lock) { H.hintT -= dt; const it = H.items.find(x => x.w === H.target);
+        if (H.hintT < 0 && it && !arwAt) { setArrow(it.g.position, kind === "space" || kind === "ghost" ? 4 : 3.4); say(H.target[lang], true); } }
+      else if (arwAt) setArrow(null);
+      // hazards
+      for (const hz of HZ) { hz.upd(dt, t, hz); if (hz.g && hz.r && (P.p.y || 0) < .5 && !P.lock) { const d = Math.hypot(hz.g.position.x - P.p.x, hz.g.position.z - P.p.z);
+        if (d < hz.r) { if (hurt(hz.hit)) { const k = (hz.push || 2.2) / (d || 1); P.p.x += (P.p.x - hz.g.position.x) * k * .5; P.p.z += (P.p.z - hz.g.position.z) * k * .5; if (kind === "dino") sfx("boss"); } } } }
+      for (let i = MET.length - 1; i >= 0; i--) { const m = MET[i]; m.t += dt / 1.2; const k = Math.min(1, m.t); m.m.position.set(m.x + 3 * (1 - k), 14 * (1 - k) + .3, m.zz - 3 * (1 - k)); m.m.rotation.x += dt * 5; m.ring.scale.setScalar(1.3 - k * .5);
+        if (k >= 1) { scene.remove(m.m); scene.remove(m.ring); MET.splice(i, 1); burst(m.x, .4, m.zz, 18, ["#FF7043", "#FFB74D", "#BDBDBD"], 4); sfx("bump");
+          if (Math.hypot(P.p.x - m.x, P.p.z - m.zz) < 1.3 && (P.p.y || 0) < .6) hurt(T("いんせきが おちてきた！ あかい まるから にげよう", "A meteor! Run from the red circle")); } }
+      // the host moves the game on; if the host left, the next player does it
+      if (H.won >= 0 && !H.over && H.r < ROUNDS && clock - H.wonT > 2.4 && clock - (H.nextAsk || -9) > 3) {
+        const ps = players(), late = clock - H.wonT > 6; if (iAmHost() || (late && ps[1] === N.me)) { H.nextAsk = clock; hostRound(H.r + 1); } }
+      if (H.r === 0 && clock > (N.solo ? 2 : 6) && clock - (H.nextAsk || -9) > 4 && iAmHost()) { H.nextAsk = clock; hostRound(1); }
+      if (H.over && clock - H.overT > 10 && iAmHost() && clock - (H.nextAsk || -9) > 4) { H.nextAsk = clock; H.sc = [0, 0, 0, 0]; hostRound(1); }
+      if (!N.solo && iAmHost() && H.r > 0 && clock - (H.beat || 0) > 3) { H.beat = clock; const d = { k: 20, r: H.r, s: H.s }; SC_KEYS.forEach((k, i) => d[k] = H.sc[i] | 0); N.send(d); }
+    };
+    start();
+  }
+  if (kind === "plaza") {
+    const N = X.net, R = 17; ST.bounds = { r: R - .5 }; ST.speed = 6;
+    ground("#8BD66E", 120);
+    mesh(new THREE.CylinderGeometry(R, R, .2, 56), "#B7E59A", 0, .02, 0);
+    { const rg = mesh(new THREE.RingGeometry(5.5, 7, 48), "#EADBB8", 0, .13, 0); rg.rotation.x = -Math.PI / 2; }
+    for (let i = 0; i < 30; i++) { const an = i / 30 * Math.PI * 2; tree(Math.sin(an) * (R + 2.5), Math.cos(an) * (R + 2.5), .9 + (i % 3) * .2); }
+    for (let i = 0; i < 48; i++) { const an = i / 48 * Math.PI * 2; mesh(rbox(.3, .9, .3, .06), i % 2 ? "#FFFFFF" : "#64B5F6", Math.sin(an) * R, .45, Math.cos(an) * R); }
+    // the fountain in the middle: answer its word quiz to fill your water balloons
+    mesh(new THREE.CylinderGeometry(2.4, 2.6, .6, 32), "#B0BEC5", 0, .3, 0); const wtr = mesh(new THREE.CylinderGeometry(2.2, 2.2, .1, 32), "#4FC3F7", 0, .62, 0);
+    mesh(new THREE.CylinderGeometry(.18, .3, 1.8, 10), "#E0E0E0", 0, 1.2, 0);
+    const jet = mesh(new THREE.SphereGeometry(.5, 14, 10), new THREE.MeshBasicMaterial({ color: "#B3E5FC", transparent: true, opacity: .8 }), 0, 2.3, 0);
+    ST.solids.push({ x: 0, z: 0, r: 2.7 });
+    const fSign = emojiSprite("💧", "#29B6F6", 1.3); fSign.position.set(0, 3.5, 0); scene.add(fSign);
+    for (const [x, zz, ry] of [[-9, 5, .6], [9, 5, -.6], [-9.5, -5, 2.4], [9.5, -5, -2.4]]) { const b = new THREE.Group(); b.position.set(x, 0, zz); b.rotation.y = ry; scene.add(b);
+      mesh(rbox(2.4, .2, .7, .06), "#A1887F", 0, .55, 0, b); mesh(rbox(2.4, .6, .15, .06), "#A1887F", 0, .95, -.3, b); for (const sx of [-1, 1]) mesh(rbox(.15, .5, .6, .04), "#6D4C41", sx, .25, 0, b);
+      ST.solids.push({ x, z: zz, r: 1.1 }); }
+    // the food stand: order in the language you are learning, then eat together
+    const SX = 0, SZ = -11.5, stall = new THREE.Group(); stall.position.set(SX, 0, SZ); scene.add(stall);
+    mesh(rbox(4, 1.1, 1.3, .12), "#FFFFFF", 0, .55, 0, stall); mesh(rbox(4.2, .2, 1.5, .06), "#FF8A65", 0, 1.15, 0, stall);
+    for (const sx of [-1, 1]) mesh(new THREE.CylinderGeometry(.08, .08, 1.8, 8), "#BDBDBD", sx * 1.9, 2, .5, stall);
+    for (let i = 0; i < 6; i++) mesh(rbox(.72, .15, 1.6, .04), i % 2 ? "#FFFFFF" : "#EF5350", -1.8 + i * .72, 2.95, .2, stall);
+    const cook = npc("bear"); cook.root.position.set(SX, 0, SZ - 1.1);
+    const stSign = labelSprite(T("🍔 たべもの やさん", "🍔 Food stand"), "#FF7043", 3.6); stSign.position.set(SX, 3.7, SZ); scene.add(stSign);
+    ST.solids.push({ box: [SX - 2.1, SX + 2.1, SZ - 1.8, SZ + .7] });
+    const FOOD = X.KW.filter(w => w.c === "food" && w.e !== "💧");
+    P.p.set((Math.random() - .5) * 6, 0, 6); P.face = Math.PI;
+
+    /* top bar: invite, balloons, who is here */
+    const invB = h("button", { class: "g-w3b", "aria-label": "invite" }, "📤");
+    row3.append(invB);
+    invB.onclick = () => { pulse(invB, false); if (wrap.querySelector(".g-w3sheet")) return;
+      const sh = h("div", { class: "g-w3sheet" }, h("div", { class: "g-h center" }, T("📤 ともだちや かぞくを よぶ", "📤 Invite friends or family")),
+        h("div", { class: "g-muted center" }, T(`へやばんごう ${N.code}。しっている ひとにだけ おくってね`, `Room ${N.code}. Only send it to people you know`)), N.invite(), X.btn(T("◀ とじる", "◀ Close"), "", () => sh.remove()));
+      wrap.append(sh); };
+    const MAXB = 5; let balls = 3;
+    const ballEl = h("div", { class: "g-w3pill" }), whoEl = h("div", { class: "g-w3pill" });
+    const drawBalls = () => { ballEl.textContent = `🎈 ${balls}/${MAXB}`; ballEl.classList.toggle("g-hintp", balls === 0); };
+    row2.append(ballEl, whoEl); drawBalls();
+    actB.textContent = "💦"; actB.classList.add("water");
+
+    const NC = netCore(N, 0, { onCount: (n, all) => { whoEl.textContent = `👥 ${n}`; if (all > 1) pulse(invB, false); drawPortals(); }, onMsg: (p, d, r) => plazaMsg(p, d, r), onAway: () => drawPortals(), onRoster: () => drawPortals() });
+    const { RM, ME, bar, bubble, sendPos } = NC;
+
+    /* water balloons */
+    const BAL = [], bGeo = new THREE.SphereGeometry(.28, 14, 10), BCOL = ["#4FC3F7", "#F06292", "#FFD54F", "#81C784"];
+    let lastHit = -1, outNow = false, emptyTold = false;
+    function launch(from, to, col, mine) { const m = mesh(bGeo, col, from.x, 1.6, from.z); const d = Math.hypot(to.x - from.x, to.z - from.z);
+      BAL.push({ m, from: new V3(from.x, 1.6, from.z), to: new V3(to.x, .2, to.z), t: 0, dur: .35 + d * .05, mine }); sfx("whoosh"); }
+    function throwBall(tgt) {
+      if (outNow || P.lock) return;
+      if (balls <= 0) { sfx("bump"); X.toast(T("みずが ないよ！ 💧ふんすいで ことばクイズに こたえよう", "No water! Answer the word quiz at the 💧 fountain")); setArrow(new V3(0, 0, 0), 4.6);
+        if (!emptyTold) { emptyTold = true; guide("みずが なくなったよ。まんなかの ふんすいに いって、ことばクイズに こたえよう", "Out of water. Go to the fountain in the middle and answer the word quiz"); } return; }
+      if (!tgt) { let bd = 12; for (const r of Object.values(RM)) { if (!r.seen) continue; const d = Math.hypot(r.cur.x - P.p.x, r.cur.z - P.p.z), an = Math.atan2(r.cur.x - P.p.x, r.cur.z - P.p.z);
+        let da = an - P.face; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 1 && d < bd) { bd = d; tgt = r; } } }
+      if (tgt) P.face = Math.atan2(tgt.cur.x - P.p.x, tgt.cur.z - P.p.z);
+      const dist = tgt ? Math.min(11, Math.hypot(tgt.cur.x - P.p.x, tgt.cur.z - P.p.z) + .4) : 8, to = new V3(P.p.x + Math.sin(P.face) * dist, 0, P.p.z + Math.cos(P.face) * dist);
+      balls--; drawBalls(); ST.throwT = .3; launch(P.p, to, BCOL[N.me % 4], true);
+      N.send({ k: 15, x: Math.round(to.x * 100), z: Math.round(to.z * 100) });
+    }
+    const splash = (x, zz) => { burst(x, 1.4, zz, 30, ["#29B6F6", "#E1F5FE", "#FFFFFF", "#81D4FA"], 5); sfx("pop"); };
+    ST.onOut = () => {
+      if (outNow) return; outNow = true; P.lock = true; P.v.set(0, 0, 0); splash(P.p.x, P.p.z); big(T("💦 びしょぬれ！", "💦 Soaked!"));
+      N.send({ k: 13, b: lastHit }); X.vib?.(120);
+      setTimeout(() => { if (!alive) return; P.p.set((Math.random() - .5) * 6, 0, 5); P.face = Math.PI; pow = POW; drawPow(); balls = Math.max(balls, 3); drawBalls(); outNow = false; P.lock = false; P.hurt = 2; big(T("✨ ふっかつ！", "✨ Back again!")); sendPos(true); }, 1600);
+    };
+
+    /* the fountain quiz and the food stand */
+    let atF = false, atS = false;
+    function quizSheet() {
+      P.lock = true; P.v.set(0, 0, 0); setArrow(null);
+      const cand = pool(null, 8), w = cand[Math.floor(Math.random() * cand.length)], opts = shuffle([w, ...others(w, 2)]); let miss = 0;
+      const sayB = h("button", { class: "g-w3b" }, "🔊"); sayB.onclick = () => say(w[lang], miss > 0);
+      const pics = h("div", { class: "g-pics" }, ...opts.map(o => { const b = h("button", { class: "g-pic", "data-ok": o === w ? "1" : "" }, o.e);
+        b.onclick = () => { if (o === w) { balls = MAXB; drawBalls(); learned(w, !miss); earn(miss ? 2 : 4); say(w[lang]); sfx("pop"); big(`${w.e} ${w[lang]}!  🎈×${MAXB}`); sh.remove(); P.lock = false; }
+          else { miss++; b.classList.add("ng"); b.disabled = true; X.beep("ng"); setTimeout(() => say(w[lang], true), 250); pics.querySelector('[data-ok="1"]')?.classList.add("g-hintp"); } }; return b; }));
+      const sh = h("div", { class: "g-w3sheet g-plquiz" }, h("div", { class: "g-h center" }, T("💧 ことばクイズ！ あたると みずふうせんが たまるよ", "💧 Word quiz! Get it right to fill your balloons")),
+        h("div", { class: "g-row center" }, sayB, h("b", { class: "g-kword" }, w[lang])), h("div", { class: "g-muted center" }, X.reading(w, lang) || ""), pics,
+        X.btn(T("◀ あとで", "◀ Later"), "", () => { sh.remove(); P.lock = false; }));
+      wrap.append(sh); setTimeout(() => say(w[lang]), 300); DBG.quiz = { w, sh };
+    }
+    function foodSheet() {
+      P.lock = true; P.v.set(0, 0, 0);
+      const opts = shuffle(FOOD).slice(0, 4);
+      say(ph("what")); showLine("what", null, "🐻");
+      const sh = h("div", { class: "g-w3sheet" }, h("div", { class: "g-h center" }, T("🐻「なにに しますか？」 たべたい ものを えらんでね", "🐻 \"What would you like?\" Pick something to eat")),
+        h("div", { class: "g-pics four" }, ...opts.map(w => { const b = h("button", { class: "g-pic lbl" }, w.e, h("span", { class: "lb" }, w[lang]));
+          b.onclick = () => { const txt = showLine("please", w); say(txt); bubble(me.root, txt); learned(w, true); earn(2);
+            if (ME.food) me.root.remove(ME.food); ME.food = emojiSprite(w.e, "#FF7043", .8); ME.food.position.set(.45, 1.15, .4); me.root.add(ME.food);
+            N.send({ k: 14, w: X.KW.indexOf(w) }); sh.remove(); P.lock = false;
+            setTimeout(() => { if (!ended && ME.food) { tipOnly(T("😋 ボタンで「おいしい！」って いって たべよう", "Press 😋 to say \"Yummy!\" and eat")); pulse(bar.children[4], true); setTimeout(() => pulse(bar.children[4], false), 4000); } }, 1800); }; return b; })),
+        X.btn(T("◀ あとで", "◀ Later"), "", () => { sh.remove(); P.lock = false; }));
+      wrap.append(sh); DBG.food = { sh, opts };
+    }
+
+    /* gates to the worlds (they show who is inside and today's bonus), a trampoline, the sticker book */
+    const PORT = [["pirate", -14, -3], ["space", 14, -3], ["ghost", -10, -11.6], ["dino", 10, -11.6]].map(([id, x, zz]) => {
+      const W = WORLD[id], g = new THREE.Group(), ry = Math.atan2(-x, -zz); g.position.set(x, 0, zz); g.rotation.y = ry; scene.add(g);
+      const col = { pirate: "#FF7043", space: "#5C6BC0", ghost: "#8E24AA", dino: "#43A047" }[id];
+      for (const sx of [-1, 1]) { mesh(rbox(.5, 3.2, .5, .12), col, sx * 1.5, 1.6, 0, g).castShadow = true; ST.solids.push({ x: x + sx * 1.5 * Math.cos(ry), z: zz - sx * 1.5 * Math.sin(ry), r: .35 }); }
+      mesh(rbox(3.6, .55, .6, .2), col, 0, 3.3, 0, g);
+      const disk = mesh(new THREE.CircleGeometry(1.3, 28), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55 }), 0, .07, 0, g); disk.rotation.x = -Math.PI / 2;
+      const sw = mesh(new THREE.PlaneGeometry(2.5, 3), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false }), 0, 1.5, 0, g);
+      const ic = emojiSprite(W.icon, col, 1.6); ic.position.set(0, 4.6, 0); g.add(ic);
+      const lb = labelSprite(T(W.ja, W.en), col, 3.8); lb.position.set(0, 5.75, 0); g.add(lb);
+      return { id, g, x, zz, col, sw, ic, cnt: null, key: null, bonus: (X.wBonus?.(id) || 1) > 1 };
+    });
+    function drawPortals() {
+      for (const pt of PORT) {
+        const n = Object.entries(NC.where).filter(([p, w]) => +p !== N.me && N.ids().includes(+p) && w === WORLD[pt.id].w).length, key = n + (pt.bonus ? "b" : "");
+        if (pt.key === key) continue; pt.key = key; if (pt.cnt) pt.g.remove(pt.cnt); pt.cnt = null;
+        const txt = [n ? `👥${n}` : "", pt.bonus ? T("✨コイン2ばい", "✨2x coins") : ""].filter(Boolean).join(" ");
+        if (txt) { pt.cnt = labelSprite(txt, n ? "#E53935" : "#FFB300", 3.4); pt.cnt.position.set(0, 6.85, 0); pt.g.add(pt.cnt); }
+      }
+    }
+    const tramp = new THREE.Group(); tramp.position.set(6.5, 0, 9); scene.add(tramp);
+    mesh(new THREE.CylinderGeometry(1.5, 1.5, .35, 28), "#29B6F6", 0, .35, 0, tramp); const mat = mesh(new THREE.CylinderGeometry(1.25, 1.25, .38, 28), "#263238", 0, .36, 0, tramp);
+    for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2; mesh(rbox(.14, .35, .14, .04), "#90A4AE", Math.sin(an) * 1.35, .17, Math.cos(an) * 1.35, tramp); }
+    const tSign = emojiSprite("🤸", "#29B6F6", 1); tSign.position.set(0, 2.4, 0); tramp.add(tSign);
+    const stkB = h("button", { class: "g-w3b", "aria-label": "stickers" }, "📒"); stkB.onclick = e => { e.stopPropagation(); X.stickers?.(); };
+    row3.append(stkB);
+    let pvy = 0, going = false;
+    function plazaExtra(dt, t) {
+      for (const pt of PORT) { pt.sw.material.opacity = .22 + Math.sin(t * 3 + pt.x) * .1; pt.ic.position.y = 4.6 + Math.sin(t * 2 + pt.x) * .15;
+        if (!going && !P.lock && !outNow && !wrap.querySelector(".g-w3sheet") && Math.hypot(P.p.x - pt.x, P.p.z - pt.zz) < 1.2) {
+          going = true; P.lock = true; sfx("whoosh"); big(`🌀 ${WORLD[pt.id].icon} ${T(WORLD[pt.id].ja, WORLD[pt.id].en)}`); fade.classList.add("on");
+          setTimeout(() => { stop(); X.go(pt.id); }, 650); } }
+      // the trampoline: step on it and fly
+      const dT = Math.hypot(P.p.x - 6.5, P.p.z - 9);
+      if (dT < 1.3 && (P.p.y || 0) <= .001 && pvy <= 0) { pvy = 12; sfx("boost"); mat.scale.y = .4; setTimeout(() => mat.scale.y = 1, 150); }
+      if ((P.p.y || 0) > 0 || pvy > 0) { pvy -= 24 * dt; P.p.y = Math.max(0, (P.p.y || 0) + pvy * dt); if (P.p.y === 0) pvy = 0; }
+      if (!told && clock > 7 && !P.lock) { told = true; if (!z.toldPortal) { z.toldPortal = 1; X.save(); guide("ひろばの まわりに ある ゲートに はいると、ぼうけんの せかいに いけるよ。かいぞく、うちゅう、おばけ、きょうりゅう！", "Walk into a gate around the plaza to visit an adventure world: pirates, space, ghosts and dinosaurs!"); setArrow(new V3(PORT[0].x, 0, PORT[0].zz), 7.5); setTimeout(() => setArrow(null), 6000); } }
+    }
+    let told = false;
+    DBG.PORT = PORT;
+    /* messages from the room */
+    function plazaMsg(p, d, r) {
+      if (d.k === 15) { if (!r.seen) return; r.throwT = .3; launch(r.cur, { x: (d.x | 0) / 100, z: (d.z | 0) / 100 }, BCOL[p % 4], false); return; }
+      if (d.k === 12) { const t = d.t | 0;
+        if (t === N.me) { lastHit = p; splash(P.p.x, P.p.z); hurt(T(`ばしゃっ！ ${N.name(p)} の みずふうせん`, `Splash! ${N.name(p)}'s balloon`)); }
+        else if (RM[t]?.seen) splash(RM[t].cur.x, RM[t].cur.z); return; }
+      if (d.k === 13) { splash(r.cur.x, r.cur.z); burst(r.cur.x, 2, r.cur.z, 24); if ((d.b | 0) === N.me) { earn(5); big(T("⭐ やったね！ +5", "⭐ Got them! +5")); } else big(`💦 ${N.name(p)}`); return; }
+      if (d.k === 14) { const w = X.KW[d.w | 0]; if (!w || w.c !== "food") return; if (r.food) r.a.root.remove(r.food); r.food = emojiSprite(w.e, "#FF7043", .8); r.food.position.set(.45, 1.15, .4); r.a.root.add(r.food);
+        const txt = showLine("please", w, N.name(p)); bubble(r.a.root, txt); say(txt); return; }
+    }
+    NC.roster();
+    setTimeout(() => sendPos(true), 200);
+    stickHint(true); pulse(actB, true);
+    tipOnly(T("😊 ボタンで あいさつ、💦で みずふうせん！", "Say hi with 😊, throw balloons with 💦!"));
+    setTimeout(() => guide("ひろばに きたよ！ ひだりの まるで あるいてね。みぎの ボタンで あいさつ、ひかっている ボタンで みずふうせんを なげるよ。まんなかの ふんすいで ことばクイズに こたえると、みずが たまるよ",
+      "Welcome to the plaza! Walk with the circle on the left. Say hello with the buttons on the right, and throw water balloons with the shining button. Answer the word quiz at the fountain to get more water"), 500);
+    setTimeout(() => { if (!ended && alive && !Object.keys(RM).length) { tipOnly(T("📤で ともだちや かぞくを よぼう！", "Invite friends or family with 📤")); pulse(invB, true); } }, 9000);
+    DBG.RM = RM; DBG.balls = () => balls; DBG.throwAt = p => throwBall(RM[p]); DBG.ME = ME; DBG.outNow = () => outNow; DBG.foodSheet = foodSheet; DBG.quizSheet = quizSheet;
+
+    update = (dt, t) => {
+      wtr.position.y = .62 + Math.sin(t * 3) * .03; jet.scale.setScalar(1 + Math.sin(t * 7) * .12);
+      NC.tick(dt, t); ST.throwT = Math.max(0, (ST.throwT || 0) - dt); plazaExtra(dt, t);
+      const tg = tapHit(Object.values(RM).filter(r => r.seen).map(r => r.a.root));
+      if (tg) { let o = tg; while (o && o.parent && o.parent !== scene) o = o.parent; const r = Object.values(RM).find(x => x.a.root === o); if (r) throwBall(r); }
+      if (input.act) { input.act = false; throwBall(null); }
+      // the fountain and the stand open when you walk up to them
+      const dF = Math.hypot(P.p.x, P.p.z), dS = Math.hypot(P.p.x - SX, P.p.z - (SZ + 1.4));
+      if (dF < 3.5 && !atF && !P.lock && !wrap.querySelector(".g-w3sheet")) { atF = true; if (balls < MAXB) quizSheet(); else X.toast(T("🎈 みずふうせんは まんたん！", "🎈 Your balloons are full!")); }
+      if (dF > 4.2) atF = false;
+      if (dS < 1.6 && !atS && !P.lock && !wrap.querySelector(".g-w3sheet")) { atS = true; foodSheet(); }
+      if (dS > 2.6) atS = false;
+      if (arwAt && dF < 4) setArrow(null);
+      cook.root.rotation.y = Math.atan2(P.p.x - SX, P.p.z - (SZ - 1.1)) * .5; animate(cook, 0, dt, t);
+      for (let i = BAL.length - 1; i >= 0; i--) { const b = BAL[i]; b.t += dt / b.dur; const k = Math.min(1, b.t);
+        b.m.position.lerpVectors(b.from, b.to, k); b.m.position.y = b.from.y * (1 - k) + b.to.y * k + Math.sin(k * Math.PI) * 2;
+        let done = k >= 1;
+        if (b.mine && !done) for (const r of Object.values(RM)) if (r.seen && Math.hypot(b.m.position.x - r.cur.x, b.m.position.z - r.cur.z) < .9 && b.m.position.y < 2.4) {
+          done = true; splash(r.cur.x, r.cur.z); N.send({ k: 12, t: r.p }); earn(1); break; }
+        if (done) { scene.remove(b.m); BAL.splice(i, 1); if (k >= 1) burst(b.to.x, .3, b.to.z, 10, ["#4FC3F7", "#E1F5FE"], 3); } }
+    };
   }
 
   /* ---------- per frame: move, camera, particles ---------- */
@@ -517,12 +1041,12 @@ export function startScene(X, kind) {
   }
   function frame(now) {
     if (!alive) return; if (!document.body.contains(wrap)) return stop();
-    const dt = Math.min(.05, (now - last) / 1000) * (DBG.warp || 1); last = now; clock += dt; fpsN++;
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)) * (DBG.warp || 1); last = Math.max(last, now); clock += dt; fpsN++;
     if (!ended) { move(dt); update(dt, clock); } else if (kind === "car") update(dt, clock);
     P.hurt = Math.max(0, P.hurt - dt);
     if (arwAt) { arw.position.set(arwAt.x, arwY + Math.abs(Math.sin(clock * 4)) * .5, arwAt.z); arw.rotation.y += dt * 3; }
     if (kind !== "car") { me.root.position.copy(P.p); me.root.rotation.y = P.face; me.root.visible = !(P.hurt > 0 && Math.floor(clock * 12) % 2);
-      if (!P.lock) animate(me, Math.hypot(P.v.x, P.v.z), dt, clock); if (input.actHeld && kind === "water") { me.arms[1].rotation.x = -1.5; me.arms[0].rotation.x = -1.3; }
+      if (!P.lock) animate(me, Math.hypot(P.v.x, P.v.z), dt, clock); if (ST.throwT > 0) me.arms[1].rotation.x = -2.4; if (input.actHeld && kind === "water") { me.arms[1].rotation.x = -1.5; me.arms[0].rotation.x = -1.3; }
       blob.position.set(P.p.x, .03, P.p.z); }
     const c = ST.cam, fx = c.fixed ? c.fixed.x : P.p.x, fz = c.fixed ? c.fixed.z : P.p.z;
     const cx = kind === "car" ? P.p.x * .6 : fx, cy = kind === "car" ? 4.6 : c.hgt, cz = kind === "car" ? P.p.z + 8.5 : fz + c.d;
@@ -537,9 +1061,10 @@ export function startScene(X, kind) {
   window.addEventListener("resize", resize); resize();
   cam.position.set(P.p.x, 6, P.p.z + 9);
   function stop() { if (!alive) return; alive = false; window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); window.removeEventListener("resize", resize);
-    try { scene.traverse(o => { o.geometry?.dispose?.(); }); renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} try { ac?.close(); } catch (e) {} if (RUN?.stop === stop) RUN = null; }
+    try { scene.traverse(o => { o.geometry?.dispose?.(); }); renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} try { if (!window.__snd) ac?.close(); } catch (e) {} if (RUN?.stop === stop) RUN = null; }
   RUN = { stop };
   requestAnimationFrame(frame);
+  DBG.clock = () => clock; DBG.solids = () => ST.solids;
   window.__sc = { kind, P, input, get pow() { return pow; }, get ended() { return ended; }, fps: () => fpsN / Math.max(.1, clock), hurt, win, scene, DBG };
   return true;
 }
