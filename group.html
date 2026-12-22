@@ -578,7 +578,7 @@ async function speakAI(text) {
     const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "f" }) }).then(r => r.json());
     if (!j.audio) return 0;
     let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
-    if (bin.startsWith("RIFF")) { rate = bin.charCodeAt(24) | (bin.charCodeAt(25) << 8) | (bin.charCodeAt(26) << 16); bin = bin.slice(44); }
+    if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (o + 8 <= bin.length && bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4) + (u(o + 4) & 1); } const len = u(o + 4); bin = bin.slice(o + 8, len && len < 0xFFFFFF00 ? o + 8 + len : undefined); }   // a ready WAV: only its sound part (the AI label stored after it was played as a loud noise at the end)
     const n = bin.length >> 1, pcm = new Float32Array(n);
     for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = v / 32768; }
     playPCM(pcm, rate, 1);
@@ -709,9 +709,9 @@ function listenFor(i) {
     btn.classList.remove("on"); const t = (done + " " + interim).trim();
     if (t) addUtterance(t, p.lang, label(p, i), COLORS[i], false); else st("");
   };
-  recFinish = () => { stopWanted = true; try { rec?.stop(); } catch {} setTimeout(finish, 1500); };
+  recFinish = () => { stopWanted = true; try { rec?.stop(); } catch {} setTimeout(finish, 600); };
   let spoke = false;   // wait up to 8 s for the first word, then stop 2 s after the last one
-  const bump = () => { clearTimeout(quiet); quiet = setTimeout(() => recFinish?.(), spoke ? 10000 : 10000); };   // 10 s of silence; tap again when done
+  const bump = () => { clearTimeout(quiet); quiet = setTimeout(() => recFinish?.(), spoke ? 2500 : 8000); };   // 2.5 s after the last word (10 s felt far too slow); tap again to finish at once
   const begin = () => {
     const r = new SR(); rec = r; r.lang = LANG[p.lang].sr; r.interimResults = true; r.continuous = true;
     r.onresult = e => { let fin = "", tmp = ""; for (let k = e.resultIndex; k < e.results.length; k++) { const x = e.results[k]; if (x.isFinal) fin += x[0].transcript; else tmp += x[0].transcript; }
