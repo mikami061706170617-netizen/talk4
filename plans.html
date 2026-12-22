@@ -210,7 +210,8 @@ async function textsFor(lang) {
   out.h1 = (await tr("Talk4 prices", lang)); return out;
 }
 const pick = c => { c = (c || "").toLowerCase(); return c.startsWith("zh") ? "zh" : LANGS[c.slice(0, 2)] ? c.slice(0, 2) : null; };
-let lang = pick(new URLSearchParams(location.search).get("lang")) || (() => { try { return localStorage.getItem("t4p-lang"); } catch { return null; } })() || (navigator.languages || [navigator.language]).map(pick).find(Boolean) || "en";
+const qs = new URLSearchParams(location.search);
+let lang = pick(qs.get("lang")) || pick(qs.get("ui")) || (() => { try { return localStorage.getItem("t4p-lang"); } catch { return null; } })() || (navigator.languages || [navigator.language]).map(pick).find(Boolean) || "en";
 const sel = document.getElementById("lang");
 for (const k in LANGS) sel.add(new Option(LANGS[k], k));
 sel.onchange = () => { lang = sel.value; try { localStorage.setItem("t4p-lang", lang); } catch {} paint(); };
