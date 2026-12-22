@@ -561,6 +561,7 @@ const MSG = { ja: { demo: "Talk4の窓口モードの無料デモについて相
 // Videos with sound, by language (a language without its own video shows the English one)
 const VIDS = { ja: ["日本語", "media/cm_ja.mp4", "media/cm_ja.jpg"], en: ["English", "media/cm_en.mp4", "media/cm_en.jpg"], ru: ["Русский", "media/cm_ru.mp4", "media/cm_ru.jpg"], ka: ["ქართული", "media/cm_ka.mp4", "media/cm_ka.jpg"] };
 const LANGS = ["ja", "en", "ru", "ka"];
+const TITLE = { ja: document.title, en: "Talk4 Counter Mode | An interpreter for hotels, restaurants and front desks", ru: "Talk4, режим стойки | Переводчик для отелей, ресторанов и ресепшена", ka: "Talk4, მიმღების რეჟიმი | თარჯიმანი სასტუმროებისა და რესტორნებისთვის" };
 // Russian and Georgian: each English text carries data-ru / data-ka, swapped in here
 const EN_EL = [...document.querySelectorAll("[lang=en]")].filter(e => e.tagName !== "VIDEO");
 for (const e of EN_EL) e.dataset.en = e.innerHTML;
@@ -572,7 +573,7 @@ function pickVid(k) {
 }
 function setLang(k) {
   if (!LANGS.includes(k)) k = "en";
-  cur = k; const en = k !== "ja";
+  cur = k; const en = k !== "ja"; document.title = TITLE[k];
   document.body.classList.toggle("en", en); document.documentElement.lang = k;
   for (const e of EN_EL) { const t = k === "ru" || k === "ka" ? e.dataset[k] : null; e.innerHTML = t || e.dataset.en; }
   for (const a of document.querySelectorAll("[data-wa]")) a.href = wa(MSG[k][a.dataset.wa]);
