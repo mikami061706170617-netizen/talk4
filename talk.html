@@ -77,6 +77,26 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .camitem .o{font-size:14px;color:var(--muted)}
 .camitem .r{font-size:14px;color:var(--gold)}
 .campick{background:var(--red);color:#fff;border:none;border-radius:999px;padding:14px;font:inherit;font-size:17px;font-weight:700;margin-top:10px}
+
+/* Simple screen: big words, few buttons. Everything else is under ☰ */
+.big{font-size:clamp(28px,8vw,48px)}
+.big.wait{font-size:20px}
+.rom{font-size:clamp(17px,4.8vw,24px)}
+.small{font-size:15px}
+.lang{font-size:15px}.lang b{font-size:18px}
+.mic{font-size:22px;padding:18px 12px}
+.icon{min-width:60px;font-size:22px}
+#meQ,#themQ{display:none}
+.bar select{font-size:17px;padding:10px}
+.bar .more{font-size:16px;font-weight:700;padding:10px 14px}
+.tools{display:none}
+body.tools-open .tools{display:flex;flex-direction:column;gap:12px;position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.toolstop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.toolstop b{font-size:20px;color:var(--fg)}
+.trow{display:flex;flex-direction:column;gap:4px}
+.trow .tog{font-size:19px;padding:14px 16px;text-align:left;border-radius:14px;color:var(--fg);display:block}
+.trow .tip{font-size:14px;color:var(--muted);padding-left:6px}
 </style>
 </head>
 <body>
@@ -92,15 +112,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <select id="meSel" aria-label="自分の言語"></select>
   <button class="sw" id="swap" aria-label="入れ替え">⇅</button>
   <select id="themSel" aria-label="相手の言語"></select>
-  <button class="tog" id="linkBtn">📱 スマホをつなぐ</button>
-  <button class="tog" id="logBtn">📜 記録</button>
-  <button class="tog" id="nmBtn">📛 名前</button>
-  <button class="tog" id="aiAllBtn"></button>
-  <button class="tog" id="qpBtn">⚡ 定型文</button>
-  <button class="tog" id="camBtn">📷 写して訳す</button>
-  <a class="tog" href="record.html" style="text-decoration:none">🎙 録音まとめ</a>
-  <button class="tog" id="autoSpeak">🔊 ON</button>
+  <button class="tog more" id="moreBtn">☰ その他</button>
   <span class="st" id="status">準備中…</span>
+  <div class="tools" id="tools">
+    <div class="toolstop"><b class="tip">その他の機能</b><button class="tog" id="toolsClose">✕ 閉じる</button></div>
+    <div class="trow"><button class="tog" id="camBtn">📷 写して訳す</button><div class="tip">メニュー・看板・書類を撮ると訳します</div></div>
+    <div class="trow"><button class="tog" id="qpBtn">⚡ 定型文</button><div class="tip">よく使う言葉を押すだけで出します</div></div>
+    <div class="trow"><button class="tog" id="linkBtn">📱 スマホをつなぐ</button><div class="tip">相手も自分のスマホで話せます（QRを読むだけ）</div></div>
+    <div class="trow"><button class="tog" id="logBtn">📜 記録</button><div class="tip">これまでの会話を見る・コピーする</div></div>
+    <div class="trow"><button class="tog" id="nmBtn">📛 名前</button><div class="tip">人や店の名前が正しく訳されるように登録します</div></div>
+    <div class="trow"><a class="tog" href="record.html" style="text-decoration:none">🎙 録音まとめ</a><div class="tip">会議を録音して、あとでまとめます</div></div>
+    <div class="trow"><button class="tog" id="autoSpeak">🔊 ON</button><div class="tip">訳を声で読み上げる（ON/OFF）</div></div>
+    <div class="trow"><button class="tog" id="aiAllBtn"></button><div class="tip">AIが直接聞きます（名前に強い・少し遅い）</div></div>
+  </div>
 </div>
 
 <section class="half me" id="meHalf">
@@ -184,6 +208,17 @@ const UI = {
   "🎧 AIが声を直接聞きます（名前・聞き取りにくい言葉に強い。1秒ほど遅くなります）": ["🎧 The AI listens to the voice itself (best for names and unclear words)", "🎧 AI პირდაპირ ისმენს ხმას (უკეთ იგებს სახელებს)", "🎧 ИИ слушает голос напрямую (лучше для имён)"],
   "📱 スマホの音声入力に戻しました（速い）": ["📱 Back to the phone's voice input (faster)", "📱 ტელეფონის ხმოვანი შეყვანა (უფრო სწრაფი)", "📱 Голосовой ввод телефона (быстрее)"],
   "準備中…": ["Getting ready…", "მზადდება…", "Подготовка…"],
+  "☰ その他": ["☰ More", "☰ მეტი", "☰ Ещё"],
+  "✕ 閉じる": ["✕ Close", "✕ დახურვა", "✕ Закрыть"],
+  "その他の機能": ["More tools", "სხვა ფუნქციები", "Другие функции"],
+  "メニュー・看板・書類を撮ると訳します": ["Take a photo of a menu, sign or paper to translate it", "გადაუღეთ მენიუს, აბრას ან საბუთს და ითარგმნება", "Сфотографируйте меню, вывеску или документ — и он переведётся"],
+  "よく使う言葉を押すだけで出します": ["Common phrases with one tap", "ხშირი ფრაზები ერთი შეხებით", "Частые фразы одним нажатием"],
+  "相手も自分のスマホで話せます（QRを読むだけ）": ["The other person talks on their own phone (just scan a QR)", "მეორე ადამიანი საკუთარ ტელეფონზე ლაპარაკობს (მხოლოდ QR-ის სკანირება)", "Собеседник говорит со своего телефона (только отсканировать QR)"],
+  "これまでの会話を見る・コピーする": ["See and copy the conversation so far", "აქამდე საუბრის ნახვა და კოპირება", "Посмотреть и скопировать разговор"],
+  "人や店の名前が正しく訳されるように登録します": ["Add names of people and places so they stay correct", "დაამატეთ ადამიანებისა და ადგილების სახელები, რომ სწორად დარჩეს", "Добавьте имена людей и мест, чтобы они оставались верными"],
+  "会議を録音して、あとでまとめます": ["Record a meeting and get a summary", "შეხვედრის ჩაწერა და შეჯამება", "Записать встречу и получить итог"],
+  "訳を声で読み上げる（ON/OFF）": ["Read the translation aloud (ON/OFF)", "თარგმანის ხმამაღლა წაკითხვა (ON/OFF)", "Читать перевод вслух (ON/OFF)"],
+  "AIが直接聞きます（名前に強い・少し遅い）": ["The AI listens directly (better with names, a little slower)", "AI პირდაპირ ისმენს (სახელებში უკეთესია, ცოტა ნელა)", "ИИ слушает напрямую (лучше с именами, чуть медленнее)"],
   "📱 スマホをつなぐ": ["📱 Link phones", "📱 ტელეფონების დაკავშირება", "📱 Связать телефоны"],
   "📜 記録": ["📜 History", "📜 ისტორია", "📜 История"],
   "📛 名前": ["📛 Names", "📛 სახელები", "📛 Имена"],
@@ -199,7 +234,7 @@ const ui = t => { if (!UIL || !t) return t; const k = ["en", "ka", "ru"].indexOf
   return t; };
 const st = (t, ok) => { $("status").textContent = ui(t); $("status").classList.toggle("ok", !!ok); };
 if (UIL) {
-  for (const el of document.querySelectorAll(".bar .tog, #status, #meSend")) if (UI[el.textContent.trim()]) el.textContent = ui(el.textContent.trim());
+  for (const el of document.querySelectorAll(".bar .tog, .bar .tip, #status, #meSend")) if (UI[el.textContent.trim()]) el.textContent = ui(el.textContent.trim());
   $("meInput").placeholder = ui("文字で入力");
 }
 
@@ -1094,6 +1129,9 @@ for (const side of ["me", "them"]) $(side + "Re").onclick = () => { unlockAudio(
 
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
 try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
+$("moreBtn").onclick = () => document.body.classList.add("tools-open");
+$("toolsClose").onclick = () => document.body.classList.remove("tools-open");
+for (const id of ["camBtn", "qpBtn", "linkBtn", "logBtn", "nmBtn"]) $(id).addEventListener("click", () => document.body.classList.remove("tools-open"));
 paint();
 if (!SR) st("音声入力はChromeで開くと使えます。⌨で入力もできます"); else st("✓ OK", true);   // ready to use right away
 // The downloaded voices are large: fetch them only after the screen is ready and quiet, so opening stays fast.
