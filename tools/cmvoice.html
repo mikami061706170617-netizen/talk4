@@ -47,14 +47,17 @@ zh: ["来自世界各地的客人？一块屏幕就够了。这是Talk4柜台模
 const st = s => document.getElementById("st").textContent = s;
 const W = 1400, H = 780, CAP = (W * H - 5) * 3;
 let pages = [], cur = -1;
+const CACHE = {};
 async function speak(text) {
-  for (let tries = 0; tries < 3; tries++) {
+  if (CACHE[text]) return CACHE[text];
+  for (let tries = 0; tries < 6; tries++) {
+    if (tries) await new Promise(r => setTimeout(r, 8000 * tries));
     const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "f" }) }).then(r => r.json()).catch(() => ({}));
     if (!j.audio) continue;
     let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
     if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (o + 8 <= bin.length && bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4) + (u(o + 4) & 1); } const len = u(o + 4); bin = bin.slice(o + 8, len && len < 0xFFFFFF00 ? o + 8 + len : undefined); }
     const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-    return { rate, b };
+    return (CACHE[text] = { rate, b });
   }
   throw new Error("no voice: " + text.slice(0, 20));
 }
