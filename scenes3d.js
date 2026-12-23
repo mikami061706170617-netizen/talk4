@@ -85,9 +85,10 @@ export function startScene(X, kind) {
   const qBox = h("div", { class: "g-w3q" }), exitB = h("button", { class: "g-w3b", "aria-label": "exit" }, "✖");
   const row2 = h("div", { class: "g-scrow2" }, powEl, h("span", { class: "sp" }));
   // three views (normal, close, from above) and the language, kept between games
-  const VIEWS = [{ h: 1, d: 1 }, { h: .58, d: .62 }, { h: 1.9, d: .42 }], VNAME = [T("🎥 ふつう", "🎥 Normal"), T("🎥 ちかく", "🎥 Close"), T("🎥 うえから", "🎥 From above")];
+  // back and eyes: the camera turns with you; the stick turns you left/right and walks you forward/back
+  const VIEWS = [{ h: 1, d: 1 }, { back: 1 }, { eyes: 1 }, { h: 1.9, d: .42 }], VNAME = [T("🎥 ふつう", "🎥 Normal"), T("🎥 うしろから", "🎥 From behind"), T("🎥 じぶんの め", "🎥 Through your eyes"), T("🎥 うえから", "🎥 From above")];
   const camB = h("button", { class: "g-w3b", "aria-label": "view" }, "🎥"), langB = h("button", { class: "g-w3b", "aria-label": "language" }, "🌐");
-  camB.onclick = () => { z.view = ((z.view | 0) + 1) % 3; X.save(); X.beep("ok"); const e = h("div", { class: "g-w3big fever" }, VNAME[z.view]); wrap.append(e); setTimeout(() => e.remove(), 1200); };
+  camB.onclick = () => { z.view = ((z.view | 0) + 1) % 4; X.save(); X.beep("ok"); const e = h("div", { class: "g-w3big fever" }, VNAME[z.view]); wrap.append(e); setTimeout(() => e.remove(), 1200); };
   langB.onclick = () => X.lang?.();
   const row3 = h("div", { class: "g-scrow3" }, X.sndBtn ? X.sndBtn() : "", X.lang ? langB : "", kind === "car" ? "" : camB);
   wrap.append(h("div", { class: "g-w3top g-sctop" }, h("div", { class: "g-scrow1" }, coinPill, qBox, exitB), row2, row3));
@@ -499,13 +500,15 @@ export function startScene(X, kind) {
       if (!boss) {
         for (const v of VS) { if (v.done) continue; const d = Math.hypot(P.p.x - v.x, P.p.z - v.z); v.n.root.rotation.y = Math.atan2(P.p.x - v.x, P.p.z - v.z); animate(v.n, 0, dt, t);
           if (d < 2.2 && !v.asked) { v.asked = true; cur = v; misses = 0; setArrow(null); if (keys === 0) setTimeout(() => !carry && guide("おなじ えを ひろって、もってきてね", "Pick up the same picture and bring it"), 2400); say2(v.n, ph("please", v.want[lang])); showLine("please", v.want, T("どうぶつ:", "Animal:")); }
-          if (d < 2.2 && carry && v.asked) { if (carry.w === v.want) { v.done = true; v.n.root.remove(v.mk); say2(v.n, ph("thanks")); keys++; keysEl.textContent = `🗝️ ${keys}/3`; earn(misses ? 5 : 10); learned(v.want, !misses); burst(v.x, 2, v.z, 40);
+          if (d < 2.2 && carry && v.asked && (carry.w === v.want || v === cur)) { if (carry.w === v.want) { v.done = true; v.n.root.remove(v.mk); say2(v.n, ph("thanks")); keys++; keysEl.textContent = `🗝️ ${keys}/3`; earn(misses ? 5 : 10); learned(v.want, !misses); burst(v.x, 2, v.z, 40);
                 scene.remove(carry.sp); scene.remove(carry.ring); ITEMS.splice(ITEMS.indexOf(carry), 1); carry = null; big("🗝️ +1");
                 { const nv = VS.find(x => !x.done); setArrow(nv ? nv.n.root.position : new V3(0, 0, -26), nv ? 3.8 : 3); if (keys >= 3) setTimeout(() => guide("もんが ひらいた！ やじるしの ほうへ すすもう", "The gate opened! Go toward the arrow"), 1500); }
                 if (keys >= 3) { tipOnly(T("🔓 もんが ひらいた！ おくへ すすもう", "🔓 The gate opened! Go further")); ST.solids.splice(ST.solids.indexOf(gateSolid), 1); gate.remove(lockS); door.position.y = -3; sfx("whoosh"); }
                 else tipOnly(T("ほかの ❗の どうぶつも たすけよう", "Help the other animals with ❗")); }
             else { say2(v.n, ph("no")); carry.sp.position.set(carry.x, 1.3, carry.z); carry = null; { const ri = ITEMS.find(x => x.w === v.want); if (ri) setArrow(ri.sp.position, 2.8); } hurt(T("それじゃ ないみたい", "That's not it")); setTimeout(() => say(v.want[lang], true), 900); } } }
-        for (const it of ITEMS) if (it !== carry && Math.hypot(P.p.x - it.x, P.p.z - it.z) < 1.25 && (!carry || carry !== it) && !it.cool) { if (carry) { carry.sp.position.set(carry.x, 1.3, carry.z); carry.cool = 1; setTimeout(() => carry && (carry.cool = 0), 0); }
+        // walking past another picture while carrying one does not swap it: you have to stand on it for a moment
+        for (const it of ITEMS) { const on = it !== carry && Math.hypot(P.p.x - it.x, P.p.z - it.z) < 1.25; it.dwell = on ? (it.dwell || 0) + dt : 0; it.ring.material.opacity = carry && on ? .4 + Math.min(1, it.dwell / .9) * .5 : .7; }
+        for (const it of ITEMS) if (it !== carry && Math.hypot(P.p.x - it.x, P.p.z - it.z) < 1.25 && (!carry || carry !== it) && !it.cool && (!carry || it.dwell > .9)) { if (carry) { carry.sp.position.set(carry.x, 1.3, carry.z); carry.cool = 1; setTimeout(() => carry && (carry.cool = 0), 0); }
           carry = it; sfx("pop"); say(it.w[lang]); if (cur && !cur.done) setArrow(cur.n.root.position, 3.8); setTimeout(() => ITEMS.forEach(x => x.cool = 0), 800); }
         if (carry) carry.sp.position.set(P.p.x, 2.9, P.p.z);
         if (keys >= 3 && P.p.z < -25 && !boss) { boss = makeBoss(new V3(0, 0, -34), "cloud"); actB.style.display = ""; sfx("boss"); big(T("⛈ かみなり ぐもが きた！", "⛈ The storm cloud!")); }
@@ -1140,14 +1143,17 @@ export function startScene(X, kind) {
 
   /* ---------- per frame: move, camera, particles ---------- */
   const startP = P.p.clone(); let clock = 0, last = performance.now(), alive = true, fpsN = 0;
+  const TANK = () => kind !== "car" && !ST.cam.fixed && !!(VIEWS[z.view | 0]?.back || VIEWS[z.view | 0]?.eyes);
   function move(dt) {
     if (P.lock || ST.noStick) return;
     let ix = input.x, iy = input.y; const Kk = input.keys;
     if (Kk.ArrowLeft || Kk.KeyA) ix = -1; if (Kk.ArrowRight || Kk.KeyD) ix = 1; if (Kk.ArrowUp || Kk.KeyW) iy = 1; if (Kk.ArrowDown || Kk.KeyS) iy = -1;
     const il = Math.hypot(ix, iy); if (il > 1) { ix /= il; iy /= il; }
-    const mx = ix, mz = -iy;   // camera always looks north
+    let mx = ix, mz = -iy;   // the normal camera looks north
+    const tank = TANK();
+    if (tank) { P.face -= ix * dt * 2.6; const fw = Math.max(-.6, iy); mx = Math.sin(P.face) * fw; mz = Math.cos(P.face) * fw; }
     P.v.x += (mx * ST.speed - P.v.x) * Math.min(1, dt * 12); P.v.z += (mz * ST.speed - P.v.z) * Math.min(1, dt * 12);
-    if (Math.hypot(mx, mz) > .1 && !(input.actHeld && kind === "water")) { const tf = Math.atan2(mx, mz); let d = tf - P.face; d = Math.atan2(Math.sin(d), Math.cos(d)); P.face += d * Math.min(1, dt * 12); }
+    if (!tank && Math.hypot(mx, mz) > .1 && !(input.actHeld && kind === "water")) { const tf = Math.atan2(mx, mz); let d = tf - P.face; d = Math.atan2(Math.sin(d), Math.cos(d)); P.face += d * Math.min(1, dt * 12); }
     P.p.x += P.v.x * dt; P.p.z += P.v.z * dt;
     const b = ST.bounds; if (b?.r) { const d = Math.hypot(P.p.x, P.p.z); if (d > b.r) { P.p.x *= b.r / d; P.p.z *= b.r / d; } }
     if (b?.box) { P.p.x = Math.max(b.box[0], Math.min(b.box[1], P.p.x)); P.p.z = Math.max(b.box[2], Math.min(b.box[3], P.p.z)); }
@@ -1174,10 +1180,17 @@ export function startScene(X, kind) {
       PET.pos.lerp(tgt, Math.min(1, dt * (PET.goT > 0 ? 3 : 5))); PET.hop = Math.max(0, PET.hop - dt);
       PET.sp.position.set(PET.pos.x, .75 + Math.abs(Math.sin(clock * 9)) * .12 * Math.min(1, PET.pos.distanceTo(tgt)) + Math.sin(PET.hop / .6 * Math.PI) * 1.1, PET.pos.z);
     }
-    const c = ST.cam, fx = c.fixed ? c.fixed.x : P.p.x, fz = c.fixed ? c.fixed.z : P.p.z, vw = VIEWS[z.view | 0] || VIEWS[0];
-    const cx = kind === "car" ? P.p.x * .6 : fx, cy = kind === "car" ? 4.6 : c.hgt * vw.h, cz = kind === "car" ? P.p.z + 8.5 : fz + c.d * vw.d;
+    const c = ST.cam, fx = c.fixed ? c.fixed.x : P.p.x, fz = c.fixed ? c.fixed.z : P.p.z, vw = VIEWS[z.view | 0] || VIEWS[0], tk = TANK();
+    if (tk) {   // behind you, or through your eyes: look where you face
+      const sx = Math.sin(P.face), sz = Math.cos(P.face), py = P.p.y || 0, eyes = vw.eyes;
+      const cx = eyes ? P.p.x + sx * .25 : P.p.x - sx * 5.2, cy = eyes ? py + 1.55 : py + 3.4, cz = eyes ? P.p.z + sz * .25 : P.p.z - sz * 5.2;
+      const k = Math.min(1, dt * (eyes ? 20 : 7)); cam.position.x += (cx - cam.position.x) * k; cam.position.y += (cy - cam.position.y) * k; cam.position.z += (cz - cam.position.z) * k;
+      cam.lookAt(P.p.x + sx * (eyes ? 8 : 4), py + (eyes ? 1.2 : 1), P.p.z + sz * (eyes ? 8 : 4));
+      if (eyes) me.root.visible = false;
+    } else {
+    const cx = kind === "car" ? P.p.x * .6 : fx, cy = kind === "car" ? 4.6 : c.hgt * (vw.h || 1), cz = kind === "car" ? P.p.z + 8.5 : fz + c.d * (vw.d || 1);
     const k = Math.min(1, dt * (kind === "car" ? 12 : 6)); cam.position.x += (cx - cam.position.x) * k; cam.position.y += (cy - cam.position.y) * k; cam.position.z += (cz - cam.position.z) * k;
-    if (kind === "car") cam.lookAt(P.p.x * .8, 1, P.p.z - 7); else cam.lookAt(fx, c.look, fz - 1.5);
+    if (kind === "car") cam.lookAt(P.p.x * .8, 1, P.p.z - 7); else cam.lookAt(fx, c.look, fz - 1.5); }
     sun.position.set(P.p.x + 10, 26, P.p.z + 8); sun.target.position.set(P.p.x, 0, P.p.z);
     if (S.coins !== coinPill._c) { coinPill._c = S.coins; coinPill.textContent = "🪙 " + S.coins; coinPill.classList.remove("pop"); void coinPill.offsetWidth; coinPill.classList.add("pop"); }
     for (let i = PART.length - 1; i >= 0; i--) { const p = PART[i]; p.life -= dt; p.v.y -= 14 * dt; p.m.position.addScaledVector(p.v, dt); p.m.rotation.x += dt * 6; if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); PART.splice(i, 1); } }

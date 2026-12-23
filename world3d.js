@@ -129,7 +129,8 @@ export function startWorld(X) {
   const start = X.toCourse ? { x: 0, z: ARCH_Z + 3, face: Math.PI } : z.w3 && Math.hypot(z.w3.x, z.w3.z) < IR - 2 ? z.w3 : { x: 0, z: 8 };
   const P = { p: new V3(start.x, 0, start.z), v: new V3(), face: start.face ?? Math.PI, ground: true, coyote: 0, jbuf: 0, on: null, cp: new V3(start.x, 0, start.z), stage: -1, walk: 0 };
   // three views: normal, close behind, from above (kept between games)
-  const VIEWS = [{ D: 8.2, p: .42 }, { D: 5.2, p: .2 }, { D: 13, p: 1.05 }];
+  const VIEWS = [{ D: 8.2, p: .42 }, { D: 5.6, p: .3, back: 1 }, { D: 0, p: .1, eyes: 1 }, { D: 13, p: 1.05 }];
+  const TANK = () => !!(VIEWS[z.view | 0]?.back || VIEWS[z.view | 0]?.eyes);   // the camera turns with you; the stick turns you and walks you forward
   let camYaw = start.face != null ? start.face + Math.PI : 0, camPitch = VIEWS[z.view | 0]?.p ?? .42, camD = VIEWS[z.view | 0]?.D ?? 8.2, lastDrag = -9;
 
   /* ---------- particles ---------- */
@@ -154,9 +155,9 @@ export function startWorld(X) {
   const actB = h("button", { class: "g-w3act" });
   const stick = h("div", { class: "g-w3stick" }, h("div", { class: "g-w3knob" })); stick.style.cssText = "left:90px;bottom:auto;top:calc(100% - 120px);opacity:.55";
   const fade = h("div", { class: "g-w3fade" });
-  const VNAME = [T("🎥 ふつう", "🎥 Normal"), T("🎥 ちかく", "🎥 Close"), T("🎥 うえから", "🎥 From above")];
+  const VNAME = [T("🎥 ふつう", "🎥 Normal"), T("🎥 うしろから", "🎥 From behind"), T("🎥 じぶんの め", "🎥 Through your eyes"), T("🎥 うえから", "🎥 From above")];
   const camB = h("button", { class: "g-w3b", "aria-label": "view" }, "🎥"), langB = h("button", { class: "g-w3b", "aria-label": "language" }, "🌐"), courseB = h("button", { class: "g-w3b", "aria-label": "course" }, "🌈");
-  camB.onclick = () => { z.view = ((z.view | 0) + 1) % 3; X.save(); camD = VIEWS[z.view].D; camPitch = VIEWS[z.view].p; big(VNAME[z.view]); X.beep("ok"); };
+  camB.onclick = () => { z.view = ((z.view | 0) + 1) % 4; X.save(); camD = VIEWS[z.view].D; camPitch = VIEWS[z.view].p; big(VNAME[z.view]); X.beep("ok"); };
   langB.onclick = () => X.lang?.();
   courseB.onclick = () => { if (P.stage >= 0) return; P.cp.set(0, 0, ARCH_Z + 3); respawn(new V3(0, 0, ARCH_Z + 3), -1); P.face = Math.PI; camYaw = 0; X.say(T("まっすぐ すすむと にじの アスレチックだよ", "Go straight through the rainbow to the obstacle course"), S.mine === "ja" ? "ja" : "en"); };
   const side = h("div", { class: "g-w3side" }, langB, camB, courseB);
@@ -174,7 +175,7 @@ export function startWorld(X) {
   const onMove = e => { const r = wrap.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (e.pointerId === stickId) { let dx = x - stickO.x, dy = y - stickO.y; const d = Math.hypot(dx, dy), m = 50; if (d > m) { dx *= m / d; dy *= m / d; }
       stick.firstChild.style.transform = `translate(${dx}px,${dy}px)`; input.x = dx / m; input.y = -dy / m; }
-    else if (e.pointerId === camId) { camYaw -= (x - camLast.x) * .009; camPitch = Math.max(.12, Math.min(1.1, camPitch + (y - camLast.y) * .005)); camLast = { x, y }; lastDrag = clock; } };
+    else if (e.pointerId === camId) { if (TANK()) P.face -= (x - camLast.x) * .009; camYaw -= (x - camLast.x) * .009; camPitch = Math.max(.12, Math.min(1.1, camPitch + (y - camLast.y) * .005)); camLast = { x, y }; lastDrag = clock; } };
   const onUp = e => { if (e.pointerId === stickId) { stickId = null; input.x = input.y = 0; stick.firstChild.style.transform = ""; stick.style.opacity = ".55"; }
     if (e.pointerId === camId) camId = null; };
   wrap.addEventListener("pointerdown", onDown); wrap.addEventListener("pointermove", onMove); wrap.addEventListener("pointerup", onUp); wrap.addEventListener("pointercancel", onUp);
@@ -260,11 +261,12 @@ export function startWorld(X) {
     let ix = input.x, iy = input.y; const K = input.keys;
     if (K.ArrowLeft || K.KeyA) ix = -1; if (K.ArrowRight || K.KeyD) ix = 1; if (K.ArrowUp || K.KeyW) iy = 1; if (K.ArrowDown || K.KeyS) iy = -1;
     const il = Math.hypot(ix, iy); if (il > 1) { ix /= il; iy /= il; }
+    const tank = TANK(); if (tank) { P.face -= ix * dt * 2.6; camYaw = P.face + Math.PI; ix = 0; iy = Math.max(-.6, iy); }
     const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
     const mx = rx * ix + fx * iy, mz = rz * ix + fz * iy, ml = Math.hypot(mx, mz);
     const acc = P.ground ? 14 : 6;
     P.v.x += (mx * SPEED - P.v.x) * Math.min(1, dt * acc); P.v.z += (mz * SPEED - P.v.z) * Math.min(1, dt * acc);
-    if (ml > .1) { const tf = Math.atan2(mx, mz); let d = tf - P.face; d = Math.atan2(Math.sin(d), Math.cos(d)); P.face += d * Math.min(1, dt * 12);
+    if (ml > .1 && !tank) { const tf = Math.atan2(mx, mz); let d = tf - P.face; d = Math.atan2(Math.sin(d), Math.cos(d)); P.face += d * Math.min(1, dt * 12);
       if (clock - lastDrag > 1.2 && Math.abs(iy) > Math.abs(ix) * 1.3 && iy > 0) { let cd = (P.face + Math.PI) - camYaw; cd = Math.atan2(Math.sin(cd), Math.cos(cd)); camYaw += cd * Math.min(1, dt * 1.5); } }
     if (input.jump) { P.jbuf = .15; input.jump = false; }
     P.jbuf -= dt; P.coyote -= dt;
@@ -331,9 +333,14 @@ export function startWorld(X) {
     blob.visible = gy > -50; blob.position.set(P.p.x, gy + .03, P.p.z); const hgt = P.p.y - gy; blob.scale.setScalar(Math.max(.4, 1 - hgt * .08)); blob.material.opacity = Math.max(.08, .26 - hgt * .02);
     // camera
     const D = camD, tgt = tmp.set(P.p.x, P.p.y + 1.3, P.p.z);
+    if (VIEWS[z.view | 0]?.eyes) {   // through your eyes: look where you face
+      const sx = Math.sin(P.face), sz = Math.cos(P.face);
+      cam.position.set(P.p.x + sx * .25, P.p.y + 1.55, P.p.z + sz * .25); cam.lookAt(P.p.x + sx * 8, P.p.y + 1.1, P.p.z + sz * 8); me.root.visible = false;
+    } else {
+    me.root.visible = true;
     const cx = tgt.x + Math.sin(camYaw) * D * Math.cos(camPitch), cy = tgt.y + Math.sin(camPitch) * D + .6, cz = tgt.z + Math.cos(camYaw) * D * Math.cos(camPitch);
     const k = Math.min(1, dt * 8); cam.position.x += (cx - cam.position.x) * k; cam.position.y += (cy - cam.position.y) * k; cam.position.z += (cz - cam.position.z) * k;
-    cam.lookAt(tgt);
+    cam.lookAt(tgt); }
     sun.position.set(P.p.x + 12, P.p.y + 30, P.p.z + 8); sun.target.position.copy(P.p);
     // coins
     for (const c of COINS) { if (c.got) continue; c.m.rotation.z += dt * 3; c.m.position.y = c.y + Math.sin(clock * 3 + c.y * 5 + c.m.position.x) * .12;

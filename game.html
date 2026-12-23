@@ -2874,7 +2874,7 @@ async function kidsScene(kind, net) {   // the 3D action scenes (scenes3d.js); t
   SND.play(SCENE_MUSIC[kind] || kind);
   const tok = ++sctok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, (kind === "plaza" ? "🎡" : (SCENES.find(s => s.id === kind) || WLDS.find(s => s.id === kind))?.icon) || "🎮"), h("b", {}, T("じゅんび ちゅう…", "Getting ready…")));
   screen(load);
-  try { SC = SC || await import("./scenes3d.js?v=6"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
+  try { SC = SC || await import("./scenes3d.js?v=7"); } catch (e) { return document.body.contains(load) ? kidsWorld() : null; }
   if (tok !== sctok || !document.body.contains(load)) return;
   if (net && PLZ !== net) return;
   if (net) LASTW = kind;
@@ -2888,7 +2888,7 @@ async function kidsWorld(opt) {   // the 3D island: walk, jump, word obstacle co
   SND.play("island");
   const tok = ++w3tok, load = h("div", { class: "g-w3load" }, h("div", { class: "g-big" }, "🏝"), h("b", {}, T("しまへ いくよ…", "Going to the island…")));
   screen(load);
-  try { W3 = W3 || await import("./world3d.js?v=6"); } catch (e) { return document.body.contains(load) ? kidsTown() : null; }
+  try { W3 = W3 || await import("./world3d.js?v=7"); } catch (e) { return document.body.contains(load) ? kidsTown() : null; }
   if (tok !== w3tok || !document.body.contains(load)) return;
   const enter = kidsPlace;
   const ok = W3.startWorld({ toCourse: !!opt?.course, lang: () => langSheet(kidsWorld), sndBtn, h, T, S, KW, kz, myAv, save, keyOf, say, earn, beep, vib, puu, toast, luckyBox, unlockAudio, screen, btn, nm, reading, mission, listenOnce, scoreOf,
