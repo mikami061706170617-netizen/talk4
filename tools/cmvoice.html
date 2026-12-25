@@ -48,24 +48,24 @@ const st = s => document.getElementById("st").textContent = s;
 const W = 1400, H = 780, CAP = (W * H - 5) * 3;
 let pages = [], cur = -1;
 const CACHE = {};
-async function speak(text) {
-  if (CACHE[text]) return CACHE[text];
+async function speak(text, g = "f") {
+  const ck = g + text; if (CACHE[ck]) return CACHE[ck];
   for (let tries = 0; tries < 6; tries++) {
     if (tries) await new Promise(r => setTimeout(r, 8000 * tries));
-    const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "f" }) }).then(r => r.json()).catch(() => ({}));
+    const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g }) }).then(r => r.json()).catch(() => ({}));
     if (!j.audio) continue;
     let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
     if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (o + 8 <= bin.length && bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4) + (u(o + 4) & 1); } const len = u(o + 4); bin = bin.slice(o + 8, len && len < 0xFFFFFF00 ? o + 8 + len : undefined); }
     const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-    return (CACHE[text] = { rate, b });
+    return (CACHE[ck] = { rate, b });
   }
   throw new Error("no voice: " + text.slice(0, 20));
 }
 document.getElementById("go").onclick = async () => {
   try {
     const clips = [], parts = [];
-    for (const lang of ["zh", "ko"]) for (let i = 0; i < LINES[lang].length; i++) {
-      st(lang + " " + i); const { rate, b } = await speak(LINES[lang][i]); clips.push({ lang, i, rate, n: b.length }); parts.push(b);
+    for (const lang of ["jp"]) for (let i = 0; i < LINES[lang].length; i++) {
+      st(lang + " " + i); const L = LINES[lang][i]; const { rate, b } = Array.isArray(L) ? await speak(L[1], L[0]) : await speak(L); clips.push({ lang, i, rate, n: b.length }); parts.push(b);
     }
     const total = parts.reduce((a, b) => a + b.length, 0), head = new TextEncoder().encode(JSON.stringify(clips));
     const all = new Uint8Array(8 + head.length + total); const dv = new DataView(all.buffer);
