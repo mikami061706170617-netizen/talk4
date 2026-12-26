@@ -134,6 +134,13 @@ body:not(.counter) #orb,body.no-orb #orb{display:none}
 @keyframes orbTalk{from{transform:scaleY(.3)}to{transform:scaleY(1.15)}}
 @keyframes orbRing{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){#orb .eye,#orb.talk .bar,#orb.listen .ring{animation:none}}
+#tryBar{margin:0 0 8px;padding:10px 12px;border-radius:16px;background:#fffdfa;box-shadow:0 6px 18px rgba(43,64,56,.08)}
+#tryBar .th{font-size:13px;color:#3e6b5b;font-weight:700;margin-bottom:6px}
+#tryBar .tc{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+#tryBar .tc button{flex:0 0 auto;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f6f2ec;border:1px solid #e6dfd4;color:#1f2d29;border-radius:999px;padding:8px 12px;font:inherit;font-size:14px}
+#tryBar .tf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:#8a8f88}
+#tryBar .tf a{color:#fff;background:#3e6b5b;border-radius:999px;padding:6px 12px;text-decoration:none;font-weight:700;white-space:nowrap}
+body:not(.counter) #tryBar{display:none}
    /* a waiting pane keeps its full size (the general .empty rule made it narrower) */
 </style>
 </head>
@@ -152,6 +159,7 @@ body:not(.counter) #orb,body.no-orb #orb{display:none}
 <main class="log" id="log"></main>
 <section id="counter" aria-live="polite"><div class="cpane visitor" id="cV"></div><div class="cpane staff" id="cS"></div><div id="orb" aria-hidden="true"><svg viewBox="0 0 120 120" width="86" height="86"><defs><radialGradient id="orbG" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#d9efe8"/><stop offset=".55" stop-color="#9cc3b5"/><stop offset="1" stop-color="#3e6b5b"/></radialGradient></defs><circle class="ring" cx="60" cy="60" r="56" fill="none" stroke="#9cc3b5" stroke-width="3"/><circle cx="60" cy="60" r="50" fill="url(#orbG)"/><ellipse cx="44" cy="32" rx="15" ry="7" fill="#fff" opacity=".35" transform="rotate(-25 44 32)"/><rect x="26" y="45" width="68" height="40" rx="20" fill="#22342f"/><rect class="eye" x="41" y="53" width="8" height="10" rx="4" fill="#e9fff8"/><rect class="eye" x="71" y="53" width="8" height="10" rx="4" fill="#e9fff8"/><g><rect class="bar" x="45" y="68" width="3" height="10" rx="1.5" fill="#cfeee4"/><rect class="bar" x="50" y="66" width="3" height="14" rx="1.5" fill="#cfeee4"/><rect class="bar" x="55" y="64" width="3" height="18" rx="1.5" fill="#cfeee4"/><rect class="bar" x="60" y="66" width="3" height="14" rx="1.5" fill="#cfeee4"/><rect class="bar" x="65" y="64" width="3" height="18" rx="1.5" fill="#cfeee4"/><rect class="bar" x="70" y="67" width="3" height="12" rx="1.5" fill="#cfeee4"/></g></svg></div></section>
 <div class="typer" id="typer"><input id="tin" enterkeyhint="send" autocomplete="off"><button id="tsend">→</button></div>
+<div id="tryBar" hidden><div class="th" id="tryHead"></div><div class="tc" id="tryChips"></div><div class="tf"><span id="tryLeft"></span><a id="tryTrial" href="business.html#trial"></a></div></div>
 <button class="auto" id="autoBtn" hidden></button>
 <button class="auto" id="liveBtn" hidden style="margin-top:8px;border-color:#d8443a;color:#ff8a7a"></button>
 <div id="liveMeter" hidden style="height:8px;background:#2a2a2a;border-radius:4px;margin:6px 4px 0;overflow:hidden"><i style="display:block;height:100%;width:0;background:#4caf50;transition:width .1s"></i></div>
@@ -554,6 +562,7 @@ function paneText(m, lang) {
 }
 function paintCounter() {
   document.body.classList.toggle("counter", counter);
+  try { paintTry(); } catch {}
   $("cntBtn").style.background = counter ? "var(--gold)" : ""; $("cntBtn").style.color = counter ? "#ffffff" : "";
   $("people").style.display = counter && !AI.proxy ? "flex" : "";   // without the AI helper the person buttons are the only way to start
   if (counter && AI.proxy && !handsFree) $("autoBtn").hidden = false;
@@ -569,6 +578,26 @@ function paintCounter() {
     if (t && !t.orig && last.text) { const s2 = document.createElement("div"); s2.className = "cs"; s2.textContent = `${c.hear}: ${last.text}`; if (id === "cS") box.append(s2); }
   }
 }
+/* ---------- Try it now (no plan code): tap a front-desk line, or type your own ---------- */
+const TRY = {
+  ja: { head: "登録なしで試せます。押すと訳します（自分で打つのも可）", left: n => `高精度AIで あと${n}回`, out: "お試しの高精度AIを使い切りました。ここからは標準の訳です",
+        trial: "7日間の無料お試し", lines: ["先にお荷物だけお預かりします", "チェックインは15時からです", "この料理は乳製品なしでもお作りできます", "朝食は7時から10時まで、1階です", "Can I leave my bags here until check-in?", "Is there pork in this dish?"] },
+  en: { head: "Try it now, no sign-up. Tap a line, or type your own", left: n => `Precise AI: ${n} left`, out: "The precise-AI tries are used up. Standard translation from here",
+        trial: "Free 7-day trial", lines: ["Can I leave my bags here until check-in?", "Is there pork in this dish?", "Where is the nearest station?", "先にお荷物だけお預かりします", "チェックインは15時からです", "この料理は乳製品なしでもお作りできます"] },
+};
+function paintTry() {
+  const bar = $("tryBar"); if (!bar) return;
+  const show = counter && !!AI?.proxy && !window.T4plan?.code(); bar.hidden = !show; if (!show) return;
+  const t = TRY[uiLang], n = window.T4plan?.trialLeft() ?? 0;
+  $("tryHead").textContent = t.head; $("tryLeft").textContent = n > 0 ? t.left(n) : t.out; $("tryTrial").textContent = t.trial;
+  $("tryTrial").href = `business.html?l=${uiLang}#trial`;
+  if (!$("tryChips").childElementCount) for (const line of t.lines) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = line;
+    b.onclick = () => { unlockAudio(); detectAndTranslate(line); };
+    $("tryChips").append(b);
+  }
+}
+paintTry();
 $("cntBtn").onclick = () => { counter = !counter; try { sessionStorage.setItem("t4-counter", counter ? "1" : "0"); } catch {} paintCounter(); if (counter && AI.proxy && !handsFree) { $("autoBtn").hidden = false; $("autoBtn").scrollIntoView?.(); } };
 
 /* ---------- Speak a result out loud, one language after another ---------- */
@@ -647,7 +676,7 @@ async function addUtterance(text, lang, who, color, detected, ai) {
   paintLog();
   // The free translator goes word by word; the AI then rewrites each line so the MEANING gets across
   if (!ai) {
-    const mm = await aiMeaning(text, lang, targets);
+    const mm = await aiMeaning(text, lang, targets, Object.fromEntries(m.out.map(t => [t.lang, t.text])));
     Names.learn(mm?.names);
     if (mm) {
       await Promise.all(m.out.map(async t => {
@@ -664,8 +693,30 @@ async function addUtterance(text, lang, who, color, detected, ai) {
   if (autoSpeak) await readOut(m);
 }
 const JA_HINT = `Japanese often leaves out who and what, and says things indirectly. Translate the MEANING, not the words: fill in the missing subject or object from the conversation, and turn set phrases into what they really mean in context (e.g. 検討します = we will think about it / probably no; 大丈夫です or 結構です = no thank you, or that's fine; よろしくお願いします = thank you, I look forward to working with you; ちょっと… = that is difficult). Short, clear sentences the listener cannot misunderstand. Japanese questions often have no question mark after voice input and may drop か: if the line asks something (question word, ending like か/の/かな/ですか/ます, or it only makes sense as a question in context), translate it as a clear question ending with "?".`;
-async function aiMeaning(text, lang, targets) {
+// Without a plan code the relay's own "translate" task is used: the free trial of the precise AI (nav.js counts it)
+// only applies to it. Without this, a visitor trying the demo saw the free translator's wording word for word.
+const TASK_LANGS = ["ja", "en", "ka", "ru", "ko", "zh"];
+async function aiTask(text, from, to, draft) {
+  const job = { task: "translate", text, from, to, draft: draft && draft !== "⚠" ? draft : "", plain: false,
+    recent: log.slice(-5, -1).map(x => `${x.who} (${x.lang}): ${x.text}`), names: Names.namesPrompt([from, to], text), shop: "" };
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), from === "ka" || to === "ka" ? 14000 : 9000);
+  try {
+    const r = await fetch(AI.proxy, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ quality: from === "ka" || to === "ka" ? "high" : "", ...job }) });
+    const j = await r.json(), raw = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").replace(/^```json|```$/g, "").trim();
+    if (/debug/.test(location.search)) console.log("t4 task", j.t4, raw);
+    if (j.t4 === "free") return null;   // trial used up: the free translator's wording stays
+    const o = JSON.parse(raw); Names.learn(o.names); return o.text ? o.text : null;
+  } catch { return null; } finally { clearTimeout(tm); }
+}
+async function aiMeaning(text, lang, targets, drafts) {
   if (!AI?.proxy || !targets.length) return null;
+  if (!window.T4plan?.code() && window.T4plan?.trialLeft() > 0 && TASK_LANGS.includes(lang) && targets.every(l => TASK_LANGS.includes(l))) {
+    const out = {};
+    await Promise.all(targets.map(async l => { const t = await aiTask(text, lang, l, drafts?.[l]); if (t) out[l] = t; }));
+    paintTry();
+    return Object.keys(out).length ? out : null;
+  }
   const want = [...new Set(targets.flatMap(l => l === "ka" ? ["ka", "en"] : [l]))];   // Georgian: the AI writes it directly; its English is the fallback
   const recent = log.slice(-5, -1).map(x => `${x.who} (${x.lang}): ${x.text}`).join("\n") || "(none yet)";
   const prompt = `You are a professional interpreter in Tbilisi (business meetings, classes, a restaurant). Translate the last line from ${LANG[lang].name} into: ${want.map(l => `${l} (${LANG[l].name})`).join(", ")}, so each listener understands exactly what the speaker means, in natural polite spoken style. Keep names and numbers exactly. Never add ideas that were not said. Use the conversation only to understand words like it/that/he; NEVER add any detail (a day, time, place, number, name or reason) that is not in the last line itself. Keep who is who exactly: I/we/us/our = the speaker's side, you = the listener. The line may come from voice input with misheard words (sounds similar but makes no sense here): translate what the speaker really meant.\n${Names.namesPrompt([lang, ...want], text)}${lang === "ja" ? "\n" + JA_HINT : ""}
@@ -1140,6 +1191,6 @@ if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll
   if (window.ResizeObserver) new ResizeObserver(later).observe(box);
 })();
 </script>
-<script src="nav.js?v=17"></script>
+<script src="nav.js?v=18"></script>
 </body>
 </html>
