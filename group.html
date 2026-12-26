@@ -1162,6 +1162,25 @@ async function warmAll() {
   st(ui.ready);
 }
 
+// Timing test (only with ?speedtest): times each step of the voice path and writes the numbers on the page
+if (/[?&]speedtest/.test(location.search)) (async () => {
+  const pre = document.createElement("pre"); pre.id = "speedOut"; pre.style.cssText = "white-space:pre-wrap;font:12px monospace;background:#fff;color:#000;padding:6px"; document.body.prepend(pre);
+  const say = t => { pre.textContent += t + "\n"; };
+  try {
+    say("loading clips…"); await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "t4speed_audio.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+    for (const [name, b64] of Object.entries(window.CLIPS)) {
+      let t = performance.now(), o;
+      try { o = await aiHear(b64, ""); } catch (e) { say(name + " hear ERR " + e); continue; }
+      const hear = performance.now() - t; let tr = "", gt = 0;
+      if (o?.text) { const to = o.lang === "ja" ? "en" : "ja"; t = performance.now(); try { tr = (await translate(o.text, o.lang, to)).text; } catch (e) { tr = "ERR " + e; } gt = performance.now() - t; }
+      say(`${name}: hear ${hear | 0} ms | google ${gt | 0} ms | ${o?.lang} complete=${o?.complete} aiTr=${JSON.stringify(o?.tr || {})} | "${o?.text}" → "${tr}"`);
+    }
+    let t = performance.now(); const ok = await speakAI("はい、お部屋は12時からご用意できます。"); say(`AI voice (ja) ${(performance.now() - t) | 0} ms incl. playing, ok=${ok}`);
+    t = performance.now(); await loadVoice("en_US-hfc_female-medium"); say(`Piper en load ${(performance.now() - t) | 0} ms`);
+    t = performance.now(); await synth("Yes, your room will be ready from 12 o'clock.", "en_US-hfc_female-medium"); say(`Piper en synth ${(performance.now() - t) | 0} ms`);
+    say("SPEEDTEST DONE");
+  } catch (e) { say("ERR " + (e?.stack || e)); }
+})();
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
 try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
 paint();
