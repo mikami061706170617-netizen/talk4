@@ -1302,7 +1302,7 @@ if (/[?&]acctest/.test(location.search)) (async () => {
       const srcN = ac.createBufferSource(); srcN.buffer = buf; const dest = ac.createMediaStreamDestination(); srcN.connect(dest);
       navigator.mediaDevices.getUserMedia = async () => dest.stream;
       const plays = []; const onP = () => plays.push(performance.now()); player.addEventListener("playing", onP);
-      const lp = livePlay; livePlay = b => { plays.push(performance.now()); return lp(b); };
+      const lp = livePlay; Live.onPlay = () => plays.push(performance.now());
       const spk = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { const f = u.onstart; u.onstart = e => { plays.push(performance.now()); f?.(e); }; spk(u); };
       const n0 = log.length;
       if (mode === "live") { await Live.start(); for (let i = 0; i < 100 && !(Live.ws && Live.ws.readyState === 1); i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 1200)); }
@@ -1313,7 +1313,7 @@ if (/[?&]acctest/.test(location.search)) (async () => {
       await new Promise(r => setTimeout(r, (at + 3) * 1000));
       clearInterval(watch);
       if (mode === "live") Live.stop(); else { handsFree = false; paintAuto(); stopAuto(); }
-      livePlay = lp; speechSynthesis.speak = spk; player.removeEventListener("playing", onP);
+      Live.onPlay = null; speechSynthesis.speak = spk; player.removeEventListener("playing", onP);
       const E = ends.map(e => t0 + e * 1000), St = starts.map(x => t0 + x * 1000);
       say(`=== ${mode} ${noisy ? "NOISY/FAR" : "clean"} ===`);
       S.forEach((s, k) => {
