@@ -98,7 +98,7 @@ body.counter #typer[hidden]{display:none}
 body.counter{background:#f6f2ec}
 body.counter .t4nav{display:none}
 body.counter{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
-body.counter #liveBtn{display:none!important}
+body.counter #liveBtn{background:#fffdfa;border-color:#3e6b5b!important;color:#3e6b5b!important;border-radius:16px;font-weight:700}
 body.counter #counter{gap:14px;width:100%;align-self:stretch;box-sizing:border-box}
 body.counter .cpane{border:0;border-radius:26px;background:#fffdfa;padding:18px 22px;box-shadow:0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
 body.counter .cpane.staff{box-shadow:inset 5px 0 0 #3e6b5b,0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
@@ -984,6 +984,20 @@ const LV = uiLang === "ja"
   ? { off: "⚡ 速いモード（Live・話しながら訳す）", on: "■ 速いモード中（押すと止まる）", plan: "速いモードは有料プラン・従業員コードで使えます", err: "速いモードにつながりませんでした", two: "言葉を2つ以上選んでください", noMic: "🎤 マイクの音が届いていません。Safariのマイク許可を確認するか、Chromeで開いてください" }
   : { off: "⚡ Fast mode (Live, translates as you talk)", on: "■ Fast mode on (press to stop)", plan: "Fast mode needs a plan or staff code", err: "Couldn't start fast mode", two: "Choose at least two languages", noMic: "🎤 No sound from the microphone. Check the mic permission or try Chrome" };
 const Live = { on: false, ws: null, ctx: null, stream: null, proc: null, playUntil: 0, cur: null, retry: 0 };
+// Without a plan code (the demo), fast mode runs on the paid AI: each go is short and a phone gets a few a day,
+// so one visitor can't use up the budget. (Kept on this phone only; the relay's own daily limits still apply.)
+const LIVE_TRY = { minutes: 3, perDay: 5 };
+const LVT = uiLang === "ja"
+  ? { cap: `速いモードのお試しは1回${LIVE_TRY.minutes}分までです。続けるときは、もう一度押してください`, day: "今日の速いモードのお試しは終わりました。7日間の無料お試しで続けて使えます" }
+  : { cap: `A fast-mode try lasts up to ${LIVE_TRY.minutes} minutes. Press again to go on`, day: "Today's fast-mode tries are used up. The 7-day free trial lets you keep using it" };
+function liveTryOk() {
+  if (window.T4plan?.code()) return true;
+  const d = new Date().toISOString().slice(0, 10); let r = {}; try { r = JSON.parse(localStorage.getItem("t4-live-try") || "{}"); } catch {}
+  if (r.d !== d) r = { d, n: 0 };
+  if (r.n >= LIVE_TRY.perDay) return false;
+  r.n++; try { localStorage.setItem("t4-live-try", JSON.stringify(r)); } catch {}
+  return true;
+}
 const scriptLang = (t, langs) => {
   const by = [["ka", /[\u10a0-\u10ff]/], ["ru", /[\u0400-\u04ff]/], ["ko", /[\uac00-\ud7af]/], ["ja", /[\u3040-\u30ff]/], ["zh", /[\u4e00-\u9fff]/]];
   for (const [l, re] of by) if (re.test(t) && langs.includes(l)) return l;
@@ -1108,6 +1122,9 @@ function livePlay(b64) {
   (Live.srcs = Live.srcs || []).push(src); src.onended = () => { Live.srcs = Live.srcs.filter(x => x !== src); };
 }
 Live.start = async () => {
+  if (!liveTryOk()) { st(LVT.day); return; }
+  clearTimeout(Live.capT);
+  if (!window.T4plan?.code()) Live.capT = setTimeout(() => { if (Live.on) { Live.stop(); st(LVT.cap); } }, LIVE_TRY.minutes * 60e3);
   if (handsFree) { handsFree = false; stopAuto(); paintAuto(); }
   if (rec) stopRec(); stopReading();
   const ctx = new (window.AudioContext || window.webkitAudioContext)(); const resumed = ctx.resume().catch(() => {});   // must start inside the tap (Safari)
@@ -1180,6 +1197,7 @@ Live.start = async () => {
   }, 300);
 };
 Live.stop = () => {
+  clearTimeout(Live.capT);
   Live.on = false; paintLive(); clearInterval(Live.rescueT); $("liveMeter").hidden = true;
   try { Live.ws?.close(); } catch {} Live.ws = null;
   try { Live.proc?.disconnect(); Live.stream?.getTracks().forEach(t => t.stop()); Live.ctx?.close(); } catch {}
