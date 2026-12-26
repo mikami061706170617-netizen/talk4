@@ -616,39 +616,6 @@ async function speakAI(text) {
     return 1;
   } catch { return 0; }
 }
-// Quick voice: Google Translate's own reader. It is an mp3 that starts playing in a fraction of a second,
-// where the AI voice takes about 3 s to arrive. Not for Georgian (it has none); the other voices stay as backup.
-const GT_TTS = { ja: "ja", en: "en", ko: "ko", zh: "zh-CN", ru: "ru" };
-function gtParts(text) {   // the reader takes up to about 200 letters at a time
-  const out = []; for (const p of splitForVoice(text)) { let r = p; while (r.length > 180) { let cut = r.lastIndexOf(" ", 180); if (cut < 60) cut = 180; out.push(r.slice(0, cut)); r = r.slice(cut).trim(); } if (r) out.push(r); }
-  return out;
-}
-let gtRun = 0;
-function gtPlay(url) {
-  const my = ++gtRun;
-  return new Promise(res => {
-    let started = false, fin = false, watch = 0;
-    const P = () => { started = true; tmMark("voice"); }, E = () => end(1), R = () => end(started ? 1 : 0);
-    const end = v => { if (fin) return; fin = true; clearInterval(watch); player.removeEventListener("playing", P); player.removeEventListener("ended", E); player.removeEventListener("error", R); res(v); };
-    try { speechSynthesis.cancel(); } catch {}
-    player.stop(); player.playbackRate = 1;
-    player.addEventListener("playing", P); player.addEventListener("ended", E); player.addEventListener("error", R);
-    player.src = url; player.play().catch(() => end(0)); playing = player;
-    setTimeout(() => { if (!started) { if (my === gtRun) player.stop(); end(0); } }, 2500);   // didn't start: use another voice
-    watch = setInterval(() => { if (my !== gtRun || (started && player.paused)) end(1); }, 250);   // finished, stopped, or another voice took over
-  });
-}
-async function speakGT(text, lang) {
-  const tl = GT_TTS[lang]; if (!tl || !TUNE.gtVoice) return 0;
-  const parts = gtParts(text), my = voiceRun;
-  for (let i = 0; i < parts.length; i++) {
-    if (my !== voiceRun) return 1;
-    if (Tm && !Tm.path) Tm.path = "Google";
-    const ok = await gtPlay(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(parts[i])}`);
-    if (!ok) { if (Tm && Tm.path === "Google" && !Tm.voice) Tm.path = ""; return i > 0 ? 1 : 0; }
-  }
-  return 1;
-}
 // Timing on this phone, for checking where the time goes. Off for everyone; open the page once with
 // ?t4time=1 to turn it on for this phone (?t4time=0 turns it off). A small line at the top then shows, for the
 // last sentence, how long after the speaker stopped the words, the translation and the voice came.
@@ -665,7 +632,6 @@ function paintTm() {
 }
 function sayAndWait(text, lang) {
   return new Promise(async done => {
-    if (await speakGT(text, lang)) return done();
     // Georgian: the downloaded voice sometimes reads only the punctuation ("period"); the AI voice reads it properly
     if (lang === "ka" && await speakAI(text)) return done();
     const plan = voicePlan(lang, "f");
@@ -957,7 +923,7 @@ Answer only JSON: {"lang":"<code>","text":"<transcript>","tr":{"<code>":"<transl
 let held = null, speakingNow = false;
 // Timing of hands-free: the AI is already asked after a short pause (the sentence itself still ends at 1 s of quiet);
 // a sentence left hanging waits this long for the rest; quickVoice: don't wait for a voice that is slow to start
-const TUNE = { ahead: 450, hold: 2500, quickVoice: true, gtVoice: true };
+const TUNE = { ahead: 450, hold: 2500, quickVoice: true };
 function holdTimer() {   // someone is talking right now: give them time; otherwise translate what we have
   return setTimeout(() => { if (!held) return; if (speakingNow) { held.timer = holdTimer(); return; }
     const h = held; held = null; queue = queue.then(() => publish(h.out)); }, TUNE.hold);
@@ -1233,7 +1199,6 @@ if (/speedtest=pipe/.test(location.search)) (async () => {
   const pre = document.createElement("pre"); pre.style.cssText = "white-space:pre-wrap;font:12px monospace;background:#fff;color:#000;padding:6px"; document.body.prepend(pre);
   const say = t => { pre.textContent += t + "\n"; };
   try {
-    if (/cur/.test(location.search)) TUNE.gtVoice = false;
     say("mode " + JSON.stringify(TUNE));
     const tts = async text => { const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "m" }) }).then(r => r.json());
       let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
@@ -1252,11 +1217,11 @@ if (/speedtest=pipe/.test(location.search)) (async () => {
     const seen = new Map(), plays = []; player.addEventListener("playing", () => plays.push(performance.now()));
     const spk = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { const f = u.onstart; u.onstart = e => { plays.push(performance.now()); f?.(e); }; spk(u); };
     const n0 = log.length;
-    // how fast the Google voice starts, on its own
-    const gb = document.createElement("button"); gb.textContent = "▶ GT TEST"; pre.after(gb);
-    gb.onclick = async () => { for (const [t, l] of [["チェックインの前でも、お荷物はお預かりできます。", "ja"], ["You can leave your luggage even before check-in.", "en"], ["ホテルの近くにコンビニはありますか？", "ja"], ["Breakfast is from 7 to 10 on the first floor.", "en"]]) {
-      const t0 = performance.now(); let st0 = 0; const P = () => { st0 = performance.now(); }; player.addEventListener("playing", P);
-      const ok = await speakGT(t, l); player.removeEventListener("playing", P); say(`GT ${l}: ok=${ok} starts ${st0 ? ((st0 - t0) | 0) + " ms" : "never"}`); } say("GT DONE"); };
+    // how long the AI voice takes, short vs long text
+    const gb = document.createElement("button"); gb.textContent = "▶ TTS TEST"; pre.after(gb);
+    gb.onclick = async () => { for (const t of ["はい、", "チェックインの前でも、", "チェックインの前でも、お荷物はお預かりできます。", "チェックインの前でも、お荷物はお預かりできます。朝ごはんは七時から十時まで、一階のレストランです。", "Yes,", "You can leave your luggage even before check-in."]) {
+      const t0 = performance.now(); const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text: t, g: "f" }) }).then(r => r.json());
+      say(`TTS ${t.length}字: ${(performance.now() - t0) | 0} ms ${j.audio ? "" : "NO AUDIO " + (j.error?.message || "")}`); } say("TTS DONE"); };
     const go = document.createElement("button"); go.id = "pipeGo"; go.textContent = "▶ PIPE START"; pre.after(go);
     await new Promise(r => go.onclick = r); go.remove();
     handsFree = true; paintAuto(); const ready = startAuto(); ac.resume(); await ready; recording?.ctx.resume(); const t0 = performance.now(); srcN.start();
