@@ -1238,6 +1238,75 @@ async function warmAll() {
   st(ui.ready);
 }
 
+
+// TEST ONLY (?acctest): 12 front-desk sentences played in as the microphone, clean or noisy/far, through
+// fast mode or hands-free mode; prints what was heard and translated and the seconds
+if (/[?&]acctest/.test(location.search)) (async () => {
+  const pre = document.createElement("pre"); pre.id = "acc"; pre.style.cssText = "white-space:pre-wrap;font:11px monospace;background:#fff;color:#000;padding:6px"; document.body.prepend(pre);
+  const say = t => { pre.textContent += t + "\n"; };
+  try {
+    LIVE_TRY.minutes = 999; LIVE_TRY.perDay = 999;
+    const tts = async (text, g) => { const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g }) }).then(r => r.json());
+      let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
+      if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4); } bin = bin.slice(o + 8); }
+      const n = bin.length >> 1, pcm = new Float32Array(n); for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = v / 32768; } return { pcm, rate }; };
+    // parts joined with a pause (the "|" marks a 0.9 s pause mid-sentence)
+    const S = [
+      ["チェックインは午後3時からです。", "f"],
+      ["お荷物は、チェックアウトの後も|夕方6時までお預かりできます。", "f"],
+      ["田中様、ご予約は2泊、朝食付きで、お一人様12,800円です。", "m"],
+      ["Wi-Fiのパスワードは、お部屋のカードに書いてあります。", "f"],
+      ["大浴場は1階で、夜は11時まで、朝は6時から使えます。", "m"],
+      ["タクシーをお呼びしましょうか？駅までは10分ほどです。", "f"],
+      ["Hi, I have a reservation under the name Johnson, for two nights.", "m"],
+      ["Can we check out at noon instead of eleven?", "f"],
+      ["Is breakfast included? And what time does it start?", "m"],
+      ["My flight leaves at 7:45 tomorrow morning,|can you call a taxi for 5:30?", "f"],
+      ["Do you have a room with two beds? We are three people.", "m"],
+      ["Where is the nearest ATM or convenience store?", "f"],
+    ];
+    say("making clips…");
+    const clips = [];
+    for (const [t, g] of S) { const ps = []; for (const part of t.split("|")) ps.push(await tts(part, g)); clips.push(ps); }
+    const rate = clips[0][0].rate;
+    say("clips ready (" + rate + " Hz)");
+    async function run(mode, noisy) {
+      const GAP = mode === "live" ? 8 : 12, parts = [], ends = [], starts = []; let at = 2;
+      parts.push(new Float32Array(rate * 2));
+      for (const ps of clips) { starts.push(at); ps.forEach((c, k) => { if (k) { parts.push(new Float32Array(Math.round(rate * 0.9))); at += 0.9; } parts.push(c.pcm); at += c.pcm.length / rate; }); ends.push(at); parts.push(new Float32Array(rate * GAP)); at += GAP; }
+      const all = new Float32Array(parts.reduce((a, x) => a + x.length, 0)); let o = 0; for (const x of parts) { all.set(x, o); o += x.length; }
+      let ph = 0; for (let i = 0; i < all.length; i++) { const room = noisy ? (Math.random() - 0.5) * 0.04 + Math.sin(ph += 2 * Math.PI * 100 / rate) * 0.012 : (Math.random() - 0.5) * 0.003; all[i] = all[i] * (noisy ? 0.3 : 1) + room; }
+      const ac = new AudioContext({ sampleRate: rate }), buf = ac.createBuffer(1, all.length, rate); buf.getChannelData(0).set(all);
+      const srcN = ac.createBufferSource(); srcN.buffer = buf; const dest = ac.createMediaStreamDestination(); srcN.connect(dest);
+      navigator.mediaDevices.getUserMedia = async () => dest.stream;
+      const plays = []; const onP = () => plays.push(performance.now()); player.addEventListener("playing", onP);
+      const lp = livePlay; livePlay = b => { plays.push(performance.now()); return lp(b); };
+      const spk = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { const f = u.onstart; u.onstart = e => { plays.push(performance.now()); f?.(e); }; spk(u); };
+      const n0 = log.length;
+      if (mode === "live") { await Live.start(); for (let i = 0; i < 100 && !(Live.ws && Live.ws.readyState === 1); i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 1200)); }
+      else { handsFree = true; paintAuto(); await startAuto(); recording?.ctx.resume(); }
+      ac.resume(); const t0 = performance.now(); srcN.start();
+      const seen = new Map();
+      const watch = setInterval(() => { for (const m of log.slice(n0)) { const r = seen.get(m) || {}; if (!r.t && m.text && m.text !== "…") r.t = performance.now(); if (!r.o && m.out?.some(x => x.text)) r.o = performance.now(); seen.set(m, r); } }, 20);
+      await new Promise(r => setTimeout(r, (at + 3) * 1000));
+      clearInterval(watch);
+      if (mode === "live") Live.stop(); else { handsFree = false; paintAuto(); stopAuto(); }
+      livePlay = lp; speechSynthesis.speak = spk; player.removeEventListener("playing", onP);
+      const E = ends.map(e => t0 + e * 1000), St = starts.map(x => t0 + x * 1000);
+      say(`=== ${mode} ${noisy ? "NOISY/FAR" : "clean"} ===`);
+      S.forEach((s, k) => {
+        const nx = St[k + 1] ?? Infinity, ms = [...seen.entries()].filter(([m, r]) => r.t && r.t > St[k] && r.t < nx);
+        const v = plays.find(p => p > St[k] && p < nx);
+        const f = x => x ? ((x - E[k]) / 1000).toFixed(1) : "-";
+        say(`#${k + 1} 文字${ms.length ? f(ms[0][1].t) : "-"} 訳${ms.length ? f(ms[0][1].o) : "-"} 声${f(v)} | ` + (ms.length ? ms.map(([m]) => (m.raw && noNoise(m.raw).trim() !== m.text ? "[live:" + noNoise(m.raw).trim() + "] " : "") + m.text + " → " + (m.out || []).map(x => x.text).join(" / ")).join(" ‖ ") : "(nothing)"));
+      });
+    }
+    for (const [label, mode, noisy] of [["LIVE clean", "live", 0], ["LIVE noisy", "live", 1], ["HANDS clean", "hands", 0], ["HANDS noisy", "hands", 1]]) {
+      const b = document.createElement("button"); b.textContent = "▶ " + label; b.style.margin = "2px"; pre.after(b);
+      b.onclick = async () => { b.disabled = true; await run(mode, noisy); say(label + " DONE"); };
+    }
+  } catch (e) { say("ERR " + (e?.stack || e)); }
+})();
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
 try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
 paint(); paintTm();
