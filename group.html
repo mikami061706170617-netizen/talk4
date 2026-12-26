@@ -610,13 +610,62 @@ async function speakAI(text) {
     if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (o + 8 <= bin.length && bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4) + (u(o + 4) & 1); } const len = u(o + 4); bin = bin.slice(o + 8, len && len < 0xFFFFFF00 ? o + 8 + len : undefined); }   // a ready WAV: only its sound part (the AI label stored after it was played as a loud noise at the end)
     const n = bin.length >> 1, pcm = new Float32Array(n);
     for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = v / 32768; }
-    playPCM(pcm, rate, 1);
+    if (Tm && !Tm.path) Tm.path = "AI";
+    playPCM(pcm, rate, 1); tmMark("voice");
     await new Promise(r => { player.onended = r; setTimeout(r, n / rate * 1000 + 500); });
     return 1;
   } catch { return 0; }
 }
+// Quick voice: Google Translate's own reader. It is an mp3 that starts playing in a fraction of a second,
+// where the AI voice takes about 3 s to arrive. Not for Georgian (it has none); the other voices stay as backup.
+const GT_TTS = { ja: "ja", en: "en", ko: "ko", zh: "zh-CN", ru: "ru" };
+function gtParts(text) {   // the reader takes up to about 200 letters at a time
+  const out = []; for (const p of splitForVoice(text)) { let r = p; while (r.length > 180) { let cut = r.lastIndexOf(" ", 180); if (cut < 60) cut = 180; out.push(r.slice(0, cut)); r = r.slice(cut).trim(); } if (r) out.push(r); }
+  return out;
+}
+let gtRun = 0;
+function gtPlay(url) {
+  const my = ++gtRun;
+  return new Promise(res => {
+    let started = false, fin = false, watch = 0;
+    const P = () => { started = true; tmMark("voice"); }, E = () => end(1), R = () => end(started ? 1 : 0);
+    const end = v => { if (fin) return; fin = true; clearInterval(watch); player.removeEventListener("playing", P); player.removeEventListener("ended", E); player.removeEventListener("error", R); res(v); };
+    try { speechSynthesis.cancel(); } catch {}
+    player.stop(); player.playbackRate = 1;
+    player.addEventListener("playing", P); player.addEventListener("ended", E); player.addEventListener("error", R);
+    player.src = url; player.play().catch(() => end(0)); playing = player;
+    setTimeout(() => { if (!started) { if (my === gtRun) player.stop(); end(0); } }, 2500);   // didn't start: use another voice
+    watch = setInterval(() => { if (my !== gtRun || (started && player.paused)) end(1); }, 250);   // finished, stopped, or another voice took over
+  });
+}
+async function speakGT(text, lang) {
+  const tl = GT_TTS[lang]; if (!tl || !TUNE.gtVoice) return 0;
+  const parts = gtParts(text), my = voiceRun;
+  for (let i = 0; i < parts.length; i++) {
+    if (my !== voiceRun) return 1;
+    if (Tm && !Tm.path) Tm.path = "Google";
+    const ok = await gtPlay(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(parts[i])}`);
+    if (!ok) { if (Tm && Tm.path === "Google" && !Tm.voice) Tm.path = ""; return i > 0 ? 1 : 0; }
+  }
+  return 1;
+}
+// Timing on this phone, for checking where the time goes. Off for everyone; open the page once with
+// ?t4time=1 to turn it on for this phone (?t4time=0 turns it off). A small line at the top then shows, for the
+// last sentence, how long after the speaker stopped the words, the translation and the voice came.
+const T4V = "v43";
+const TIMING = (() => { try { const q = new URLSearchParams(location.search).get("t4time"); if (q === "1" || q === "0") localStorage.setItem("t4-time", q); return localStorage.getItem("t4-time") === "1"; } catch { return false; } })();
+let Tm = null;
+function tmMark(k) { if (!Tm || Tm[k]) return; Tm[k] = Date.now(); paintTm(); }
+function paintTm() {
+  if (!TIMING) return;
+  let d = $("t4tm"); if (!d) { d = document.createElement("div"); d.id = "t4tm"; d.style.cssText = "position:fixed;left:6px;right:6px;top:calc(2px + env(safe-area-inset-top,0px));z-index:50;font:12px/1.4 ui-monospace,monospace;background:rgba(255,255,255,.85);color:#333;padding:2px 6px;border-radius:6px;pointer-events:none;text-align:center"; document.body.append(d); }
+  if (!Tm) { d.textContent = T4V + " ⏱"; return; }
+  const s = k => Tm[k] ? ((Tm[k] - Tm.end) / 1000).toFixed(1) + "秒" : "…";
+  d.textContent = `${T4V} 話し終わりから 文字${s("heard")} 訳${s("tr")} 声${s("voice")}${Tm.path ? "(" + Tm.path + ")" : ""}${Tm.tier ? " " + Tm.tier : ""}`;
+}
 function sayAndWait(text, lang) {
   return new Promise(async done => {
+    if (await speakGT(text, lang)) return done();
     // Georgian: the downloaded voice sometimes reads only the punctuation ("period"); the AI voice reads it properly
     if (lang === "ka" && await speakAI(text)) return done();
     const plan = voicePlan(lang, "f");
@@ -628,13 +677,13 @@ function sayAndWait(text, lang) {
     if (!plan.id) {
       const u = new SpeechSynthesisUtterance(text); u.lang = LANG[lang].sr; if (plan.nv) u.voice = plan.nv; u.pitch = plan.pitch; u.volume = 1;
       let started = false, fin = false; const end = () => { if (!fin) { fin = true; done(); } };
-      u.onstart = () => { started = true; }; u.onend = u.onerror = () => { if (started) end(); };
+      u.onstart = () => { started = true; if (Tm && !Tm.path) Tm.path = "端末"; tmMark("voice"); }; u.onend = u.onerror = () => { if (started) end(); };
       speechSynthesis.speak(u);
       // The phone's voice didn't start (iPhone while the microphone is on): the AI reads it instead
       setTimeout(async () => { if (started || speechSynthesis.speaking || fin) return; speechSynthesis.cancel(); await speakAI(text); end(); }, 1500);
       setTimeout(end, 4000 + text.length * 250); return;
     }
-    try { await speakPiper(text, plan.id, plan.rate); } catch { await speakAI(text); }
+    try { if (Tm && !Tm.path) Tm.path = "DL"; await speakPiper(text, plan.id, plan.rate); tmMark("voice"); } catch { if (Tm && Tm.path === "DL") Tm.path = ""; await speakAI(text); }
     done();
   });
 }
@@ -678,7 +727,7 @@ async function addUtterance(text, lang, who, color, detected, ai) {
     if (t.text) { if (!t.rom) t.rom = romFor(t.text, t.lang); return; }
     try { const r = await translate(text, lang, t.lang); t.text = r.text; t.rom = r.rom; } catch { t.text = "⚠"; }
   }));
-  paintLog();
+  paintLog(); if (ai?.tm) tmMark("tr");
   // The free translator goes word by word; the AI then rewrites each line so the MEANING gets across
   if (!ai) {
     const mm = await aiMeaning(text, lang, targets, Object.fromEntries(m.out.map(t => [t.lang, t.text])));
@@ -838,7 +887,7 @@ async function startAuto() {
     }
     if (heard && (Date.now() - lastLoud > 1000 || Date.now() - started > 25000)) {
       const clip = chunks, early = ahead; chunks = []; heard = false; ahead = null;
-      if (lastLoud - started > 350) queue = queue.then(() => sendClip(clip, ctx.sampleRate, early));   // ignore short clicks and bumps
+      if (lastLoud - started > 350) { const endAt = lastLoud; queue = queue.then(() => sendClip(clip, ctx.sampleRate, early, endAt)); }   // ignore short clicks and bumps
     }
   };
   band.connect(proc); proc.connect(ctx.destination);
@@ -898,6 +947,7 @@ Answer only JSON: {"lang":"<code>","text":"<transcript>","tr":{"<code>":"<transl
   let out; try { out = JSON.parse(raw); }
   catch { out = JSON.parse(raw.replace(/\\(?!["\\/bfnrtu])/g, "").replace(/[\u0000-\u001f]/g, " ")); }   // the AI sometimes adds a stray backslash or line break
   if (out) { out.text = noNoise(out.text).trim(); for (const k in out.tr || {}) out.tr[k] = noNoise(out.tr[k]).trim(); }   // sounds are not words
+  if (out) out.t4 = j.t4;
   if (out && j.t4 === "free") out.tr = {};   // free AI: it only listens; Google Translate (better than the light AI) translates
   if (out?.tr?.ka && /[^\u10A0-\u10FF\s\d.,!?;:'"()«»\-–—%₾$€/]/.test(out.tr.ka)) delete out.tr.ka;   // broken Georgian (Cyrillic/odd letters mixed in): use Google
   return out;
@@ -907,14 +957,14 @@ Answer only JSON: {"lang":"<code>","text":"<transcript>","tr":{"<code>":"<transl
 let held = null, speakingNow = false;
 // Timing of hands-free: the AI is already asked after a short pause (the sentence itself still ends at 1 s of quiet);
 // a sentence left hanging waits this long for the rest; quickVoice: don't wait for a voice that is slow to start
-const TUNE = { ahead: 450, hold: 2500, quickVoice: true };
+const TUNE = { ahead: 450, hold: 2500, quickVoice: true, gtVoice: true };
 function holdTimer() {   // someone is talking right now: give them time; otherwise translate what we have
   return setTimeout(() => { if (!held) return; if (speakingNow) { held.timer = holdTimer(); return; }
     const h = held; held = null; queue = queue.then(() => publish(h.out)); }, TUNE.hold);
 }
 const publish = out => { const i = people.findIndex(p => p.lang === out.lang);
   return addUtterance(out.text, out.lang, i >= 0 ? label(people[i], i) : (LANG[out.lang]?.name || "?"), i >= 0 ? COLORS[i] : "var(--muted)", true, out); };
-async function sendClip(clip, rate, early) {
+async function sendClip(clip, rate, early, endAt) {
   let audio = clip, before = "";
   if (held) { clearTimeout(held.timer); audio = held.clip.concat(clip); before = held.out.text; held = null; }
   st(ui.translating);
@@ -922,6 +972,7 @@ async function sendClip(clip, rate, early) {
     // the answer asked for at the pause, if it was asked about the same sentence
     const out = early && early.before === before ? await early.p.catch(() => aiHear(toWav(clip, rate), before)) : await aiHear(toWav(clip, rate), before);
     if (!out.text || !LANG[out.lang]) { st(handsFree ? ui.autoOn : ""); return; }
+    if (endAt) { Tm = { end: endAt, tier: out.t4 === "free" ? "" : out.t4 || "" }; out.tm = 1; tmMark("heard"); }
     const secs = audio.reduce((a, c) => a + c.length, 0) / rate;
     if (out.complete === false && secs < 45 && handsFree) {
       st("… " + out.text);
@@ -1176,9 +1227,53 @@ async function warmAll() {
   st(ui.ready);
 }
 
+// Whole-path test (only with ?speedtest=pipe): a recorded voice is played into the app as if it were the
+// microphone; it measures, from the end of each sentence, when the words, the translation and the voice appear
+if (/speedtest=pipe/.test(location.search)) (async () => {
+  const pre = document.createElement("pre"); pre.style.cssText = "white-space:pre-wrap;font:12px monospace;background:#fff;color:#000;padding:6px"; document.body.prepend(pre);
+  const say = t => { pre.textContent += t + "\n"; };
+  try {
+    if (/cur/.test(location.search)) TUNE.gtVoice = false;
+    say("mode " + JSON.stringify(TUNE));
+    const tts = async text => { const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "m" }) }).then(r => r.json());
+      let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
+      if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4); } bin = bin.slice(o + 8); }
+      const n = bin.length >> 1, pcm = new Float32Array(n); for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = v / 32768; } return { pcm, rate }; };
+    const lines = ["チェックインの前でも、お荷物はお預かりできます。", "Is there a convenience store near the hotel?", "朝ごはんは七時から十時まで、一階のレストランです。"];
+    const clips = []; for (const l of lines) clips.push(await tts(l));
+    const rate = clips[0].rate, GAP = 14, parts = [], ends = []; let at = 1;
+    parts.push(new Float32Array(rate * 1));
+    for (const c of clips) { parts.push(c.pcm); at += c.pcm.length / rate; ends.push(at); parts.push(new Float32Array(rate * GAP)); at += GAP; }
+    const all = new Float32Array(parts.reduce((a, x) => a + x.length, 0)); let o = 0; for (const x of parts) { all.set(x, o); o += x.length; }
+    for (let i = 0; i < all.length; i++) all[i] += (Math.random() - 0.5) * 0.003;   // a little room noise
+    const ac = new AudioContext({ sampleRate: rate }), buf = ac.createBuffer(1, all.length, rate); buf.getChannelData(0).set(all);
+    const srcN = ac.createBufferSource(); srcN.buffer = buf; const dest = ac.createMediaStreamDestination(); srcN.connect(dest);
+    navigator.mediaDevices.getUserMedia = async () => dest.stream;
+    const seen = new Map(), plays = []; player.addEventListener("playing", () => plays.push(performance.now()));
+    const spk = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { const f = u.onstart; u.onstart = e => { plays.push(performance.now()); f?.(e); }; spk(u); };
+    const n0 = log.length;
+    // how fast the Google voice starts, on its own
+    const gb = document.createElement("button"); gb.textContent = "▶ GT TEST"; pre.after(gb);
+    gb.onclick = async () => { for (const [t, l] of [["チェックインの前でも、お荷物はお預かりできます。", "ja"], ["You can leave your luggage even before check-in.", "en"], ["ホテルの近くにコンビニはありますか？", "ja"], ["Breakfast is from 7 to 10 on the first floor.", "en"]]) {
+      const t0 = performance.now(); let st0 = 0; const P = () => { st0 = performance.now(); }; player.addEventListener("playing", P);
+      const ok = await speakGT(t, l); player.removeEventListener("playing", P); say(`GT ${l}: ok=${ok} starts ${st0 ? ((st0 - t0) | 0) + " ms" : "never"}`); } say("GT DONE"); };
+    const go = document.createElement("button"); go.id = "pipeGo"; go.textContent = "▶ PIPE START"; pre.after(go);
+    await new Promise(r => go.onclick = r); go.remove();
+    handsFree = true; paintAuto(); const ready = startAuto(); ac.resume(); await ready; recording?.ctx.resume(); const t0 = performance.now(); srcN.start();
+    const watch = setInterval(() => { log.slice(n0).forEach((m, i) => { const r = seen.get(m) || {}; if (!r.shown) r.shown = performance.now(); if (!r.tr && m.out.every(x => x.text)) r.tr = performance.now(); r.i = i; seen.set(m, r); }); }, 20);
+    await new Promise(r => setTimeout(r, (at + 1) * 1000));
+    clearInterval(watch); handsFree = false; paintAuto(); stopAuto();
+    const endAbs = ends.map(e => t0 + e * 1000);
+    [...seen.entries()].forEach(([m, r], k) => {
+      const e = endAbs.filter(x => x <= r.shown).pop() ?? endAbs[k]; const v = plays.find(p => p > r.tr);
+      say(`#${k + 1} "${m.text}" → "${m.out.map(x => x.text).join(" / ")}"\n   words +${((r.shown - e) / 1000).toFixed(2)} s | translation +${((r.tr - e) / 1000).toFixed(2)} s | voice starts +${v ? ((v - e) / 1000).toFixed(2) : "?"} s`);
+    });
+    say("PIPE DONE");
+  } catch (e) { say("ERR " + (e?.stack || e)); }
+})();
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
 try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
-paint();
+paint(); paintTm();
 let first = true; try { first = !localStorage.getItem("t4g"); } catch {}
 if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll();
 </script>
