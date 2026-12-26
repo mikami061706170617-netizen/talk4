@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Talk4 speed test</title>
+<style>body{font:14px monospace;margin:8px}iframe{width:400px;height:300px}</style>
+<button id="go">run</button> <span id="state">loading…</span>
+<pre id="out"></pre>
+<iframe id="f" src="group.html?ui=ja&speedtest#counter"></iframe>
+<script src="t4speed_audio.js"></script>
+<script>
+const out = document.getElementById("out"), say = s => { out.textContent += s + "\n"; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function ready() { for (let i = 0; i < 60; i++) { if (f.contentWindow.T4) return f.contentWindow.T4; await wait(500); } throw "no T4"; }
+async function run() {
+  const T = await ready(); document.getElementById("state").textContent = "running";
+  for (const [name, b64] of Object.entries(CLIPS)) {
+    let t = performance.now(); let o;
+    try { o = await T.aiHear(b64, ""); } catch (e) { say(name + " aiHear ERR " + e); continue; }
+    const hear = performance.now() - t;
+    let tr = "", gt = 0;
+    if (o.text) { const to = o.lang === "ja" ? "en" : "ja"; t = performance.now(); try { tr = (await T.translate(o.text, o.lang, to)).text; } catch (e) { tr = "ERR " + e; } gt = performance.now() - t; }
+    say(`${name}: hear ${hear|0} ms | google ${gt|0} ms | lang=${o.lang} complete=${o.complete} aiTr=${JSON.stringify(o.tr||{})} | "${o.text}" → "${tr}"`);
+  }
+  let t = performance.now(); const ok = await T.speakAI("はい、お部屋は12時からご用意できます。"); say(`speakAI (AI voice, ja) ${(performance.now()-t)|0} ms incl. playing, ok=${ok}`);
+  t = performance.now(); try { await T.loadVoice("en_US-hfc_female-medium"); say(`Piper en load ${(performance.now()-t)|0} ms`); t = performance.now(); await T.synth("Yes, your room will be ready from 12 o'clock.", "en_US-hfc_female-medium"); say(`Piper en synth ${(performance.now()-t)|0} ms`); } catch (e) { say("piper ERR " + e); }
+  document.getElementById("state").textContent = "done";
+}
+document.getElementById("go").onclick = run;
+</script>
