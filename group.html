@@ -714,7 +714,7 @@ async function aiMeaning(text, lang, targets, drafts) {
   if (!window.T4plan?.code() && window.T4plan?.trialLeft() > 0 && TASK_LANGS.includes(lang) && targets.every(l => TASK_LANGS.includes(l))) {
     const out = {};
     await Promise.all(targets.map(async l => { const t = await aiTask(text, lang, l, drafts?.[l]); if (t) out[l] = t; }));
-    paintTry();
+    setTimeout(paintTry, 400);   // the count is saved by nav.js just after the answer arrives
     return Object.keys(out).length ? out : null;
   }
   const want = [...new Set(targets.flatMap(l => l === "ka" ? ["ka", "en"] : [l]))];   // Georgian: the AI writes it directly; its English is the fallback
