@@ -1224,7 +1224,9 @@ if (/speedtest=pipe/.test(location.search)) (async () => {
     const seen = new Map(), plays = []; player.addEventListener("playing", () => plays.push(performance.now()));
     const spk = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { const f = u.onstart; u.onstart = e => { plays.push(performance.now()); f?.(e); }; spk(u); };
     const n0 = log.length;
-    handsFree = true; paintAuto(); await startAuto(); await ac.resume(); const t0 = performance.now(); srcN.start();
+    const go = document.createElement("button"); go.id = "pipeGo"; go.textContent = "▶ PIPE START"; pre.after(go);
+    await new Promise(r => go.onclick = r); go.remove();
+    handsFree = true; paintAuto(); const ready = startAuto(); ac.resume(); await ready; recording?.ctx.resume(); const t0 = performance.now(); srcN.start();
     const watch = setInterval(() => { log.slice(n0).forEach((m, i) => { const r = seen.get(m) || {}; if (!r.shown) r.shown = performance.now(); if (!r.tr && m.out.every(x => x.text)) r.tr = performance.now(); r.i = i; seen.set(m, r); }); }, 20);
     await new Promise(r => setTimeout(r, (at + 1) * 1000));
     clearInterval(watch); handsFree = false; paintAuto(); stopAuto();
