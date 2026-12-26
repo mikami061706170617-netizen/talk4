@@ -704,7 +704,7 @@ async function aiTask(text, from, to, draft) {
     const r = await fetch(AI.proxy, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ quality: from === "ka" || to === "ka" ? "high" : "", ...job }) });
     const j = await r.json(), raw = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").replace(/^```json|```$/g, "").trim();
-    if (/debug/.test(location.search)) console.log("t4 task", j.t4, raw);
+    if (/debug/.test(location.search)) { let d = document.getElementById("t4dbg"); if (!d) { d = document.createElement("pre"); d.id = "t4dbg"; d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99;background:#ffe;font:11px monospace;white-space:pre-wrap;max-height:40vh;overflow:auto;margin:0;padding:4px"; document.body.append(d); } d.textContent = r.status + " t4=" + j.t4 + " " + (j.error?.message || "") + "\n" + raw.slice(0, 300); }
     if (j.t4 === "free") return null;   // trial used up: the free translator's wording stays
     const o = JSON.parse(raw); Names.learn(o.names); return o.text ? o.text : null;
   } catch { return null; } finally { clearTimeout(tm); }
