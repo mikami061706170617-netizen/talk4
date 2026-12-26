@@ -699,7 +699,7 @@ const TASK_LANGS = ["ja", "en", "ka", "ru", "ko", "zh"];
 async function aiTask(text, from, to, draft) {
   const job = { task: "translate", text, from, to, draft: draft && draft !== "⚠" ? draft : "", plain: false,
     recent: log.slice(-5, -1).map(x => `${x.who} (${x.lang}): ${x.text}`), names: Names.namesPrompt([from, to], text), shop: "" };
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), from === "ka" || to === "ka" ? 14000 : 9000);
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);   // the free translation is already on screen, so waiting longer costs nothing (a cold relay can take 10 s)
   try {
     const r = await fetch(AI.proxy, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ quality: from === "ka" || to === "ka" ? "high" : "", ...job }) });
