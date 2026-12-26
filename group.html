@@ -916,12 +916,15 @@ async function callAI(request, quality = "") {
 }
 async function aiHear(wavB64, before) {
   const langs = langsInRoom();
+  // Without a plan code the relay answers with the standard AI, and its translations are not used (Google
+  // translates instead): ask it only to write down what was said, which comes back sooner
+  const only = TUNE.listenOnly && !window.T4plan?.code();
   const recent = log.slice(-4).map(m => `${m.who} (${m.lang}): ${m.text}`).join("\n") || "(none yet)";
   const shop = GLOSS.map(g => `${g.en} = ${langs.filter(l => g[l]).map(l => `${l}: ${g[l]}`).join(", ")}`).join("\n");
   const prompt = `You are a live interpreter in Tbilisi (meetings, classes, the shop). People in the room speak: ${langs.map(l => `${l} (${LANG[l].name})`).join(", ")}.
-1. Listen carefully and decide which of those languages is being spoken from the sounds themselves (Georgian and Russian sound very different from Japanese).${counter ? ` At this reception counter the visitor may speak ANY language, not only the ones listed: identify the real language and use its ISO 639-1 code in "lang" (Traditional Chinese: "tw", Simplified Chinese: "zh", Filipino: "tl"); then give the Japanese translation in "tr.ja". Ignore background chatter, TV, music and other people far from the microphone: only transcribe the person speaking closest to the device.` : ""}
+1. Listen carefully and decide which of those languages is being spoken from the sounds themselves (Georgian and Russian sound very different from Japanese).${counter ? ` At this reception counter the visitor may speak ANY language, not only the ones listed: identify the real language and use its ISO 639-1 code in "lang" (Traditional Chinese: "tw", Simplified Chinese: "zh", Filipino: "tl")${only ? "." : '; then give the Japanese translation in "tr.ja".'} Ignore background chatter, TV, music and other people far from the microphone: only transcribe the person speaking closest to the device.` : ""}
 2. Transcribe the audio exactly, in that language and its own script (Georgian in Georgian letters, Russian in Cyrillic).
-3. Translate it into every OTHER language in the room. Use the conversation so far to resolve words like "it", "that", "he", but NEVER add any detail (a day, time, place, number, name or reason) that was not said. Translate the meaning so nobody can misunderstand, in natural, polite, spoken style. ${JA_HINT}
+${only ? "" : `3. Translate it into every OTHER language in the room. Use the conversation so far to resolve words like "it", "that", "he", but NEVER add any detail (a day, time, place, number, name or reason) that was not said. Translate the meaning so nobody can misunderstand, in natural, polite, spoken style. ${JA_HINT}`}
 Write numbers, prices, times and dates exactly as heard, as digits. Never guess a word to fit a topic: if a word is unclear, write what it sounds like.
 ${Names.namesPrompt(langs)}
 Only if these shop names are actually said, write them this way:
@@ -930,7 +933,7 @@ Conversation so far:
 ${recent}
 ${before ? `The speaker had just said "${before}" and stopped in the middle. This recording is the rest of the SAME sentence: in "text" write the WHOLE sentence (that beginning + this recording), and translate the whole sentence.` : ""}
 4. "complete": true if the speaker clearly finished a sentence or thought; false if they stopped in the middle (e.g. Japanese ending in て/で/が/けど/から/ので/と/は/を, English ending in "and", "so", "but", "the", "because", or a sentence cut off).
-Answer only JSON: {"lang":"<code>","text":"<transcript>","tr":{"<code>":"<translation>"},"complete":true}. If there is no clear speech (only noise, music, clatter, a voice too far away, or the translator's own voice reading a translation), or you are not sure what was said, answer {"lang":"","text":""}. Never make up words.`;
+Answer only JSON: ${only ? `{"lang":"<code>","text":"<transcript>","complete":true}` : `{"lang":"<code>","text":"<transcript>","tr":{"<code>":"<translation>"},"complete":true}`}. If there is no clear speech (only noise, music, clatter, a voice too far away, or the translator's own voice reading a translation), or you are not sure what was said, answer {"lang":"","text":""}. Never make up words.`;
   const j = await callAI({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: "audio/wav", data: wavB64 } }, { text: prompt }] }],
     generationConfig: { responseMimeType: "application/json", temperature: 0.2, thinkingConfig: { thinkingLevel: "low" } } }, "high");   // tested: the light model is no faster here and mistranslates (rice → bath)   // fast model: the bigger ones are usually busy on the free plan
   const raw = (j.candidates?.[0]?.content?.parts || []).map(p => p.text).join("").replace(/^```json|```$/g, "").trim() || "{}";
@@ -947,7 +950,7 @@ Answer only JSON: {"lang":"<code>","text":"<transcript>","tr":{"<code>":"<transl
 let held = null, speakingNow = false;
 // Timing of hands-free: the AI is already asked after a short pause (the sentence itself still ends at 1 s of quiet);
 // a sentence left hanging waits this long for the rest; quickVoice: don't wait for a voice that is slow to start
-const TUNE = { ahead: 450, hold: 2500, quickVoice: true };
+const TUNE = { ahead: 450, hold: 2500, quickVoice: true, listenOnly: true };
 function holdTimer() {   // someone is talking right now: give them time; otherwise translate what we have
   return setTimeout(() => { if (!held) return; if (speakingNow) { held.timer = holdTimer(); return; }
     const h = held; held = null; queue = queue.then(() => publish(h.out)); }, TUNE.hold);
@@ -1223,6 +1226,7 @@ if (/speedtest=pipe/.test(location.search)) (async () => {
   const pre = document.createElement("pre"); pre.style.cssText = "white-space:pre-wrap;font:12px monospace;background:#fff;color:#000;padding:6px"; document.body.prepend(pre);
   const say = t => { pre.textContent += t + "\n"; };
   try {
+    if (/full/.test(location.search)) TUNE.listenOnly = false;
     say("mode " + JSON.stringify(TUNE));
     const tts = async text => { const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "m" }) }).then(r => r.json());
       let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
