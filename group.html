@@ -620,6 +620,11 @@ function sayAndWait(text, lang) {
     // Georgian: the downloaded voice sometimes reads only the punctuation ("period"); the AI voice reads it properly
     if (lang === "ka" && await speakAI(text)) return done();
     const plan = voicePlan(lang, "f");
+    // iPhone with the microphone open: the phone's own voice doesn't start, so go straight to the AI voice
+    // (waiting 1.5 s to find that out made every Japanese reply late)
+    if (TUNE.quickVoice && !plan.id && (IOS || TUNE.forceIOS) && handsFree && await speakAI(text)) return done();
+    // The downloaded voice isn't ready yet (first use: a large download): the AI voice reads it meanwhile
+    if (TUNE.quickVoice && plan.id && !sessions[plan.id] && await speakAI(text)) return done();
     if (!plan.id) {
       const u = new SpeechSynthesisUtterance(text); u.lang = LANG[lang].sr; if (plan.nv) u.voice = plan.nv; u.pitch = plan.pitch; u.volume = 1;
       let started = false, fin = false; const end = () => { if (!fin) { fin = true; done(); } };
@@ -815,20 +820,25 @@ async function startAuto() {
   if (rec) stopRec();
   const stream = await openMic(); if (!stream) { handsFree = false; paintAuto(); return; }
   const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1);
-  let chunks = [], heard = false, lastLoud = 0, started = 0; const isVoice = voiceGate(), band = speechBand(ctx, src);
+  let chunks = [], heard = false, lastLoud = 0, started = 0, ahead = null; const isVoice = voiceGate(), band = speechBand(ctx, src);
   proc.onaudioprocess = e => {
     if (!handsFree) return;
     const d = e.inputBuffer.getChannelData(0);
-    if (reading) { chunks = []; heard = false; return; }               // don't listen to our own read-aloud
+    if (reading) { chunks = []; heard = false; ahead = null; return; }               // don't listen to our own read-aloud
     let sum = 0; for (let k = 0; k < d.length; k += 8) sum += d[k] * d[k]; const rms = Math.sqrt(sum / (d.length / 8));
     if (!heard) chunks = chunks.slice(-5);   // keep a little audio before speech starts
     chunks.push(new Float32Array(d));
     const loud = isVoice(rms);   // above the steady background (fans), so people further from the phone still count
-    if (loud) { if (!heard) { heard = true; started = Date.now(); st(ui.listening); } lastLoud = Date.now(); }
+    if (loud) { if (!heard) { heard = true; started = Date.now(); st(ui.listening); } lastLoud = Date.now(); if (ahead && lastLoud > ahead.at) ahead = null; }   // they went on: the early answer is for half a sentence
     speakingNow = heard;
+    // At a short pause the AI is already asked (the speaker has usually finished); if they go on, that answer is dropped
+    if (heard && !ahead && Date.now() - lastLoud > TUNE.ahead && lastLoud - started > 350) {
+      const before = held?.out.text || "";
+      ahead = { at: Date.now(), before, p: aiHear(toWav(chunks.slice(), ctx.sampleRate), before) }; ahead.p.catch(() => {});
+    }
     if (heard && (Date.now() - lastLoud > 1000 || Date.now() - started > 25000)) {
-      const clip = chunks; chunks = []; heard = false;
-      if (lastLoud - started > 350) queue = queue.then(() => sendClip(clip, ctx.sampleRate));   // ignore short clicks and bumps
+      const clip = chunks, early = ahead; chunks = []; heard = false; ahead = null;
+      if (lastLoud - started > 350) queue = queue.then(() => sendClip(clip, ctx.sampleRate, early));   // ignore short clicks and bumps
     }
   };
   band.connect(proc); proc.connect(ctx.destination);
@@ -893,20 +903,24 @@ Answer only JSON: {"lang":"<code>","text":"<transcript>","tr":{"<code>":"<transl
   return out;
 }
 // A sentence left hanging ("…and then", "…けど") is not translated yet: it waits for the rest, and the
-// two parts are heard together as one sentence. If nobody goes on for 4 s, it is translated as it is.
+// two parts are heard together as one sentence. If nobody goes on for 2.5 s, it is translated as it is.
 let held = null, speakingNow = false;
+// Timing of hands-free: the AI is already asked after a short pause (the sentence itself still ends at 1 s of quiet);
+// a sentence left hanging waits this long for the rest; quickVoice: don't wait for a voice that is slow to start
+const TUNE = { ahead: 450, hold: 2500, quickVoice: true, forceIOS: false };
 function holdTimer() {   // someone is talking right now: give them time; otherwise translate what we have
   return setTimeout(() => { if (!held) return; if (speakingNow) { held.timer = holdTimer(); return; }
-    const h = held; held = null; queue = queue.then(() => publish(h.out)); }, 4000);
+    const h = held; held = null; queue = queue.then(() => publish(h.out)); }, TUNE.hold);
 }
 const publish = out => { const i = people.findIndex(p => p.lang === out.lang);
   return addUtterance(out.text, out.lang, i >= 0 ? label(people[i], i) : (LANG[out.lang]?.name || "?"), i >= 0 ? COLORS[i] : "var(--muted)", true, out); };
-async function sendClip(clip, rate) {
+async function sendClip(clip, rate, early) {
   let audio = clip, before = "";
   if (held) { clearTimeout(held.timer); audio = held.clip.concat(clip); before = held.out.text; held = null; }
   st(ui.translating);
   try {
-    const out = await aiHear(toWav(clip, rate), before);
+    // the answer asked for at the pause, if it was asked about the same sentence
+    const out = early && early.before === before ? await early.p.catch(() => aiHear(toWav(clip, rate), before)) : await aiHear(toWav(clip, rate), before);
     if (!out.text || !LANG[out.lang]) { st(handsFree ? ui.autoOn : ""); return; }
     const secs = audio.reduce((a, c) => a + c.length, 0) / rate;
     if (out.complete === false && secs < 45 && handsFree) {
@@ -1181,6 +1195,45 @@ if (/[?&]speedtest/.test(location.search)) (async () => {
     t = performance.now(); await loadVoice("en_US-hfc_female-medium"); say(`Piper en load ${(performance.now() - t) | 0} ms`);
     for (let k = 0; k < 2; k++) { t = performance.now(); await synth("Yes, your room will be ready from 12 o'clock.", "en_US-hfc_female-medium"); say(`Piper en synth ${(performance.now() - t) | 0} ms`); }
     say("SPEEDTEST DONE");
+  } catch (e) { say("ERR " + (e?.stack || e)); }
+})();
+
+// Whole-path test (only with ?speedtest=pipe): a recorded voice is played into the app as if it were the
+// microphone; it measures, from the end of each sentence, when the words, the translation and the voice appear
+if (/speedtest=pipe/.test(location.search)) (async () => {
+  const pre = document.createElement("pre"); pre.style.cssText = "white-space:pre-wrap;font:12px monospace;background:#fff;color:#000;padding:6px"; document.body.prepend(pre);
+  const say = t => { pre.textContent += t + "\n"; };
+  try {
+    if (/old/.test(location.search)) Object.assign(TUNE, { ahead: 1e9, hold: 4000, quickVoice: false });
+    TUNE.forceIOS = /ios/.test(location.search);
+    say("mode " + JSON.stringify(TUNE));
+    const tts = async text => { const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "m" }) }).then(r => r.json());
+      let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
+      if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4); } bin = bin.slice(o + 8); }
+      const n = bin.length >> 1, pcm = new Float32Array(n); for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = v / 32768; } return { pcm, rate }; };
+    const lines = ["チェックインの前でも、お荷物はお預かりできます。", "Is there a convenience store near the hotel?", "朝ごはんは七時から十時まで、一階のレストランです。"];
+    const clips = []; for (const l of lines) clips.push(await tts(l));
+    const rate = clips[0].rate, GAP = 14, parts = [], ends = []; let at = 1;
+    parts.push(new Float32Array(rate * 1));
+    for (const c of clips) { parts.push(c.pcm); at += c.pcm.length / rate; ends.push(at); parts.push(new Float32Array(rate * GAP)); at += GAP; }
+    const all = new Float32Array(parts.reduce((a, x) => a + x.length, 0)); let o = 0; for (const x of parts) { all.set(x, o); o += x.length; }
+    for (let i = 0; i < all.length; i++) all[i] += (Math.random() - 0.5) * 0.003;   // a little room noise
+    const ac = new AudioContext({ sampleRate: rate }), buf = ac.createBuffer(1, all.length, rate); buf.getChannelData(0).set(all);
+    const srcN = ac.createBufferSource(); srcN.buffer = buf; const dest = ac.createMediaStreamDestination(); srcN.connect(dest);
+    navigator.mediaDevices.getUserMedia = async () => dest.stream;
+    const seen = new Map(), plays = []; player.addEventListener("playing", () => plays.push(performance.now()));
+    const spk = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { const f = u.onstart; u.onstart = e => { plays.push(performance.now()); f?.(e); }; spk(u); };
+    const n0 = log.length;
+    handsFree = true; paintAuto(); await startAuto(); await ac.resume(); const t0 = performance.now(); srcN.start();
+    const watch = setInterval(() => { log.slice(n0).forEach((m, i) => { const r = seen.get(m) || {}; if (!r.shown) r.shown = performance.now(); if (!r.tr && m.out.every(x => x.text)) r.tr = performance.now(); r.i = i; seen.set(m, r); }); }, 20);
+    await new Promise(r => setTimeout(r, (at + 1) * 1000));
+    clearInterval(watch); handsFree = false; paintAuto(); stopAuto();
+    const endAbs = ends.map(e => t0 + e * 1000);
+    [...seen.entries()].forEach(([m, r], k) => {
+      const e = endAbs.filter(x => x <= r.shown).pop() ?? endAbs[k]; const v = plays.find(p => p > r.tr);
+      say(`#${k + 1} "${m.text}" → "${m.out.map(x => x.text).join(" / ")}"\n   words +${((r.shown - e) / 1000).toFixed(2)} s | translation +${((r.tr - e) / 1000).toFixed(2)} s | voice starts +${v ? ((v - e) / 1000).toFixed(2) : "?"} s`);
+    });
+    say("PIPE DONE");
   } catch (e) { say("ERR " + (e?.stack || e)); }
 })();
 document.addEventListener("pointerdown", unlockAudio, { passive: true });

@@ -69,7 +69,8 @@ window.T4UI = T4UI;
       if (!j || !j.t4) return;
       const before = get("t4-ai-tier"); set("t4-ai-tier", j.t4);
       if (j.t4 === "trial") set("t4-trial-calls", String((+get("t4-trial-calls") || 0) + 1));
-      if (j.t4 === "free" && (before === "trial" || T4plan.trialLeft() === 0) && !get("t4-upsell-shown")) { set("t4-upsell-shown", "1"); upsell(); }
+      // only when the tries really are used up (a voice turn always runs on the standard AI, and showed this by mistake)
+      if (j.t4 === "free" && T4plan.trialLeft() === 0 && !get("t4-upsell-shown")) { set("t4-upsell-shown", "1"); upsell(); }
     }).catch(() => {});
     return r;
   };
