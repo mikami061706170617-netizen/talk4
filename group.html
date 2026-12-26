@@ -423,7 +423,7 @@ function playPCM(pcm, rate, speed = 1) {
   lastUrl = URL.createObjectURL(wavBlob(pcm, rate));
   player.src = lastUrl; player.playbackRate = speed; player.preservesPitch = false;
   player.play().catch(e => st("🔇 " + (e?.message || e)));
-  playing = player;
+  playing = player; tmMark("voice");
 }
 
 
@@ -602,19 +602,37 @@ $("cntBtn").onclick = () => { counter = !counter; try { sessionStorage.setItem("
 
 /* ---------- Speak a result out loud, one language after another ---------- */
 let readRun = 0;
-async function speakAI(text) {
+async function aiVoiceGet(text) {
   try {
     const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "f" }) }).then(r => r.json());
-    if (!j.audio) return 0;
+    if (!j.audio) return null;
     let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
     if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (o + 8 <= bin.length && bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4) + (u(o + 4) & 1); } const len = u(o + 4); bin = bin.slice(o + 8, len && len < 0xFFFFFF00 ? o + 8 + len : undefined); }   // a ready WAV: only its sound part (the AI label stored after it was played as a loud noise at the end)
     const n = bin.length >> 1, pcm = new Float32Array(n);
     for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = v / 32768; }
-    if (Tm && !Tm.path) Tm.path = "AI";
-    playPCM(pcm, rate, 1); tmMark("voice");
-    await new Promise(r => { player.onended = r; setTimeout(r, n / rate * 1000 + 500); });
-    return 1;
-  } catch { return 0; }
+    return { pcm, rate };
+  } catch { return null; }
+}
+async function aiVoicePlay(v) {
+  if (Tm && !Tm.path) Tm.path = "AI";
+  playPCM(v.pcm, v.rate, 1);
+  await new Promise(r => { player.onended = r; setTimeout(r, v.pcm.length / v.rate * 1000 + 500); });
+  return 1;
+}
+async function speakAI(text) { const v = await aiVoiceGet(text); return v ? aiVoicePlay(v) : 0; }
+// The phone's own voice starts at once when it works. On iPhone it often doesn't start while the microphone is
+// open, so it is tried while the AI voice is already being fetched: whichever is ready first is heard.
+// English only on iPhone (other phones may list an English voice that isn't installed and stay silent).
+const quickNative = lang => lang === "ja" || lang === "ko" || (lang === "en" && IOS);
+function nativeTry(text, lang, plan) {
+  const vs = nativeVoices(lang), v = plan.nv || vs.find(x => !isMale(x)) || vs[0];
+  if (!v) return null;
+  const u = new SpeechSynthesisUtterance(text); u.lang = LANG[lang].sr; u.voice = v; u.pitch = plan.pitch || 1; u.volume = 1;
+  let ok, fin; const started = new Promise(r => ok = r), finished = new Promise(r => fin = r);
+  u.onstart = () => ok(true); u.onend = u.onerror = () => { ok(false); fin(); };
+  try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { ok(false); fin(); }
+  setTimeout(() => ok(false), 1200); setTimeout(fin, 4000 + text.length * 250);
+  return { started, finished, stop: () => { try { speechSynthesis.cancel(); } catch {} } };
 }
 // Timing on this phone, for checking where the time goes. Off for everyone; open the page once with
 // ?t4time=1 to turn it on for this phone (?t4time=0 turns it off). A small line at the top then shows, for the
@@ -635,9 +653,15 @@ function sayAndWait(text, lang) {
     // Georgian: the downloaded voice sometimes reads only the punctuation ("period"); the AI voice reads it properly
     if (lang === "ka" && await speakAI(text)) return done();
     const plan = voicePlan(lang, "f");
-    // iPhone with the microphone open: the phone's own voice doesn't start, so go straight to the AI voice
-    // (waiting 1.5 s to find that out made every Japanese reply late)
-    if (TUNE.quickVoice && !plan.id && IOS && handsFree && await speakAI(text)) return done();
+    if (TUNE.quickVoice && quickNative(lang)) {
+      const dlReady = plan.id && sessions[plan.id];
+      const ai = dlReady ? null : aiVoiceGet(text);   // the AI voice takes 2–3 s to arrive: start now
+      const nat = nativeTry(text, lang, plan);
+      if (nat && await nat.started) { if (Tm && !Tm.path) Tm.path = "端末"; tmMark("voice"); await nat.finished; return done(); }
+      nat?.stop();
+      if (dlReady) { try { if (Tm && !Tm.path) Tm.path = "DL"; await speakPiper(text, plan.id, plan.rate); return done(); } catch { if (Tm?.path === "DL") Tm.path = ""; } }
+      const v = await (ai || aiVoiceGet(text)); if (v) { await aiVoicePlay(v); return done(); }
+    }
     // The downloaded voice isn't ready yet (first use: a large download): the AI voice reads it meanwhile
     if (TUNE.quickVoice && plan.id && !sessions[plan.id] && await speakAI(text)) return done();
     if (!plan.id) {
@@ -649,7 +673,7 @@ function sayAndWait(text, lang) {
       setTimeout(async () => { if (started || speechSynthesis.speaking || fin) return; speechSynthesis.cancel(); await speakAI(text); end(); }, 1500);
       setTimeout(end, 4000 + text.length * 250); return;
     }
-    try { if (Tm && !Tm.path) Tm.path = "DL"; await speakPiper(text, plan.id, plan.rate); tmMark("voice"); } catch { if (Tm && Tm.path === "DL") Tm.path = ""; await speakAI(text); }
+    try { if (Tm && !Tm.path) Tm.path = "DL"; await speakPiper(text, plan.id, plan.rate); } catch { if (Tm && Tm.path === "DL") Tm.path = ""; await speakAI(text); }
     done();
   });
 }
