@@ -1270,6 +1270,7 @@ if (/[?&]acctest/.test(location.search)) (async () => {
     for (const [t, g] of S) { const ps = []; for (const part of t.split("|")) ps.push(await tts(part, g)); clips.push(ps); }
     const rate = clips[0][0].rate;
     say("clips ready (" + rate + " Hz)");
+    try { const ps = await livePass(); say("fast mode model: " + ps.model + " tier " + ps.t4 + (ps.error ? " err " + ps.error.message : "")); } catch (e) { say("pass ERR " + e); }
     async function run(mode, noisy) {
       const GAP = mode === "live" ? 8 : 12, parts = [], ends = [], starts = []; let at = 2;
       parts.push(new Float32Array(rate * 2));
