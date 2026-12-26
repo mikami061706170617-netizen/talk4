@@ -1177,7 +1177,7 @@ async function warmAll() {
 }
 
 // Timing test (only with ?speedtest): times each step of the voice path and writes the numbers on the page
-if (/[?&]speedtest/.test(location.search)) (async () => {
+if (/[?&]speedtest(&|$)/.test(location.search)) (async () => {
   const pre = document.createElement("pre"); pre.id = "speedOut"; pre.style.cssText = "white-space:pre-wrap;font:12px monospace;background:#fff;color:#000;padding:6px"; document.body.prepend(pre);
   const say = t => { pre.textContent += t + "\n"; };
   try {
