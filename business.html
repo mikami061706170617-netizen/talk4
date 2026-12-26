@@ -145,6 +145,14 @@ summary{cursor:pointer;font:600 16px "Noto Serif JP",serif;list-style:none}summa
 summary:before{content:"Q.";color:var(--green);margin-right:10px;font-family:"Cormorant Garamond",serif;font-size:20px}
 details p{margin:10px 0 0}
 
+.trial{background:var(--card)}
+.tform{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.tform label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--ink)}
+.tform input{font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.tform input:focus{outline:2px solid var(--sage);border-color:var(--green)}
+.tbtn{display:flex;flex-wrap:wrap;gap:0}.tbtn .btn{flex:1;text-align:center;min-width:200px}
+.tbtn .btn.tmail{background:transparent;color:var(--green)}
+.terr{color:#b3412f;font-size:14px;margin:0}.tnote{color:var(--muted);font-size:13px;margin:0}
 .final{position:relative;color:#fff;text-align:center;padding:130px 22px;overflow:hidden}
 .final .bg{position:absolute;inset:0;background:url(media/biz/terrace-night.jpg) center 70%/cover}
 .final:before{content:"";position:absolute;inset:0;z-index:1;background:rgba(18,30,26,.72)}
@@ -219,7 +227,7 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
       <h1 lang="en" data-ru="Поставьте на стойку.&lt;br/&gt;&lt;em&gt;Говорите с любым гостем.&lt;/em&gt;" data-ka="დადეთ მიმღებზე.&lt;br/&gt;&lt;em&gt;ესაუბრეთ ნებისმიერ სტუმარს.&lt;/em&gt;">Put it on your counter.<br><em>Talk to any guest.</em></h1>
       <p class="lead" lang="ja">話すと、お客さまの言葉に訳して大きく表示・読み上げ。お客さまの話も日本語で読めます。言語は自動で聞き分け。いまあるタブレットやスマホで使えます。</p>
       <p class="lead" lang="en" data-ru="Вы говорите, а гость читает это на своём языке: крупно на экране и вслух. Его ответ вы читаете на своём. Язык определяется автоматически. Работает на планшете или телефоне, который у вас уже есть." data-ka="თქვენ ლაპარაკობთ, სტუმარი კი კითხულობს თავის ენაზე: ეკრანზე დიდად და ხმამაღლა. მის პასუხს თქვენ კითხულობთ თქვენს ენაზე. ენას თავად ცნობს. მუშაობს პლანშეტზე ან ტელეფონზე, რომელიც უკვე გაქვთ.">Speak, and the guest reads it in their language, large on the screen and read aloud. You read their answer in yours. The language is detected automatically. Works on the tablet or phone you already have.</p>
-      <a class="btn" data-wa="demo" href="#"><span lang="ja">無料デモを申し込む</span><span lang="en" data-ru="Бесплатная демонстрация" data-ka="უფასო დემო">Book a free demo</span></a><a class="btn ghost" data-demo href="group.html#counter"><span lang="ja">デモ画面を開く</span><span lang="en" data-ru="Открыть демо-экран" data-ka="დემო ეკრანის გახსნა">Open the demo screen</span></a>
+      <a class="btn" data-demo href="group.html#counter"><span lang="ja">今すぐ試す（登録なし）</span><span lang="en" data-ru="Попробовать сейчас (без регистрации)" data-ka="სცადეთ ახლავე (რეგისტრაციის გარეშე)">Try it now (no sign-up)</span></a><a class="btn ghost" href="#trial"><span lang="ja">7日間の無料お試し</span><span lang="en" data-ru="7 дней бесплатно" data-ka="7 დღე უფასოდ">Free 7-day trial</span></a>
       <div class="facts">
         <div><b>27</b><span lang="ja">の言語を自動で聞き分け</span><span lang="en" data-ru="языков определяет сам" data-ka="ენას თავად ცნობს">languages detected</span></div>
         <div><b>0</b><span lang="ja">インストール不要</span><span lang="en" data-ru="приложений устанавливать" data-ka="აპლიკაციის დაყენება">apps to install</span></div>
@@ -538,15 +546,36 @@ footer{background:var(--deep);color:rgba(255,255,255,.6);text-align:center;paddi
   </div>
 </section>
 
+<section id="trial" class="trial">
+  <div class="wrap">
+    <div class="center rv">
+      <div class="eyebrow">Free trial</div>
+      <h2 lang="ja">7日間の無料お試し</h2>
+      <h2 lang="en" data-ru="7 дней бесплатно" data-ka="7 დღე უფასოდ">Free 7-day trial</h2>
+      <p class="sub" lang="ja">お店の端末で7日間、高精度AIを100回まで無料で使えます。下の3つを送ってもらえれば、こちらから始め方をお送りします。</p>
+      <p class="sub" lang="en" data-ru="7 дней на вашем устройстве, до 100 фраз точного ИИ бесплатно. Отправьте нам три строки ниже, и мы пришлём, как начать." data-ka="7 დღე თქვენს მოწყობილობაზე, ზუსტი AI-ის 100 ფრაზამდე უფასოდ. გამოგვიგზავნეთ ქვემოთ მოცემული სამი რამ და გამოგიგზავნით, როგორ დაიწყოთ.">7 days on your own device, up to 100 precise-AI turns, free. Send us the three lines below and we'll send you how to start.</p>
+    </div>
+    <form class="tform rv" id="tform" onsubmit="return false">
+      <label><span lang="ja">お名前</span><span lang="en" data-ru="Имя" data-ka="სახელი">Your name</span><input id="tName" autocomplete="name" required></label>
+      <label><span lang="ja">お店・会社の名前</span><span lang="en" data-ru="Название заведения или компании" data-ka="დაწესებულების ან კომპანიის სახელი">Business name</span><input id="tShop" autocomplete="organization" required></label>
+      <label><span lang="ja">メールアドレスかWhatsAppの番号</span><span lang="en" data-ru="Почта или номер WhatsApp" data-ka="ელფოსტა ან WhatsApp-ის ნომერი">Email or WhatsApp number</span><input id="tContact" autocomplete="email" inputmode="email" required></label>
+      <p class="terr" id="tErr" hidden><span lang="ja">3つとも入れてください。</span><span lang="en" data-ru="Заполните все три строки." data-ka="შეავსეთ სამივე ველი.">Please fill in all three.</span></p>
+      <div class="tbtn"><a class="btn" href="#" id="tWa"><span lang="ja">WhatsAppで送る</span><span lang="en" data-ru="Отправить в WhatsApp" data-ka="გაგზავნა WhatsApp-ზე">Send on WhatsApp</span></a><a class="btn tmail" href="#" id="tMail"><span lang="ja">メールで送る</span><span lang="en" data-ru="Отправить по почте" data-ka="გაგზავნა ელფოსტით">Send by email</span></a></div>
+      <p class="tnote" lang="ja">押すと、入れた内容がWhatsAppかメールの送信画面に入ります。送信はご自分で押してください。</p>
+      <p class="tnote" lang="en" data-ru="Ваши данные откроются в окне WhatsApp или почты. Нажмите «Отправить» сами." data-ka="თქვენი მონაცემები გაიხსნება WhatsApp-ის ან ელფოსტის ფანჯარაში. გაგზავნას თავად დააჭირეთ.">Your details open in WhatsApp or your email app. You press send yourself.</p>
+    </form>
+  </div>
+</section>
+
 <div class="final">
   <div class="bg"></div>
   <div class="in">
     <div class="eyebrow" style="color:var(--sage)">Free demo</div>
-    <h2 lang="ja">まずは、無料デモから。</h2>
-    <h2 lang="en" data-ru="Начните с бесплатной демонстрации." data-ka="დაიწყეთ უფასო დემოთი.">Start with a free demo.</h2>
-    <p lang="ja" style="color:rgba(255,255,255,.8);margin:0 0 28px">WhatsAppかメールで、お気軽にどうぞ。</p>
-    <p lang="en" style="color:rgba(255,255,255,.8);margin:0 0 28px" data-ru="Напишите нам в WhatsApp или на почту." data-ka="მოგვწერეთ WhatsApp-ზე ან ელფოსტით.">Message us on WhatsApp or by email.</p>
-    <a class="btn" data-wa="demo" href="#"><span lang="ja">無料デモを申し込む（WhatsApp）</span><span lang="en" data-ru="Бесплатная демонстрация (WhatsApp)" data-ka="უფასო დემო (WhatsApp)">Book a free demo (WhatsApp)</span></a><a class="btn ghost" data-mail href="#"><span lang="ja">メールで相談</span><span lang="en" data-ru="Написать на почту" data-ka="ელფოსტით მოწერა">Email us</span></a>
+    <h2 lang="ja">まずは、試してみてください。</h2>
+    <h2 lang="en" data-ru="Попробуйте сами." data-ka="სცადეთ თავად.">Try it yourself.</h2>
+    <p lang="ja" style="color:rgba(255,255,255,.8);margin:0 0 28px">登録なしで今すぐ。お店の端末で7日間の無料お試しもできます。</p>
+    <p lang="en" style="color:rgba(255,255,255,.8);margin:0 0 28px" data-ru="Прямо сейчас, без регистрации. Или 7 дней бесплатно на вашем устройстве." data-ka="ახლავე, რეგისტრაციის გარეშე. ან 7 დღე უფასოდ თქვენს მოწყობილობაზე.">Right now, no sign-up. Or free for 7 days on your own device.</p>
+    <a class="btn" data-demo href="group.html#counter"><span lang="ja">今すぐ試す（登録なし）</span><span lang="en" data-ru="Попробовать сейчас (без регистрации)" data-ka="სცადეთ ახლავე (რეგისტრაციის გარეშე)">Try it now (no sign-up)</span></a><a class="btn ghost" href="#trial"><span lang="ja">7日間の無料お試し</span><span lang="en" data-ru="7 дней бесплатно" data-ka="7 დღე უფასოდ">Free 7-day trial</span></a><a class="btn ghost" data-wa="demo" href="#"><span lang="ja">WhatsAppで相談</span><span lang="en" data-ru="Вопрос в WhatsApp" data-ka="კითხვა WhatsApp-ზე">Ask on WhatsApp</span></a>
     <p style="color:rgba(255,255,255,.85);margin:26px 0 0;font-size:15px;line-height:1.9">WhatsApp <b style="font-weight:600;user-select:all">+81 90 8708 0598</b><br><span lang="ja">メール</span><span lang="en" data-ru="Почта" data-ka="ელფოსტა">Email</span> <b style="font-weight:600;user-select:all">admin@omeletrice.com</b></p>
   </div>
 </div>
@@ -559,6 +588,20 @@ const MSG = { ja: { demo: "Talk4の窓口モードの無料デモについて相
               en: { demo: "I'd like a free demo of Talk4 Counter Mode.", agent: "I'd like to ask about becoming a Talk4 sales partner.", mail: "Talk4 Counter Mode" },
               ru: { demo: "Здравствуйте! Хочу бесплатную демонстрацию Talk4 (режим стойки).", agent: "Здравствуйте! Хочу узнать о партнёрстве по продаже Talk4.", mail: "Talk4: режим стойки" },
               ka: { demo: "გამარჯობა! მინდა Talk4-ის (მიმღების რეჟიმი) უფასო დემო.", agent: "გამარჯობა! მაინტერესებს Talk4-ის გაყიდვების პარტნიორობა.", mail: "Talk4: მიმღების რეჟიმი" } };
+// Free-trial request: name, business, contact go into a WhatsApp or email message the visitor sends
+const TRIAL = { ja: { head: "Talk4の7日間無料お試しを申し込みます。", n: "お名前", s: "お店・会社", c: "連絡先", subj: "Talk4 無料お試しの申し込み" },
+                en: { head: "I'd like the free 7-day trial of Talk4.", n: "Name", s: "Business", c: "Contact", subj: "Talk4 free trial request" },
+                ru: { head: "Здравствуйте! Хочу бесплатный 7-дневный пробный период Talk4.", n: "Имя", s: "Заведение", c: "Контакт", subj: "Talk4: заявка на пробный период" },
+                ka: { head: "გამარჯობა! მინდა Talk4-ის 7-დღიანი უფასო საცდელი პერიოდი.", n: "სახელი", s: "დაწესებულება", c: "კონტაქტი", subj: "Talk4: საცდელი პერიოდის მოთხოვნა" } };
+function trialMsg() {
+  const v = id => document.getElementById(id).value.trim(), t = TRIAL[cur] || TRIAL.en;
+  const name = v("tName"), shop = v("tShop"), con = v("tContact");
+  document.getElementById("tErr").hidden = !!(name && shop && con);
+  if (!(name && shop && con)) return null;
+  return { subj: t.subj, body: `${t.head}\n${t.n}: ${name}\n${t.s}: ${shop}\n${t.c}: ${con}` };
+}
+document.getElementById("tWa").onclick = e => { e.preventDefault(); const m = trialMsg(); if (m) window.open(wa(m.body), "_blank"); };
+document.getElementById("tMail").onclick = e => { e.preventDefault(); const m = trialMsg(); if (m) location.href = `mailto:admin@omeletrice.com?subject=${encodeURIComponent(m.subj)}&body=${encodeURIComponent(m.body)}`; };
 // Videos with sound, by language (a language without its own video shows the English one)
 const VIDS = { ja: ["日本語", "media/cm_ja.mp4", "media/cm_ja.jpg"], en: ["English", "media/cm_en.mp4", "media/cm_en.jpg"], ru: ["Русский", "media/cm_ru_v2.mp4", "media/cm_ru.jpg"], ka: ["ქართული", "media/cm_ka_v2.mp4", "media/cm_ka.jpg"] };
 const LANGS = ["ja", "en", "ru", "ka"];

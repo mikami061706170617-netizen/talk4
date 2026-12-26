@@ -76,9 +76,15 @@ window.T4UI = T4UI;
   function upsell() {
     const d = document.createElement("div");
     d.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:20;background:#e6f6f4;border:1px solid #2f9d96;border-radius:16px;padding:14px;color:#1d2a2b;font:14px/1.5 'Noto Sans JP',system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)";
-    d.innerHTML = ja
-      ? `<b style="color:#2f9d96">お試しの「高精度AI」が終わりました</b><br>ここからは無料の標準AIで、このままずっと使えます。<br>聞き取り・訳をもっと正確にしたいときは <b>Talk4 Pro（月₾15）</b> にできます。<div style="display:flex;gap:8px;margin-top:10px"><a href="plans.html#pro" style="flex:1;text-align:center;background:#d8443a;color:#fff;border-radius:10px;padding:10px;text-decoration:none;font-weight:700">Proにする</a><button style="flex:1;background:none;border:1px solid #cfe9e7;color:#1d2a2b;border-radius:10px;padding:10px;font:inherit">無料で続ける</button></div>`
-      : `<b style="color:#2f9d96">Your free trial of the precise AI has ended</b><br>You can keep using Talk4 free with the standard AI.<br>For the most accurate listening and translation, get <b>Talk4 Pro (₾15/month)</b>.<div style="display:flex;gap:8px;margin-top:10px"><a href="plans.html#pro" style="flex:1;text-align:center;background:#d8443a;color:#fff;border-radius:10px;padding:10px;text-decoration:none;font-weight:700">Get Pro</a><button style="flex:1;background:none;border:1px solid #cfe9e7;color:#1d2a2b;border-radius:10px;padding:10px;font:inherit">Keep free</button></div>`;
+    // At a shop's counter (the demo screen) the next step is the 7-day trial; elsewhere it is Talk4 Pro
+    const cnt = document.body?.classList.contains("counter"), lq = ja ? "ja" : "en";
+    const btn = (href, txt) => `<a href="${href}" style="flex:1;text-align:center;background:#3e6b5b;color:#fff;border-radius:10px;padding:10px;text-decoration:none;font-weight:700">${txt}</a>`;
+    const keep = t => `<button style="flex:1;background:none;border:1px solid #cfe9e7;color:#1d2a2b;border-radius:10px;padding:10px;font:inherit">${t}</button>`;
+    d.innerHTML = cnt
+      ? (ja ? `<b style="color:#3e6b5b">お試しの「高精度AI」を使い切りました</b><br>このまま標準の訳で続けられます。<br>お店の端末で<b>7日間・高精度AI100回</b>を無料で試すときは、お名前・お店の名前・連絡先を送ってください。<div style="display:flex;gap:8px;margin-top:10px">${btn(`business.html?l=${lq}#trial`, "無料お試しを申し込む")}${keep("このまま続ける")}</div>`
+            : `<b style="color:#3e6b5b">The precise-AI tries are used up</b><br>You can keep going with the standard translation.<br>To try it <b>free for 7 days (100 precise-AI turns)</b> on your own device, send us your name, business and contact.<div style="display:flex;gap:8px;margin-top:10px">${btn(`business.html?l=${lq}#trial`, "Get the free trial")}${keep("Keep going")}</div>`)
+      : (ja ? `<b style="color:#2f9d96">お試しの「高精度AI」が終わりました</b><br>ここからは無料の標準AIで、このままずっと使えます。<br>聞き取り・訳をもっと正確にしたいときは <b>Talk4 Pro（月$6）</b> にできます。<div style="display:flex;gap:8px;margin-top:10px">${btn("plans.html#pro", "Proにする")}${keep("無料で続ける")}</div>`
+            : `<b style="color:#2f9d96">Your free trial of the precise AI has ended</b><br>You can keep using Talk4 free with the standard AI.<br>For the most accurate listening and translation, get <b>Talk4 Pro ($6/month)</b>.<div style="display:flex;gap:8px;margin-top:10px">${btn("plans.html#pro", "Get Pro")}${keep("Keep free")}</div>`);
     d.querySelector("button").onclick = () => d.remove();
     (document.body || document.documentElement).append(d);
   }
