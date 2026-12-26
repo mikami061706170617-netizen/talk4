@@ -1266,11 +1266,13 @@ if (/[?&]acctest/.test(location.search)) (async () => {
   const pre = document.createElement("pre"); pre.id = "acc"; pre.style.cssText = "white-space:pre-wrap;font:11px monospace;background:#fff;color:#000;padding:6px"; document.body.prepend(pre);
   const say = t => { pre.textContent += t + "\n"; };
   try {
+    // Kept apart from visitors: runs only on a browser marked as a tester (?acctest=1&tester=on once), never by accident,
+    // and each press stops itself after BUDGET calls to the AI relay, so a test can't eat the shared free trial.
+    if (/[?&]tester=on/.test(location.search)) try { localStorage.setItem("t4-tester", "1"); } catch {}
+    if (localStorage.getItem("t4-tester") !== "1") { say("This test page only runs on a tester's browser. Nothing was sent."); return; }
+    const BUDGET = 40; let calls = 0, over = false;
+    const f0 = window.fetch; window.fetch = (u, o) => { if (String(u) === String(AI.proxy)) { if (++calls > BUDGET) { over = true; return Promise.reject(new Error("test budget")); } } return f0(u, o); };
     LIVE_TRY.minutes = 999; LIVE_TRY.perDay = 999;
-    const tts = async (text, g) => { const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g }) }).then(r => r.json());
-      let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
-      if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4); } bin = bin.slice(o + 8); }
-      const n = bin.length >> 1, pcm = new Float32Array(n); for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = v / 32768; } return { pcm, rate }; };
     // parts joined with a pause (the "|" marks a 0.9 s pause mid-sentence)
     const S = [
       ["チェックインは午後3時からです。", "f"],
@@ -1286,12 +1288,15 @@ if (/[?&]acctest/.test(location.search)) (async () => {
       ["Do you have a room with two beds? We are three people.", "m"],
       ["Where is the nearest ATM or convenience store?", "f"],
     ];
-    say("making clips…");
+    // The recordings are files in test/acc/ (made once with tools/make-acc-clips.sh), so opening this page asks the AI for nothing
+    const wav = async url => { const r = await f0(url); if (!r.ok) throw new Error("missing " + url); const ab = await r.arrayBuffer(), ac0 = new OfflineAudioContext(1, 1, 24000), b = await ac0.decodeAudioData(ab); return { pcm: b.getChannelData(0), rate: b.sampleRate }; };
+    say("loading recordings…");
     const clips = [];
-    for (const [t, g] of S) { const ps = []; for (const part of t.split("|")) ps.push(await tts(part, g)); clips.push(ps); }
+    try { for (const [k, [t]] of S.entries()) { const ps = []; for (const [j] of t.split("|").entries()) ps.push(await wav(`test/acc/${String(k + 1).padStart(2, "0")}-${j + 1}.wav`)); clips.push(ps); } }
+    catch (e) { say("No recordings yet (" + e.message + "). Make them with tools/make-acc-clips.sh. Nothing was sent."); return; }
     const rate = clips[0][0].rate;
     say("clips ready (" + rate + " Hz)");
-    try { const ps = await livePass(); say("fast mode model: " + ps.model + " tier " + ps.t4 + (ps.error ? " err " + ps.error.message : "")); } catch (e) { say("pass ERR " + e); }
+    say("budget per press: " + BUDGET + " AI calls");
     async function run(mode, noisy) {
       const GAP = mode === "live" ? 8 : 12, parts = [], ends = [], starts = []; let at = 2;
       parts.push(new Float32Array(rate * 2));
@@ -1325,7 +1330,7 @@ if (/[?&]acctest/.test(location.search)) (async () => {
     }
     for (const [label, mode, noisy] of [["LIVE clean", "live", 0], ["LIVE noisy", "live", 1], ["HANDS clean", "hands", 0], ["HANDS noisy", "hands", 1]]) {
       const b = document.createElement("button"); b.textContent = "▶ " + label; b.style.margin = "2px"; pre.after(b);
-      b.onclick = async () => { b.disabled = true; await run(mode, noisy); say(label + " DONE"); };
+      b.onclick = async () => { b.disabled = true; calls = 0; over = false; await run(mode, noisy); say(label + " DONE · AI calls " + Math.min(calls, BUDGET) + (over ? " (budget reached, run cut short)" : "")); };
     }
   } catch (e) { say("ERR " + (e?.stack || e)); }
 })();
