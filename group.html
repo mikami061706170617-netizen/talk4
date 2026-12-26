@@ -1175,9 +1175,11 @@ if (/[?&]speedtest/.test(location.search)) (async () => {
       if (o?.text) { const to = o.lang === "ja" ? "en" : "ja"; t = performance.now(); try { tr = (await translate(o.text, o.lang, to)).text; } catch (e) { tr = "ERR " + e; } gt = performance.now() - t; }
       say(`${name}: hear ${hear | 0} ms | google ${gt | 0} ms | ${o?.lang} complete=${o?.complete} aiTr=${JSON.stringify(o?.tr || {})} | "${o?.text}" → "${tr}"`);
     }
-    let t = performance.now(); const ok = await speakAI("はい、お部屋は12時からご用意できます。"); say(`AI voice (ja) ${(performance.now() - t) | 0} ms incl. playing, ok=${ok}`);
+    const tts = async (text, g) => { const t0 = performance.now(); const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g }) }).then(r => r.json()); return `${(performance.now() - t0) | 0} ms, audio ${j.audio ? Math.round(j.audio.length * 0.75 / 48000 * 10) / 10 : 0} s ${j.error?.message || ""}`; };
+    for (let k = 0; k < 2; k++) { say("AI voice fetch ja: " + await tts("はい、お部屋は12時からご用意できます。", "f")); say("AI voice fetch en: " + await tts("Yes, your room will be ready from 12 o'clock.", "f")); }
+    let t = performance.now(); try { const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=ja&tl=en&q=" + encodeURIComponent("お部屋は12時からご用意できます")); say(`google direct ${r.status} ${(performance.now() - t) | 0} ms ${(await r.text()).slice(0, 80)}`); } catch (e) { say("google direct ERR " + e); }
     t = performance.now(); await loadVoice("en_US-hfc_female-medium"); say(`Piper en load ${(performance.now() - t) | 0} ms`);
-    t = performance.now(); await synth("Yes, your room will be ready from 12 o'clock.", "en_US-hfc_female-medium"); say(`Piper en synth ${(performance.now() - t) | 0} ms`);
+    for (let k = 0; k < 2; k++) { t = performance.now(); await synth("Yes, your room will be ready from 12 o'clock.", "en_US-hfc_female-medium"); say(`Piper en synth ${(performance.now() - t) | 0} ms`); }
     say("SPEEDTEST DONE");
   } catch (e) { say("ERR " + (e?.stack || e)); }
 })();
