@@ -620,6 +620,11 @@ function sayAndWait(text, lang) {
     // Georgian: the downloaded voice sometimes reads only the punctuation ("period"); the AI voice reads it properly
     if (lang === "ka" && await speakAI(text)) return done();
     const plan = voicePlan(lang, "f");
+    // iPhone with the microphone open: the phone's own voice doesn't start, so go straight to the AI voice
+    // (waiting 1.5 s to find that out made every Japanese reply late)
+    if (TUNE.quickVoice && !plan.id && IOS && handsFree && await speakAI(text)) return done();
+    // The downloaded voice isn't ready yet (first use: a large download): the AI voice reads it meanwhile
+    if (TUNE.quickVoice && plan.id && !sessions[plan.id] && await speakAI(text)) return done();
     if (!plan.id) {
       const u = new SpeechSynthesisUtterance(text); u.lang = LANG[lang].sr; if (plan.nv) u.voice = plan.nv; u.pitch = plan.pitch; u.volume = 1;
       let started = false, fin = false; const end = () => { if (!fin) { fin = true; done(); } };
@@ -815,20 +820,25 @@ async function startAuto() {
   if (rec) stopRec();
   const stream = await openMic(); if (!stream) { handsFree = false; paintAuto(); return; }
   const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1);
-  let chunks = [], heard = false, lastLoud = 0, started = 0; const isVoice = voiceGate(), band = speechBand(ctx, src);
+  let chunks = [], heard = false, lastLoud = 0, started = 0, ahead = null; const isVoice = voiceGate(), band = speechBand(ctx, src);
   proc.onaudioprocess = e => {
     if (!handsFree) return;
     const d = e.inputBuffer.getChannelData(0);
-    if (reading) { chunks = []; heard = false; return; }               // don't listen to our own read-aloud
+    if (reading) { chunks = []; heard = false; ahead = null; return; }               // don't listen to our own read-aloud
     let sum = 0; for (let k = 0; k < d.length; k += 8) sum += d[k] * d[k]; const rms = Math.sqrt(sum / (d.length / 8));
     if (!heard) chunks = chunks.slice(-5);   // keep a little audio before speech starts
     chunks.push(new Float32Array(d));
     const loud = isVoice(rms);   // above the steady background (fans), so people further from the phone still count
-    if (loud) { if (!heard) { heard = true; started = Date.now(); st(ui.listening); } lastLoud = Date.now(); }
+    if (loud) { if (!heard) { heard = true; started = Date.now(); st(ui.listening); } lastLoud = Date.now(); if (ahead && lastLoud > ahead.at) ahead = null; }   // they went on: the early answer is for half a sentence
     speakingNow = heard;
+    // At a short pause the AI is already asked (the speaker has usually finished); if they go on, that answer is dropped
+    if (heard && !ahead && Date.now() - lastLoud > TUNE.ahead && lastLoud - started > 350) {
+      const before = held?.out.text || "";
+      ahead = { at: Date.now(), before, p: aiHear(toWav(chunks.slice(), ctx.sampleRate), before) }; ahead.p.catch(() => {});
+    }
     if (heard && (Date.now() - lastLoud > 1000 || Date.now() - started > 25000)) {
-      const clip = chunks; chunks = []; heard = false;
-      if (lastLoud - started > 350) queue = queue.then(() => sendClip(clip, ctx.sampleRate));   // ignore short clicks and bumps
+      const clip = chunks, early = ahead; chunks = []; heard = false; ahead = null;
+      if (lastLoud - started > 350) queue = queue.then(() => sendClip(clip, ctx.sampleRate, early));   // ignore short clicks and bumps
     }
   };
   band.connect(proc); proc.connect(ctx.destination);
@@ -893,20 +903,24 @@ Answer only JSON: {"lang":"<code>","text":"<transcript>","tr":{"<code>":"<transl
   return out;
 }
 // A sentence left hanging ("…and then", "…けど") is not translated yet: it waits for the rest, and the
-// two parts are heard together as one sentence. If nobody goes on for 4 s, it is translated as it is.
+// two parts are heard together as one sentence. If nobody goes on for 2.5 s, it is translated as it is.
 let held = null, speakingNow = false;
+// Timing of hands-free: the AI is already asked after a short pause (the sentence itself still ends at 1 s of quiet);
+// a sentence left hanging waits this long for the rest; quickVoice: don't wait for a voice that is slow to start
+const TUNE = { ahead: 450, hold: 2500, quickVoice: true };
 function holdTimer() {   // someone is talking right now: give them time; otherwise translate what we have
   return setTimeout(() => { if (!held) return; if (speakingNow) { held.timer = holdTimer(); return; }
-    const h = held; held = null; queue = queue.then(() => publish(h.out)); }, 4000);
+    const h = held; held = null; queue = queue.then(() => publish(h.out)); }, TUNE.hold);
 }
 const publish = out => { const i = people.findIndex(p => p.lang === out.lang);
   return addUtterance(out.text, out.lang, i >= 0 ? label(people[i], i) : (LANG[out.lang]?.name || "?"), i >= 0 ? COLORS[i] : "var(--muted)", true, out); };
-async function sendClip(clip, rate) {
+async function sendClip(clip, rate, early) {
   let audio = clip, before = "";
   if (held) { clearTimeout(held.timer); audio = held.clip.concat(clip); before = held.out.text; held = null; }
   st(ui.translating);
   try {
-    const out = await aiHear(toWav(clip, rate), before);
+    // the answer asked for at the pause, if it was asked about the same sentence
+    const out = early && early.before === before ? await early.p.catch(() => aiHear(toWav(clip, rate), before)) : await aiHear(toWav(clip, rate), before);
     if (!out.text || !LANG[out.lang]) { st(handsFree ? ui.autoOn : ""); return; }
     const secs = audio.reduce((a, c) => a + c.length, 0) / rate;
     if (out.complete === false && secs < 45 && handsFree) {
@@ -1191,6 +1205,6 @@ if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll
   if (window.ResizeObserver) new ResizeObserver(later).observe(box);
 })();
 </script>
-<script src="nav.js?v=18"></script>
+<script src="nav.js?v=19"></script>
 </body>
 </html>
