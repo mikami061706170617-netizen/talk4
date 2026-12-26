@@ -1108,17 +1108,38 @@ function liveRestart() {   // sessions last ~10 minutes: carry on with a fresh p
   if (++Live.retry > 5) { st(LV.err); Live.stop(); return; }
   setTimeout(() => { if (Live.on) liveConnect(); }, 400);
 }
-function liveFlush() { (Live.srcs || []).forEach(s => { try { s.stop(); } catch {} }); Live.srcs = []; Live.playUntil = Live.ctx ? Live.ctx.currentTime : 0; }
+function liveFlush() { clearTimeout(Live.holdT); Live.queue = []; Live.queuedAt = 0; (Live.srcs || []).forEach(s => { try { s.stop(); } catch {} }); Live.srcs = []; Live.playUntil = Live.ctx ? Live.ctx.currentTime : 0; }
 // "<noise>", "[雑音]", "(music)"… are sounds, not words
 function noNoise(t) {
   return String(t || "").replace(/<[^<>]{0,20}>|[\[(（【]\s*(noise|雑音|ノイズ|music|音楽|laughter|笑い?|inaudible|聞き取れない|silence|無音|cough|咳|applause|拍手)\s*[\])）】]/gi, " ").replace(/\s{2,}/g, " ").trimStart();
 }
+// People often pause in the middle of a sentence ("Your bags…  until 6 pm"). While the translation is read out the
+// microphone is closed (so we don't hear ourselves), so if reading started at once the rest of the sentence was lost.
+// Now the translation waits until the person has been quiet for LIVE_HOLD ms (at most LIVE_HOLD_MAX after it arrived):
+// someone who carries on is still heard, and both halves are then read out in order.
+const LIVE_HOLD = 1000, LIVE_HOLD_MAX = 2500;
 function livePlay(b64) {
   const ctx = Live.ctx; if (!ctx || !autoSpeak) return;   // read-aloud off: words on screen only
   const bin = atob(b64), n = bin.length >> 1, buf = ctx.createBuffer(1, n, 24000), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; d[i] = v / 32768; }
+  const playing = ctx.currentTime < Live.playUntil;
+  if (playing || Live.barge) return liveSchedule(buf);   // already reading, or people may talk over it: no wait
+  (Live.queue = Live.queue || []).push(buf); if (!Live.queuedAt) Live.queuedAt = performance.now();
+  liveRelease();
+}
+function liveRelease() {
+  clearTimeout(Live.holdT);
+  if (!Live.queue?.length) return;
+  const now = performance.now(), quiet = now - (Live.lastVoice || 0), waited = now - Live.queuedAt;
+  if (quiet < LIVE_HOLD && waited < LIVE_HOLD_MAX) { Live.holdT = setTimeout(liveRelease, Math.max(30, Math.min(LIVE_HOLD - quiet, LIVE_HOLD_MAX - waited))); return; }
+  const q = Live.queue; Live.queue = []; Live.queuedAt = 0;
+  q.forEach(liveSchedule);
+}
+function liveSchedule(buf) {
+  const ctx = Live.ctx; if (!ctx) return;
   const src = ctx.createBufferSource(); src.buffer = buf; src.connect(Live.out);
   const at = Math.max(ctx.currentTime + 0.03, Live.playUntil); src.start(at); Live.playUntil = at + buf.duration;
+  try { Live.onPlay?.(); } catch {}
   (Live.srcs = Live.srcs || []).push(src); src.onended = () => { Live.srcs = Live.srcs.filter(x => x !== src); };
 }
 Live.start = async () => {
@@ -1197,7 +1218,7 @@ Live.start = async () => {
   }, 300);
 };
 Live.stop = () => {
-  clearTimeout(Live.capT);
+  clearTimeout(Live.capT); clearTimeout(Live.holdT); Live.queue = []; Live.queuedAt = 0;
   Live.on = false; paintLive(); clearInterval(Live.rescueT); $("liveMeter").hidden = true;
   try { Live.ws?.close(); } catch {} Live.ws = null;
   try { Live.proc?.disconnect(); Live.stream?.getTracks().forEach(t => t.stop()); Live.ctx?.close(); } catch {}
