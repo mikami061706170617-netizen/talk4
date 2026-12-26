@@ -1220,6 +1220,48 @@ async function warmAll() {
   st(ui.ready);
 }
 
+
+// TEST ONLY (?livetest): plays recorded sentences into fast mode as if from the microphone and times it
+if (/[?&]livetest/.test(location.search)) (async () => {
+  const pre = document.createElement("pre"); pre.style.cssText = "white-space:pre-wrap;font:12px monospace;background:#fff;color:#000;padding:6px"; document.body.prepend(pre);
+  const say = t => { pre.textContent += t + "\n"; };
+  try {
+    const tts = async text => { const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "m" }) }).then(r => r.json());
+      let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
+      if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4); } bin = bin.slice(o + 8); }
+      const n = bin.length >> 1, pcm = new Float32Array(n); for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = v / 32768; } return { pcm, rate }; };
+    const lines = ["チェックインの前でも、お荷物はお預かりできます。", "Is there a convenience store near the hotel?", "朝ごはんは七時から十時まで、一階のレストランです。"];
+    say("making clips…"); const clips = []; for (const l of lines) clips.push(await tts(l));
+    const rate = clips[0].rate, GAP = 10, parts = [], ends = [], starts = []; let at = 2;
+    parts.push(new Float32Array(rate * 2));
+    for (const c of clips) { starts.push(at); parts.push(c.pcm); at += c.pcm.length / rate; ends.push(at); parts.push(new Float32Array(rate * GAP)); at += GAP; }
+    const all = new Float32Array(parts.reduce((a, x) => a + x.length, 0)); let o = 0; for (const x of parts) { all.set(x, o); o += x.length; }
+    for (let i = 0; i < all.length; i++) all[i] += (Math.random() - 0.5) * 0.003;
+    const ac = new AudioContext({ sampleRate: rate }), buf = ac.createBuffer(1, all.length, rate); buf.getChannelData(0).set(all);
+    const srcN = ac.createBufferSource(); srcN.buffer = buf; const dest = ac.createMediaStreamDestination(); srcN.connect(dest);
+    navigator.mediaDevices.getUserMedia = async () => dest.stream;
+    const go = document.createElement("button"); go.textContent = "▶ LIVE START"; pre.after(go);
+    await new Promise(r => go.onclick = r); go.remove();
+    const plays = [], texts = []; const lp = livePlay; livePlay = b => { plays.push(performance.now()); return lp(b); };
+    const n0 = log.length;
+    await Live.start(); ac.resume();
+    // wait for the session to be ready
+    for (let i = 0; i < 100 && !(Live.ws && Live.ws.readyState === 1); i++) await new Promise(r => setTimeout(r, 100));
+    await new Promise(r => setTimeout(r, 1500));
+    say("ws ready=" + (Live.ws?.readyState) + " status=" + $("status").textContent);
+    const t0 = performance.now(); srcN.start();
+    const watch = setInterval(() => { log.slice(n0).forEach(m => { if (m.text && !m._t) m._t = performance.now(); if (m.out?.some(x => x.text) && !m._o) m._o = performance.now(); }); }, 20);
+    await new Promise(r => setTimeout(r, (at + 1) * 1000));
+    clearInterval(watch); Live.stop();
+    const E = ends.map(e => t0 + e * 1000), S = starts.map(s => t0 + s * 1000);
+    E.forEach((e, k) => {
+      const nextS = S[k + 1] ?? Infinity; const p = plays.filter(x => x > S[k] && x < nextS);
+      const ms = log.slice(n0).filter(m => m._t && m._t > S[k] && m._t < nextS);
+      say(`#${k + 1} speech ${((e - S[k]) / 1000).toFixed(1)} s | voice starts ${p.length ? ((p[0] - e) / 1000).toFixed(2) + " s after end" : "none"} | words ${ms.length ? ((ms[0]._t - e) / 1000).toFixed(2) : "?"} s | text: ${ms.map(m => m.text + " → " + (m.out || []).map(x => x.text).join("/")).join(" | ")}`);
+    });
+    say("LIVE DONE");
+  } catch (e) { say("ERR " + (e?.stack || e)); }
+})();
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
 try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
 paint(); paintTm();
