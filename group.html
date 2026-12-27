@@ -587,15 +587,15 @@ const TRY = {
 };
 // The preset lines carry translations checked by hand: tapping one shows them at once, with no AI call,
 // so a visitor never sees a wrong one (also when the day's free AI tries are used up). Typed or spoken
-// lines still go through the AI. A room with a language not listed here falls back to the normal way.
-const TRY_TR = {
-  "先にお荷物だけお預かりします": { lang: "ja", en: "We can keep your luggage for you for now.", ko: "먼저 짐만 맡아 두겠습니다.", zh: "我们可以先帮您寄存行李。", ru: "Мы можем пока взять ваш багаж на хранение." },
-  "チェックインは15時からです": { lang: "ja", en: "Check-in is from 3 p.m.", ko: "체크인은 오후 3시부터입니다.", zh: "下午3点开始办理入住。", ru: "Заселение с 15:00." },
-  "この料理は乳製品なしでもお作りできます": { lang: "ja", en: "We can also make this dish without dairy.", ko: "이 요리는 유제품 없이도 만들어 드릴 수 있습니다.", zh: "这道菜也可以做成不含乳制品的。", ru: "Это блюдо мы можем приготовить и без молочных продуктов." },
-  "朝食は7時から10時まで、1階です": { lang: "ja", en: "Breakfast is from 7 to 10 a.m., on the ground floor.", ko: "조식은 7시부터 10시까지이며, 1층입니다.", zh: "早餐时间为7点到10点，在1楼。", ru: "Завтрак с 7 до 10 утра, на первом этаже." },
-  "Can I leave my bags here until check-in?": { lang: "en", ja: "チェックインまで、ここに荷物を預けてもいいですか？", ko: "체크인할 때까지 짐을 여기에 맡겨도 될까요?", zh: "办理入住前，我可以把行李寄存在这里吗？", ru: "Можно оставить здесь сумки до заселения?" },
-  "Is there pork in this dish?": { lang: "en", ja: "この料理に豚肉は入っていますか？", ko: "이 요리에 돼지고기가 들어 있나요?", zh: "这道菜里有猪肉吗？", ru: "В этом блюде есть свинина?" },
-  "Where is the nearest station?": { lang: "en", ja: "一番近い駅はどこですか？", ko: "가장 가까운 역이 어디인가요?", zh: "最近的车站在哪里？", ru: "Где ближайшая станция?" },
+// lines still go through the AI. A room with any other language falls back to the normal way.
+const TRY_TR = {   // Japanese and English only for now: other languages go to the AI until a native speaker has checked them
+  "先にお荷物だけお預かりします": { lang: "ja", en: "We can keep your luggage for you for now." },
+  "チェックインは15時からです": { lang: "ja", en: "Check-in is from 3 p.m." },
+  "この料理は乳製品なしでもお作りできます": { lang: "ja", en: "We can also make this dish without dairy." },
+  "朝食は7時から10時まで、1階です": { lang: "ja", en: "Breakfast is from 7 to 10 a.m., on the ground floor." },
+  "Can I leave my bags here until check-in?": { lang: "en", ja: "チェックインまで、ここに荷物を預けてもいいですか？" },
+  "Is there pork in this dish?": { lang: "en", ja: "この料理に豚肉は入っていますか？" },
+  "Where is the nearest station?": { lang: "en", ja: "一番近い駅はどこですか？" },
 };
 function tryLine(line) {
   const k = TRY_TR[line], lang = k?.lang;
