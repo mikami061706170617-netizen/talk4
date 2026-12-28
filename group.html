@@ -1271,6 +1271,9 @@ if (/[?&]acctest/.test(location.search)) (async () => {
     if (/[?&]tester=on/.test(location.search)) try { localStorage.setItem("t4-tester", "1"); } catch {}
     if (localStorage.getItem("t4-tester") !== "1") { say("This test page only runs on a tester's browser. Nothing was sent."); return; }
     const BUDGET = 40; let calls = 0, over = false;
+    // the test window's own 40-call trial counter on this test address may be spent by earlier tests; fast mode needs it, so
+    // give this tester browser a fresh count (the shared daily pool on the relay is unchanged; BUDGET still caps each press)
+    try { localStorage.removeItem("t4-trial-calls"); } catch {}
     const f0 = window.fetch; window.fetch = (u, o) => { if (String(u) === String(AI.proxy)) { if (++calls > BUDGET) { over = true; return Promise.reject(new Error("test budget")); } } return f0(u, o); };
     LIVE_TRY.minutes = 999; LIVE_TRY.perDay = 999;
     // parts joined with a pause (the "|" marks a 0.9 s pause mid-sentence)
