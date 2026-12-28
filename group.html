@@ -1300,7 +1300,7 @@ if (/[?&]acctest/.test(location.search)) (async () => {
       // No files: one button makes the 14 recordings here with the relay's "speak" task, sent WITHOUT a code or trial flag
       // (free key, same as tools/make-acc-clips.sh), so the shared free trial is not touched. Kept in memory for this page only.
       clips.length = 0; say("No recordings yet (" + e.message + "). Nothing was sent.");
-      const mk = document.createElement("button"); mk.textContent = "▶ make recordings (14 AI calls, free key)"; pre.after(mk);
+      const mk = document.createElement("button"); mk.textContent = "▶ make recordings (14 AI calls, free key, v3)"; pre.after(mk);
       await new Promise(go => mk.onclick = go); mk.disabled = true;
       let made = 0;
       for (const [t, g] of S) { const ps = []; for (const part of t.split("|")) {
