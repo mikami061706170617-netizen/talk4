@@ -1293,7 +1293,22 @@ if (/[?&]acctest/.test(location.search)) (async () => {
     say("loading recordings…");
     const clips = [];
     try { for (const [k, [t]] of S.entries()) { const ps = []; for (const [j] of t.split("|").entries()) ps.push(await wav(`test/acc/${String(k + 1).padStart(2, "0")}-${j + 1}.wav`)); clips.push(ps); } }
-    catch (e) { say("No recordings yet (" + e.message + "). Make them with tools/make-acc-clips.sh. Nothing was sent."); return; }
+    catch (e) {
+      // No files: one button makes the 14 recordings here with the relay's "speak" task, sent WITHOUT a code or trial flag
+      // (free key, same as tools/make-acc-clips.sh), so the shared free trial is not touched. Kept in memory for this page only.
+      clips.length = 0; say("No recordings yet (" + e.message + "). Nothing was sent.");
+      const mk = document.createElement("button"); mk.textContent = "▶ make recordings (14 AI calls, free key)"; pre.after(mk);
+      await new Promise(go => mk.onclick = go); mk.disabled = true;
+      let made = 0;
+      for (const [t, g] of S) { const ps = []; for (const part of t.split("|")) {
+        const r = await (await f0(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text: part, g }) })).json(); made++;
+        if (!r.audio) { say("speak failed: " + JSON.stringify(r).slice(0, 200) + " · AI calls " + made); return; }
+        const raw = Uint8Array.from(atob(r.audio), c => c.charCodeAt(0)); let pcm, rt = 24000;
+        if (String.fromCharCode(...raw.slice(0, 4)) === "RIFF") { const b = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(raw.buffer); pcm = b.getChannelData(0); rt = b.sampleRate; }
+        else { rt = +((r.mime || "").match(/rate=(\d+)/) || [0, 24000])[1]; const v = new DataView(raw.buffer); pcm = new Float32Array(raw.length >> 1); for (let i = 0; i < pcm.length; i++) pcm[i] = v.getInt16(i * 2, true) / 32768; }
+        ps.push({ pcm, rate: rt }); } clips.push(ps); }
+      say("recordings made · AI calls " + made + " (free key, " + made + " of them)");
+    }
     const rate = clips[0][0].rate;
     say("clips ready (" + rate + " Hz)");
     say("budget per press: " + BUDGET + " AI calls");
