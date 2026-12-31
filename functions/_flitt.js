@@ -82,6 +82,17 @@ export async function post(path, request) {
   return (d && d.response) || { response_status: "failure", error_message: `http_${r.status}` };
 }
 
+// 入れ子のデータ（毎月払いの設定）があるときは Flitt の「2.0」の送り方（中身を base64 にして署名）
+export async function post2(path, order, secret) {
+  const data = btoa(unescape(encodeURIComponent(JSON.stringify({ order }))));
+  const sig = hex(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(secret + "|" + data)));
+  const r = await fetch(`${API}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request: { version: "2.0", data, signature: sig } }) });
+  const d = await r.json().catch(() => null);
+  const res = (d && d.response) || { response_status: "failure", error_message: `http_${r.status}` };
+  if (res.data) { try { const inner = JSON.parse(decodeURIComponent(escape(atob(res.data)))); return { ...res, ...(inner.order || inner) }; } catch {} }
+  return res;
+}
+
 export async function readBody(request) {
   const type = request.headers.get("content-type") || "";
   try {
