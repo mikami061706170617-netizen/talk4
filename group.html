@@ -98,7 +98,7 @@ body.counter #typer[hidden]{display:none}
 body.counter{background:#f6f2ec}
 body.counter .t4nav{display:none}
 body.counter{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
-body.counter #liveBtn{display:none!important}
+body.counter #liveBtn{background:#fffdfa;border-color:#3e6b5b!important;color:#3e6b5b!important;border-radius:16px;font-weight:700}
 body.counter #counter{gap:14px;width:100%;align-self:stretch;box-sizing:border-box}
 body.counter .cpane{border:0;border-radius:26px;background:#fffdfa;padding:18px 22px;box-shadow:0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
 body.counter .cpane.staff{box-shadow:inset 5px 0 0 #3e6b5b,0 12px 32px rgba(43,64,56,.10),0 1px 2px rgba(43,64,56,.08)}
@@ -423,7 +423,7 @@ function playPCM(pcm, rate, speed = 1) {
   lastUrl = URL.createObjectURL(wavBlob(pcm, rate));
   player.src = lastUrl; player.playbackRate = speed; player.preservesPitch = false;
   player.play().catch(e => st("🔇 " + (e?.message || e)));
-  playing = player;
+  playing = player; tmMark("voice");
 }
 
 
@@ -622,39 +622,78 @@ $("cntBtn").onclick = () => { counter = !counter; try { sessionStorage.setItem("
 
 /* ---------- Speak a result out loud, one language after another ---------- */
 let readRun = 0;
-async function speakAI(text) {
+async function aiVoiceGet(text) {
   try {
     const j = await fetch(AI.proxy, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ task: "speak", text, g: "f" }) }).then(r => r.json());
-    if (!j.audio) return 0;
+    if (!j.audio) return null;
     let bin = atob(j.audio), rate = +((j.mime || "").match(/rate=(\d+)/) || [0, 24000])[1];
     if (bin.startsWith("RIFF")) { const u = p => (bin.charCodeAt(p) | bin.charCodeAt(p + 1) << 8 | bin.charCodeAt(p + 2) << 16 | bin.charCodeAt(p + 3) << 24) >>> 0; let o = 12; while (o + 8 <= bin.length && bin.slice(o, o + 4) !== "data") { if (bin.slice(o, o + 4) === "fmt ") rate = u(o + 12); o += 8 + u(o + 4) + (u(o + 4) & 1); } const len = u(o + 4); bin = bin.slice(o + 8, len && len < 0xFFFFFF00 ? o + 8 + len : undefined); }   // a ready WAV: only its sound part (the AI label stored after it was played as a loud noise at the end)
     const n = bin.length >> 1, pcm = new Float32Array(n);
     for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; pcm[i] = v / 32768; }
-    playPCM(pcm, rate, 1);
-    await new Promise(r => { player.onended = r; setTimeout(r, n / rate * 1000 + 500); });
-    return 1;
-  } catch { return 0; }
+    return { pcm, rate };
+  } catch { return null; }
+}
+async function aiVoicePlay(v) {
+  if (Tm && !Tm.path) Tm.path = "AI";
+  playPCM(v.pcm, v.rate, 1);
+  await new Promise(r => { player.onended = r; setTimeout(r, v.pcm.length / v.rate * 1000 + 500); });
+  return 1;
+}
+async function speakAI(text) { const v = await aiVoiceGet(text); return v ? aiVoicePlay(v) : 0; }
+// The phone's own voice starts at once when it works. On iPhone it often doesn't start while the microphone is
+// open, so it is tried while the AI voice is already being fetched: whichever is ready first is heard.
+// English only on iPhone (other phones may list an English voice that isn't installed and stay silent).
+const quickNative = lang => lang === "ja" || lang === "ko" || (lang === "en" && IOS);
+function nativeTry(text, lang, plan) {
+  const vs = nativeVoices(lang), v = plan.nv || vs.find(x => !isMale(x)) || vs[0];
+  if (!v) return null;
+  const u = new SpeechSynthesisUtterance(text); u.lang = LANG[lang].sr; u.voice = v; u.pitch = plan.pitch || 1; u.volume = 1;
+  let ok, fin; const started = new Promise(r => ok = r), finished = new Promise(r => fin = r);
+  u.onstart = () => ok(true); u.onend = u.onerror = () => { ok(false); fin(); };
+  try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { ok(false); fin(); }
+  setTimeout(() => ok(false), 1200); setTimeout(fin, 4000 + text.length * 250);
+  return { started, finished, stop: () => { try { speechSynthesis.cancel(); } catch {} } };
+}
+// Timing on this phone, for checking where the time goes. Off for everyone; open the page once with
+// ?t4time=1 to turn it on for this phone (?t4time=0 turns it off). A small line at the top then shows, for the
+// last sentence, how long after the speaker stopped the words, the translation and the voice came.
+const T4V = "v43";
+const TIMING = (() => { try { const q = new URLSearchParams(location.search).get("t4time"); if (q === "1" || q === "0") localStorage.setItem("t4-time", q); return localStorage.getItem("t4-time") === "1"; } catch { return false; } })();
+let Tm = null;
+function tmMark(k) { if (!Tm || Tm[k]) return; Tm[k] = Date.now(); paintTm(); }
+function paintTm() {
+  if (!TIMING) return;
+  let d = $("t4tm"); if (!d) { d = document.createElement("div"); d.id = "t4tm"; d.style.cssText = "position:fixed;left:6px;right:6px;top:calc(2px + env(safe-area-inset-top,0px));z-index:50;font:12px/1.4 ui-monospace,monospace;background:rgba(255,255,255,.85);color:#333;padding:2px 6px;border-radius:6px;pointer-events:none;text-align:center"; document.body.append(d); }
+  if (!Tm) { d.textContent = T4V + " ⏱"; return; }
+  const s = k => Tm[k] ? ((Tm[k] - Tm.end) / 1000).toFixed(1) + "秒" : "…";
+  d.textContent = `${T4V} 話し終わりから 文字${s("heard")} 訳${s("tr")} 声${s("voice")}${Tm.path ? "(" + Tm.path + ")" : ""}${Tm.tier ? " " + Tm.tier : ""}`;
 }
 function sayAndWait(text, lang) {
   return new Promise(async done => {
     // Georgian: the downloaded voice sometimes reads only the punctuation ("period"); the AI voice reads it properly
     if (lang === "ka" && await speakAI(text)) return done();
     const plan = voicePlan(lang, "f");
-    // iPhone with the microphone open: the phone's own voice doesn't start, so go straight to the AI voice
-    // (waiting 1.5 s to find that out made every Japanese reply late)
-    if (TUNE.quickVoice && !plan.id && IOS && handsFree && await speakAI(text)) return done();
+    if (TUNE.quickVoice && quickNative(lang)) {
+      const dlReady = plan.id && sessions[plan.id];
+      const ai = dlReady ? null : aiVoiceGet(text);   // the AI voice takes 2–3 s to arrive: start now
+      const nat = nativeTry(text, lang, plan);
+      if (nat && await nat.started) { if (Tm && !Tm.path) Tm.path = "端末"; tmMark("voice"); await nat.finished; return done(); }
+      nat?.stop();
+      if (dlReady) { try { if (Tm && !Tm.path) Tm.path = "DL"; await speakPiper(text, plan.id, plan.rate); return done(); } catch { if (Tm?.path === "DL") Tm.path = ""; } }
+      const v = await (ai || aiVoiceGet(text)); if (v) { await aiVoicePlay(v); return done(); }
+    }
     // The downloaded voice isn't ready yet (first use: a large download): the AI voice reads it meanwhile
     if (TUNE.quickVoice && plan.id && !sessions[plan.id] && await speakAI(text)) return done();
     if (!plan.id) {
       const u = new SpeechSynthesisUtterance(text); u.lang = LANG[lang].sr; if (plan.nv) u.voice = plan.nv; u.pitch = plan.pitch; u.volume = 1;
       let started = false, fin = false; const end = () => { if (!fin) { fin = true; done(); } };
-      u.onstart = () => { started = true; }; u.onend = u.onerror = () => { if (started) end(); };
+      u.onstart = () => { started = true; if (Tm && !Tm.path) Tm.path = "端末"; tmMark("voice"); }; u.onend = u.onerror = () => { if (started) end(); };
       speechSynthesis.speak(u);
       // The phone's voice didn't start (iPhone while the microphone is on): the AI reads it instead
       setTimeout(async () => { if (started || speechSynthesis.speaking || fin) return; speechSynthesis.cancel(); await speakAI(text); end(); }, 1500);
       setTimeout(end, 4000 + text.length * 250); return;
     }
-    try { await speakPiper(text, plan.id, plan.rate); } catch { await speakAI(text); }
+    try { if (Tm && !Tm.path) Tm.path = "DL"; await speakPiper(text, plan.id, plan.rate); } catch { if (Tm && Tm.path === "DL") Tm.path = ""; await speakAI(text); }
     done();
   });
 }
@@ -698,7 +737,7 @@ async function addUtterance(text, lang, who, color, detected, ai) {
     if (t.text) { if (!t.rom) t.rom = romFor(t.text, t.lang); return; }
     try { const r = await translate(text, lang, t.lang); t.text = r.text; t.rom = r.rom; } catch { t.text = "⚠"; }
   }));
-  paintLog();
+  paintLog(); if (ai?.tm) tmMark("tr");
   // The free translator goes word by word; the AI then rewrites each line so the MEANING gets across
   if (!ai) {
     const mm = await aiMeaning(text, lang, targets, Object.fromEntries(m.out.map(t => [t.lang, t.text])));
@@ -858,7 +897,7 @@ async function startAuto() {
     }
     if (heard && (Date.now() - lastLoud > 1000 || Date.now() - started > 25000)) {
       const clip = chunks, early = ahead; chunks = []; heard = false; ahead = null;
-      if (lastLoud - started > 350) queue = queue.then(() => sendClip(clip, ctx.sampleRate, early));   // ignore short clicks and bumps
+      if (lastLoud - started > 350) { const endAt = lastLoud; queue = queue.then(() => sendClip(clip, ctx.sampleRate, early, endAt)); }   // ignore short clicks and bumps
     }
   };
   band.connect(proc); proc.connect(ctx.destination);
@@ -897,12 +936,15 @@ async function callAI(request, quality = "") {
 }
 async function aiHear(wavB64, before) {
   const langs = langsInRoom();
+  // Without a plan code the relay answers with the standard AI, and its translations are not used (Google
+  // translates instead): ask it only to write down what was said, which comes back sooner
+  const only = TUNE.listenOnly && !window.T4plan?.code();
   const recent = log.slice(-4).map(m => `${m.who} (${m.lang}): ${m.text}`).join("\n") || "(none yet)";
   const shop = GLOSS.map(g => `${g.en} = ${langs.filter(l => g[l]).map(l => `${l}: ${g[l]}`).join(", ")}`).join("\n");
   const prompt = `You are a live interpreter in Tbilisi (meetings, classes, the shop). People in the room speak: ${langs.map(l => `${l} (${LANG[l].name})`).join(", ")}.
-1. Listen carefully and decide which of those languages is being spoken from the sounds themselves (Georgian and Russian sound very different from Japanese).${counter ? ` At this reception counter the visitor may speak ANY language, not only the ones listed: identify the real language and use its ISO 639-1 code in "lang" (Traditional Chinese: "tw", Simplified Chinese: "zh", Filipino: "tl"); then give the Japanese translation in "tr.ja". Ignore background chatter, TV, music and other people far from the microphone: only transcribe the person speaking closest to the device.` : ""}
+1. Listen carefully and decide which of those languages is being spoken from the sounds themselves (Georgian and Russian sound very different from Japanese).${counter ? ` At this reception counter the visitor may speak ANY language, not only the ones listed: identify the real language and use its ISO 639-1 code in "lang" (Traditional Chinese: "tw", Simplified Chinese: "zh", Filipino: "tl")${only ? "." : '; then give the Japanese translation in "tr.ja".'} Ignore background chatter, TV, music and other people far from the microphone: only transcribe the person speaking closest to the device.` : ""}
 2. Transcribe the audio exactly, in that language and its own script (Georgian in Georgian letters, Russian in Cyrillic).
-3. Translate it into every OTHER language in the room. Use the conversation so far to resolve words like "it", "that", "he", but NEVER add any detail (a day, time, place, number, name or reason) that was not said. Translate the meaning so nobody can misunderstand, in natural, polite, spoken style. ${JA_HINT}
+${only ? "" : `3. Translate it into every OTHER language in the room. Use the conversation so far to resolve words like "it", "that", "he", but NEVER add any detail (a day, time, place, number, name or reason) that was not said. Translate the meaning so nobody can misunderstand, in natural, polite, spoken style. ${JA_HINT}`}
 Write numbers, prices, times and dates exactly as heard, as digits. Never guess a word to fit a topic: if a word is unclear, write what it sounds like.
 ${Names.namesPrompt(langs)}
 Only if these shop names are actually said, write them this way:
@@ -911,13 +953,14 @@ Conversation so far:
 ${recent}
 ${before ? `The speaker had just said "${before}" and stopped in the middle. This recording is the rest of the SAME sentence: in "text" write the WHOLE sentence (that beginning + this recording), and translate the whole sentence.` : ""}
 4. "complete": true if the speaker clearly finished a sentence or thought; false if they stopped in the middle (e.g. Japanese ending in て/で/が/けど/から/ので/と/は/を, English ending in "and", "so", "but", "the", "because", or a sentence cut off).
-Answer only JSON: {"lang":"<code>","text":"<transcript>","tr":{"<code>":"<translation>"},"complete":true}. If there is no clear speech (only noise, music, clatter, a voice too far away, or the translator's own voice reading a translation), or you are not sure what was said, answer {"lang":"","text":""}. Never make up words.`;
+Answer only JSON: ${only ? `{"lang":"<code>","text":"<transcript>","complete":true}` : `{"lang":"<code>","text":"<transcript>","tr":{"<code>":"<translation>"},"complete":true}`}. If there is no clear speech (only noise, music, clatter, a voice too far away, or the translator's own voice reading a translation), or you are not sure what was said, answer {"lang":"","text":""}. Never make up words.`;
   const j = await callAI({ contents: [{ role: "user", parts: [{ inline_data: { mime_type: "audio/wav", data: wavB64 } }, { text: prompt }] }],
     generationConfig: { responseMimeType: "application/json", temperature: 0.2, thinkingConfig: { thinkingLevel: "low" } } }, "high");   // tested: the light model is no faster here and mistranslates (rice → bath)   // fast model: the bigger ones are usually busy on the free plan
   const raw = (j.candidates?.[0]?.content?.parts || []).map(p => p.text).join("").replace(/^```json|```$/g, "").trim() || "{}";
   let out; try { out = JSON.parse(raw); }
   catch { out = JSON.parse(raw.replace(/\\(?!["\\/bfnrtu])/g, "").replace(/[\u0000-\u001f]/g, " ")); }   // the AI sometimes adds a stray backslash or line break
   if (out) { out.text = noNoise(out.text).trim(); for (const k in out.tr || {}) out.tr[k] = noNoise(out.tr[k]).trim(); }   // sounds are not words
+  if (out) out.t4 = j.t4;
   if (out && j.t4 === "free") out.tr = {};   // free AI: it only listens; Google Translate (better than the light AI) translates
   if (out?.tr?.ka && /[^\u10A0-\u10FF\s\d.,!?;:'"()«»\-–—%₾$€/]/.test(out.tr.ka)) delete out.tr.ka;   // broken Georgian (Cyrillic/odd letters mixed in): use Google
   return out;
@@ -927,14 +970,14 @@ Answer only JSON: {"lang":"<code>","text":"<transcript>","tr":{"<code>":"<transl
 let held = null, speakingNow = false;
 // Timing of hands-free: the AI is already asked after a short pause (the sentence itself still ends at 1 s of quiet);
 // a sentence left hanging waits this long for the rest; quickVoice: don't wait for a voice that is slow to start
-const TUNE = { ahead: 450, hold: 2500, quickVoice: true };
+const TUNE = { ahead: 450, hold: 2500, quickVoice: true, listenOnly: true };
 function holdTimer() {   // someone is talking right now: give them time; otherwise translate what we have
   return setTimeout(() => { if (!held) return; if (speakingNow) { held.timer = holdTimer(); return; }
     const h = held; held = null; queue = queue.then(() => publish(h.out)); }, TUNE.hold);
 }
 const publish = out => { const i = people.findIndex(p => p.lang === out.lang);
   return addUtterance(out.text, out.lang, i >= 0 ? label(people[i], i) : (LANG[out.lang]?.name || "?"), i >= 0 ? COLORS[i] : "var(--muted)", true, out); };
-async function sendClip(clip, rate, early) {
+async function sendClip(clip, rate, early, endAt) {
   let audio = clip, before = "";
   if (held) { clearTimeout(held.timer); audio = held.clip.concat(clip); before = held.out.text; held = null; }
   st(ui.translating);
@@ -942,6 +985,7 @@ async function sendClip(clip, rate, early) {
     // the answer asked for at the pause, if it was asked about the same sentence
     const out = early && early.before === before ? await early.p.catch(() => aiHear(toWav(clip, rate), before)) : await aiHear(toWav(clip, rate), before);
     if (!out.text || !LANG[out.lang]) { st(handsFree ? ui.autoOn : ""); return; }
+    if (endAt) { Tm = { end: endAt, tier: out.t4 === "free" ? "" : out.t4 || "" }; out.tm = 1; tmMark("heard"); }
     const secs = audio.reduce((a, c) => a + c.length, 0) / rate;
     if (out.complete === false && secs < 45 && handsFree) {
       st("… " + out.text);
@@ -960,6 +1004,20 @@ const LV = uiLang === "ja"
   ? { off: "⚡ 速いモード（Live・話しながら訳す）", on: "■ 速いモード中（押すと止まる）", plan: "速いモードは有料プラン・従業員コードで使えます", err: "速いモードにつながりませんでした", two: "言葉を2つ以上選んでください", noMic: "🎤 マイクの音が届いていません。Safariのマイク許可を確認するか、Chromeで開いてください" }
   : { off: "⚡ Fast mode (Live, translates as you talk)", on: "■ Fast mode on (press to stop)", plan: "Fast mode needs a plan or staff code", err: "Couldn't start fast mode", two: "Choose at least two languages", noMic: "🎤 No sound from the microphone. Check the mic permission or try Chrome" };
 const Live = { on: false, ws: null, ctx: null, stream: null, proc: null, playUntil: 0, cur: null, retry: 0 };
+// Without a plan code (the demo), fast mode runs on the paid AI: each go is short and a phone gets a few a day,
+// so one visitor can't use up the budget. (Kept on this phone only; the relay's own daily limits still apply.)
+const LIVE_TRY = { minutes: 3, perDay: 5 };
+const LVT = uiLang === "ja"
+  ? { cap: `速いモードのお試しは1回${LIVE_TRY.minutes}分までです。続けるときは、もう一度押してください`, day: "今日の速いモードのお試しは終わりました。7日間の無料お試しで続けて使えます" }
+  : { cap: `A fast-mode try lasts up to ${LIVE_TRY.minutes} minutes. Press again to go on`, day: "Today's fast-mode tries are used up. The 7-day free trial lets you keep using it" };
+function liveTryOk() {
+  if (window.T4plan?.code()) return true;
+  const d = new Date().toISOString().slice(0, 10); let r = {}; try { r = JSON.parse(localStorage.getItem("t4-live-try") || "{}"); } catch {}
+  if (r.d !== d) r = { d, n: 0 };
+  if (r.n >= LIVE_TRY.perDay) return false;
+  r.n++; try { localStorage.setItem("t4-live-try", JSON.stringify(r)); } catch {}
+  return true;
+}
 const scriptLang = (t, langs) => {
   const by = [["ka", /[\u10a0-\u10ff]/], ["ru", /[\u0400-\u04ff]/], ["ko", /[\uac00-\ud7af]/], ["ja", /[\u3040-\u30ff]/], ["zh", /[\u4e00-\u9fff]/]];
   for (const [l, re] of by) if (re.test(t) && langs.includes(l)) return l;
@@ -1070,20 +1128,44 @@ function liveRestart() {   // sessions last ~10 minutes: carry on with a fresh p
   if (++Live.retry > 5) { st(LV.err); Live.stop(); return; }
   setTimeout(() => { if (Live.on) liveConnect(); }, 400);
 }
-function liveFlush() { (Live.srcs || []).forEach(s => { try { s.stop(); } catch {} }); Live.srcs = []; Live.playUntil = Live.ctx ? Live.ctx.currentTime : 0; }
+function liveFlush() { clearTimeout(Live.holdT); Live.queue = []; Live.queuedAt = 0; (Live.srcs || []).forEach(s => { try { s.stop(); } catch {} }); Live.srcs = []; Live.playUntil = Live.ctx ? Live.ctx.currentTime : 0; }
 // "<noise>", "[雑音]", "(music)"… are sounds, not words
 function noNoise(t) {
   return String(t || "").replace(/<[^<>]{0,20}>|[\[(（【]\s*(noise|雑音|ノイズ|music|音楽|laughter|笑い?|inaudible|聞き取れない|silence|無音|cough|咳|applause|拍手)\s*[\])）】]/gi, " ").replace(/\s{2,}/g, " ").trimStart();
 }
+// People often pause in the middle of a sentence ("Your bags…  until 6 pm"). While the translation is read out the
+// microphone is closed (so we don't hear ourselves), so if reading started at once the rest of the sentence was lost.
+// Now the translation waits until the person has been quiet for LIVE_HOLD ms (at most LIVE_HOLD_MAX after it arrived):
+// someone who carries on is still heard, and both halves are then read out in order.
+const LIVE_HOLD = 1000, LIVE_HOLD_MAX = 2500;
 function livePlay(b64) {
   const ctx = Live.ctx; if (!ctx || !autoSpeak) return;   // read-aloud off: words on screen only
   const bin = atob(b64), n = bin.length >> 1, buf = ctx.createBuffer(1, n, 24000), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; d[i] = v / 32768; }
+  const playing = ctx.currentTime < Live.playUntil;
+  if (playing || Live.barge) return liveSchedule(buf);   // already reading, or people may talk over it: no wait
+  (Live.queue = Live.queue || []).push(buf); if (!Live.queuedAt) Live.queuedAt = performance.now();
+  liveRelease();
+}
+function liveRelease() {
+  clearTimeout(Live.holdT);
+  if (!Live.queue?.length) return;
+  const now = performance.now(), quiet = now - (Live.lastVoice || 0), waited = now - Live.queuedAt;
+  if (quiet < LIVE_HOLD && waited < LIVE_HOLD_MAX) { Live.holdT = setTimeout(liveRelease, Math.max(30, Math.min(LIVE_HOLD - quiet, LIVE_HOLD_MAX - waited))); return; }
+  const q = Live.queue; Live.queue = []; Live.queuedAt = 0;
+  q.forEach(liveSchedule);
+}
+function liveSchedule(buf) {
+  const ctx = Live.ctx; if (!ctx) return;
   const src = ctx.createBufferSource(); src.buffer = buf; src.connect(Live.out);
   const at = Math.max(ctx.currentTime + 0.03, Live.playUntil); src.start(at); Live.playUntil = at + buf.duration;
+  try { Live.onPlay?.(); } catch {}
   (Live.srcs = Live.srcs || []).push(src); src.onended = () => { Live.srcs = Live.srcs.filter(x => x !== src); };
 }
 Live.start = async () => {
+  if (!liveTryOk()) { st(LVT.day); return; }
+  clearTimeout(Live.capT);
+  if (!window.T4plan?.code()) Live.capT = setTimeout(() => { if (Live.on) { Live.stop(); st(LVT.cap); } }, LIVE_TRY.minutes * 60e3);
   if (handsFree) { handsFree = false; stopAuto(); paintAuto(); }
   if (rec) stopRec(); stopReading();
   const ctx = new (window.AudioContext || window.webkitAudioContext)(); const resumed = ctx.resume().catch(() => {});   // must start inside the tap (Safari)
@@ -1156,6 +1238,7 @@ Live.start = async () => {
   }, 300);
 };
 Live.stop = () => {
+  clearTimeout(Live.capT); clearTimeout(Live.holdT); Live.queue = []; Live.queuedAt = 0;
   Live.on = false; paintLive(); clearInterval(Live.rescueT); $("liveMeter").hidden = true;
   try { Live.ws?.close(); } catch {} Live.ws = null;
   try { Live.proc?.disconnect(); Live.stream?.getTracks().forEach(t => t.stop()); Live.ctx?.close(); } catch {}
@@ -1198,7 +1281,7 @@ async function warmAll() {
 
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
 try { navigator.wakeLock?.request("screen").catch(() => {}); } catch {}
-paint();
+paint(); paintTm();
 let first = true; try { first = !localStorage.getItem("t4g"); } catch {}
 if (first && !counter) { paintSetup(); $("setup").hidden = false; } else warmAll();
 </script>
