@@ -58,7 +58,7 @@ body.en [data-l=en],body.ja [data-l=ja]{display:revert}
 <div class="box">
 <h3><span data-l="en">Not sure yet? Try it free for 7 days</span><span data-l="ja">まず7日間、無料で試せます</span></h3>
 <p style="margin:0"><span data-l="en">100 precise-AI turns, no card needed. Nothing is charged after the trial.</span><span data-l="ja">高精度AI 100回まで、カード不要。お試しのあと自動でお金がかかることはありません。</span></p>
-<a class="btn ghost" href="business.html#trial"><span data-l="en">Start the free trial</span><span data-l="ja">無料お試しを申し込む</span></a>
+<a class="btn ghost" id="trial" href="business.html#trial"><span data-l="en">Start the free trial</span><span data-l="ja">無料お試しを申し込む</span></a>
 </div>
 
 <div class="box">
@@ -91,6 +91,8 @@ const L = new URLSearchParams(location.search).get("l") === "ja" || (!new URLSea
 document.body.className = L ? "ja" : "en";
 document.getElementById(L ? "lja" : "len").classList.add("on");
 document.getElementById("back").href = "business.html?l=" + (L ? "ja" : "en");
+document.getElementById("trial").href = "business.html?l=" + (L ? "ja" : "en") + "#trial";
+if (L) document.title = "Talk4｜プランを選んでお申し込み";
 let yearly = false;
 const wa = t => "https://wa.me/819087080598?text=" + encodeURIComponent(t);
 function paint() {
