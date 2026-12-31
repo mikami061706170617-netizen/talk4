@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Talk4 · Sign up and pay</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f6f2ec;--card:#fffdfa;--ink:#1f2d29;--muted:#7c827a;--green:#3e6b5b;--line:#e6dfd4;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "Noto Sans","Noto Sans JP",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:22px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lsw a{border:1px solid var(--green);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--green);text-decoration:none;margin-left:4px}
+.lsw a.on{background:var(--green);color:#fff}
+h1{font-size:24px;margin:18px 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px;font-size:14px}
+.steps span{background:#eef1ea;border-radius:999px;padding:4px 12px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column}
+.plan.rec{border:2px solid var(--green)}
+.plan h2{font-size:18px;margin:0}
+.price{font-size:32px;font-weight:700;margin:6px 0 0}
+.price small{font-size:14px;font-weight:400;color:var(--muted)}
+.yen{color:var(--muted);font-size:13px}
+.plan ul{padding-left:1.1em;margin:10px 0 14px;font-size:14px;flex:1}
+.cycle{display:flex;gap:6px;margin:0 0 16px}
+.cycle button{flex:1;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
+.cycle button.on{background:var(--green);color:#fff}
+.btn{display:block;text-align:center;background:var(--green);color:#fff;border-radius:12px;padding:12px;text-decoration:none;font-weight:600;margin-top:6px}
+.btn.ghost{background:#fff;color:var(--green);border:1px solid var(--green)}
+.btn.off{background:#cfd6cf;color:#556;pointer-events:none}
+.note{font-size:13px;color:var(--muted);margin-top:4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:22px;font-size:14px}
+.box h3{margin:0 0 6px;font-size:16px}
+[data-l]{display:none}
+body.en [data-l=en],body.ja [data-l=ja]{display:revert}
+</style>
+</head>
+<body class="en">
+<div class="wrap">
+<div class="top"><a href="business.html" id="back" style="color:var(--green)">← Talk4</a><div class="lsw"><a href="?l=en" id="len">EN</a><a href="?l=ja" id="lja">日本語</a></div></div>
+
+<h1><span data-l="en">Choose your plan</span><span data-l="ja">プランを選んでお申し込み</span></h1>
+<p class="sub"><span data-l="en">Prices are in US dollars, per counter (one device). Pay by card from any country. Cancel any time.</span><span data-l="ja">料金は米ドル（1窓口・1台あたり）。どの国のカードでも払えます。いつでも解約できます。</span></p>
+<div class="steps">
+ <span data-l="en">1 · Pick a plan</span><span data-l="ja">1・プランを選ぶ</span>
+ <span data-l="en">2 · Pay by card</span><span data-l="ja">2・カードで払う</span>
+ <span data-l="en">3 · We send your code within 1 business day</span><span data-l="ja">3・1営業日以内にコードが届く</span>
+</div>
+
+<div class="cycle"><button id="cm" class="on"><span data-l="en">Monthly</span><span data-l="ja">月払い</span></button><button id="cy"><span data-l="en">Yearly (setup free)</span><span data-l="ja">年払い（設定無料）</span></button></div>
+
+<div class="plans" id="plans"></div>
+
+<div class="box">
+<h3><span data-l="en">Not sure yet? Try it free for 7 days</span><span data-l="ja">まず7日間、無料で試せます</span></h3>
+<p style="margin:0"><span data-l="en">100 precise-AI turns, no card needed. Nothing is charged after the trial.</span><span data-l="ja">高精度AI 100回まで、カード不要。お試しのあと自動でお金がかかることはありません。</span></p>
+<a class="btn ghost" href="business.html#trial"><span data-l="en">Start the free trial</span><span data-l="ja">無料お試しを申し込む</span></a>
+</div>
+
+<div class="box">
+<h3><span data-l="en">Paying with a card from Georgia?</span><span data-l="ja">ジョージアのカードで払う方へ</span></h3>
+<p style="margin:0" id="ge"><span data-l="en">Payment in GEL with a Georgian card is coming soon. Until then, please use the card button above or message us.</span><span data-l="ja">ジョージアのカード（ラリ払い）は準備中です。それまでは上のカード払いか、メッセージでご相談ください。</span></p>
+</div>
+
+<div class="box">
+<h3><span data-l="en">After you pay</span><span data-l="ja">お支払いのあと</span></h3>
+<p style="margin:0"><span data-l="en">You get a receipt by email. Within 1 business day we send your shop code and a link to open on your tablet. Questions: WhatsApp +81 90 8708 0598 or admin@omeletrice.com.</span><span data-l="ja">メールで領収書が届きます。1営業日以内に、お店用のコードとタブレットで開くリンクをお送りします。ご質問は WhatsApp +81 90 8708 0598 か admin@omeletrice.com へ。</span></p>
+<p class="note"><a href="legal.html#cancel"><span data-l="en">Cancel and refund</span><span data-l="ja">解約と返金</span></a> · <a href="legal.html#terms"><span data-l="en">Terms</span><span data-l="ja">利用規約</span></a> · <a href="legal.html#privacy"><span data-l="en">Privacy</span><span data-l="ja">プライバシー</span></a> · <a href="legal.html#tokusho"><span data-l="en">Seller information</span><span data-l="ja">特定商取引法に基づく表記</span></a></p>
+</div>
+</div>
+<script>
+// Card payment links (Stripe Payment Links). Empty = not set up yet: the button asks on WhatsApp instead.
+// Fill these in once the payment links exist. Yearly = 12 months paid at once, setup included.
+const LINKS = {
+  light:    { month: "", year: "" },
+  standard: { month: "", year: "" },
+  premium:  { month: "", year: "" },
+  setup: "",
+};
+const PLANS = [
+  { id: "light", name: ["Light", "ライト"], m: 19, y: 228, who: ["Small hotels and cafés", "小さな宿・カフェ"], pts: [["1,000 precise-AI turns a month (about 30 a day)", "高精度AI 月1,000回（1日約30回）"], ["Then the standard AI keeps going, no extra charge", "超えても標準AIで続く。追加料金なし"], ["Your set phrases + WhatsApp/email support", "お店の言葉の登録＋WhatsApp・メールのサポート"]] },
+  { id: "standard", rec: 1, name: ["Standard", "スタンダード"], m: 39, y: 468, who: ["Hotel front desks, busy restaurants", "ホテルのフロント・忙しい飲食店"], pts: [["3,500 precise-AI turns a month (about 115 a day)", "高精度AI 月3,500回（1日約115回）"], ["Then the standard AI keeps going, no extra charge", "超えても標準AIで続く。追加料金なし"], ["Your set phrases + WhatsApp/email support", "お店の言葉の登録＋WhatsApp・メールのサポート"]] },
+  { id: "premium", name: ["Premium", "プレミアム"], m: 79, y: 948, who: ["Large hotels, many guests", "大きな宿・お客さんが多いお店"], pts: [["6,000 precise-AI turns a month (about 200 a day)", "高精度AI 月6,000回（1日約200回）"], ["Then the standard AI keeps going, no extra charge", "超えても標準AIで続く。追加料金なし"], ["Your set phrases + WhatsApp/email support", "お店の言葉の登録＋WhatsApp・メールのサポート"]] },
+];
+const YEN = 160;   // rough yen guide for Japanese readers only; the card is charged in USD
+const L = new URLSearchParams(location.search).get("l") === "ja" || (!new URLSearchParams(location.search).get("l") && /^ja/i.test(navigator.language || "")) ? 1 : 0;
+document.body.className = L ? "ja" : "en";
+document.getElementById(L ? "lja" : "len").classList.add("on");
+document.getElementById("back").href = "business.html?l=" + (L ? "ja" : "en");
+let yearly = false;
+const wa = t => "https://wa.me/819087080598?text=" + encodeURIComponent(t);
+function paint() {
+  document.getElementById("cm").classList.toggle("on", !yearly);
+  document.getElementById("cy").classList.toggle("on", yearly);
+  document.getElementById("plans").innerHTML = PLANS.map(p => {
+    const amt = yearly ? p.y : p.m, link = LINKS[p.id][yearly ? "year" : "month"];
+    const per = yearly ? ["/ year", "／年"][L] : ["/ month", "／月"][L];
+    const yen = L ? `<div class="yen">約${(amt * YEN).toLocaleString("ja-JP")}円（カードはドルで請求されます）</div>` : "";
+    const setup = yearly ? ["Setup included (save $59)", "設定込み（$59お得）"][L] : ["+ setup $59 once (staff briefing, set phrases)", "＋最初だけ設定 $59（スタッフへの説明・言葉の登録）"][L];
+    const btn = link
+      ? `<a class="btn" href="${link}" target="_blank" rel="noopener">${["Pay by card", "カードで払う"][L]}</a>`
+      : `<a class="btn" href="${wa((L ? "Talk4 " + p.name[1] + "（" + (yearly ? "年払い" : "月払い") + "）を申し込みたいです" : "I'd like Talk4 " + p.name[0] + " (" + (yearly ? "yearly" : "monthly") + ")"))}" target="_blank" rel="noopener">${["Sign up on WhatsApp", "WhatsAppで申し込む"][L]}</a><div class="note">${["Card payment is being set up.", "カード払いは準備中です。"][L]}</div>`;
+    return `<div class="plan${p.rec ? " rec" : ""}"><h2>${p.name[L]}${p.rec ? ` <small style="color:var(--green);font-size:12px">${["RECOMMENDED", "おすすめ"][L]}</small>` : ""}</h2>
+      <div class="note">${p.who[L]}</div><div class="price">$${amt}<small> ${per}</small></div>${yen}
+      <ul>${p.pts.map(x => `<li>${x[L]}</li>`).join("")}<li>${setup}</li></ul>${btn}</div>`;
+  }).join("");
+}
+document.getElementById("cm").onclick = () => { yearly = false; paint(); };
+document.getElementById("cy").onclick = () => { yearly = true; paint(); };
+paint();
+</script>
+</body>
+</html>
