@@ -30,5 +30,5 @@ export async function onRequestGet({ request, env }) {
   req.signature = await signature(req, cfg.secret);
   const res = await post("checkout/url/", req);
   if (res.response_status === "success" && res.checkout_url) return Response.redirect(res.checkout_url, 303);
-  return new Response(`Payment page could not be opened: ${res.error_message || "error"} (${res.error_code || ""})`, { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } });
+  return new Response(`Payment page could not be opened: ${res.error_message || "error"} (${res.error_code || ""})` + (cfg.live ? "" : "\n" + JSON.stringify(res)), { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } });
 }
