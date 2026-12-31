@@ -47,6 +47,17 @@ export async function signature(params, secret, mode = "skip") {
   return hex(await crypto.subtle.digest("SHA-1", new TextEncoder().encode([secret, ...vals].join("|"))));
 }
 
+// 2.0 の形で届いたもの（data が base64）は、署名を確かめてから中身を取り出す。確かめられなければ null
+export async function unwrap(body, secret) {
+  if (!body) return null;
+  if (body.data && (body.version === "2.0" || !body.order_id)) {
+    const sig = hex(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(secret + "|" + body.data)));
+    if (sig !== body.signature) return null;
+    try { const inner = JSON.parse(decodeURIComponent(escape(atob(body.data)))); return inner.order || inner; } catch { return null; }
+  }
+  return (await verify(body, secret)) ? body : null;
+}
+
 export async function verify(params, secret) {
   const s = typeof params.signature === "string" ? params.signature : "";
   return s.length === 40 && s === (await signature(params, secret));

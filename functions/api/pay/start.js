@@ -32,6 +32,6 @@ export async function onRequestGet({ request, env }) {
   let res;
   if (mode === "v2" && req.recurring_data) res = await post2("checkout/url/", req, cfg.secret);
   else { req.signature = await signature(req, cfg.secret, mode); res = await post("checkout/url/", req); }
-  if (res.response_status === "success" && res.checkout_url) return Response.redirect(res.checkout_url, 303);
+  if (res.checkout_url && res.response_status !== "failure") return Response.redirect(res.checkout_url, 303);
   return new Response(`Payment page could not be opened: ${res.error_message || "error"} (${res.error_code || ""})` + (cfg.live ? "" : "\n" + JSON.stringify(res)), { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } });
 }
