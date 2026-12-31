@@ -32,7 +32,12 @@ export function config(env) {
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 // Flitt の署名: 鍵 | 空でない値（入れ子でないもの）を名前のABC順に | でつなぎ SHA1
-export async function signature(params, secret) {
+export async function signature(params, secret, mode = "skip") {
+  const flat = (v) => typeof v !== "object" || v === null ? v
+    : mode === "json" ? JSON.stringify(v)
+    : mode === "flat" ? Object.keys(v).sort().map((k) => v[k]).filter((x) => x !== "" && x != null).join("|")
+    : undefined;
+  params = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, flat(v)]));
   const vals = Object.keys(params)
     .filter((k) => k !== "signature" && k !== "response_signature_string")
     .sort()

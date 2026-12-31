@@ -27,7 +27,9 @@ export async function onRequestGet({ request, env }) {
     subscription: "Y",
     recurring_data: { amount: price, period: "month", every: cycle === "year" ? 12 : 1, start_time: startTime, quantity: cycle === "year" ? 10 : 120, state: "shown_readonly", readonly: "Y" },
   };
-  req.signature = await signature(req, cfg.secret);
+  const mode = (!cfg.live && u.searchParams.get("sig")) || "flat";
+  if (!cfg.live && u.searchParams.get("plain")) { delete req.subscription; delete req.recurring_data; }
+  req.signature = await signature(req, cfg.secret, mode);
   const res = await post("checkout/url/", req);
   if (res.response_status === "success" && res.checkout_url) return Response.redirect(res.checkout_url, 303);
   return new Response(`Payment page could not be opened: ${res.error_message || "error"} (${res.error_code || ""})` + (cfg.live ? "" : "\n" + JSON.stringify(res)), { status: 502, headers: { "content-type": "text/plain; charset=utf-8" } });
