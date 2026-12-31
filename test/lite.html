@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>TEST ONLY: light AI vs precise AI</title>
+<style>body{font:13px system-ui;margin:10px}pre{white-space:pre-wrap;font:11px ui-monospace,monospace;background:#f4f4f4;padding:6px}button{font-size:15px;margin:4px}</style></head>
+<body><h3>TEST ONLY: same 12 sentences, light AI (free key) vs precise AI (trial)</h3><pre id="o"></pre>
+<script src="../config.js"></script>
+<script>
+// TEST ONLY. Not linked from anywhere. Runs only on a tester's browser (?tester=on once).
+// Light AI: task "listen" with no code and no trial flag → the relay's free tier → newest flash-lite on the free key (costs nothing).
+// Precise AI: the same with trial:true → the shared trial pool (12 calls) → newest flash on the paid key.
+const o = document.getElementById("o"), say = t => o.textContent += t + "\n";
+const PROXY = (window.T4CONFIG || window.AI || {}).proxy || "https://talk4-ai.ancient-pine-270e.workers.dev";
+const S = [
+  ["チェックインは午後3時からです。", "f", "ja", "en"],
+  ["お荷物は、チェックアウトの後も|夕方6時までお預かりできます。", "f", "ja", "en"],
+  ["田中様、ご予約は2泊、朝食付きで、お一人様12,800円です。", "m", "ja", "en"],
+  ["Wi-Fiのパスワードは、お部屋のカードに書いてあります。", "f", "ja", "en"],
+  ["大浴場は1階で、夜は11時まで、朝は6時から使えます。", "m", "ja", "en"],
+  ["タクシーをお呼びしましょうか？駅までは10分ほどです。", "f", "ja", "en"],
+  ["Hi, I have a reservation under the name Johnson, for two nights.", "m", "en", "ja"],
+  ["Can we check out at noon instead of eleven?", "f", "en", "ja"],
+  ["Is breakfast included? And what time does it start?", "m", "en", "ja"],
+  ["My flight leaves at 7:45 tomorrow morning,|can you call a taxi for 5:30?", "f", "en", "ja"],
+  ["Do you have a room with two beds? We are three people.", "m", "en", "ja"],
+  ["Where is the nearest ATM or convenience store?", "f", "en", "ja"],
+];
+const post = b => fetch(PROXY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: new Blob([JSON.stringify(b)], { type: "text/plain;charset=utf-8" }) }).then(r => r.json());
+function wavB64(pcm, rate) {
+  const n = pcm.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
+  let s = ""; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s);
+}
+async function speak(text, g) {
+  const r = await post({ task: "speak", text, g });
+  if (!r.audio) throw new Error("speak failed " + JSON.stringify(r).slice(0, 160));
+  const raw = Uint8Array.from(atob(r.audio), c => c.charCodeAt(0));
+  const rate = +((r.mime || "").match(/rate=(\d+)/) || [0, 24000])[1], v = new DataView(raw.buffer), pcm = new Float32Array(raw.length >> 1);
+  for (let i = 0; i < pcm.length; i++) pcm[i] = v.getInt16(i * 2, true) / 32768; return { pcm, rate };
+}
+const model = async () => { try { return (await (await fetch(PROXY)).json()).last || "?"; } catch { return "?"; } };
+const parse = j => { try { const t = j.candidates[0].content.parts.map(p => p.text || "").join(""); return JSON.parse(t.replace(/^```json|```$/g, "").trim()); } catch { return { text: "ERR " + (j.error?.message || ""), tr: "" }; } };
+const um = j => { const u = j.usageMetadata || {}; return `in ${u.promptTokenCount || 0} out ${u.candidatesTokenCount || 0} think ${u.thoughtsTokenCount || 0}`; };
+(async () => {
+  if (/[?&]tester=on/.test(location.search)) localStorage.setItem("t4-tester", "1");
+  if (localStorage.getItem("t4-tester") !== "1") { say("tester only. nothing sent."); return; }
+  const b = document.createElement("button"); b.textContent = "▶ run (14 voice + 12 light + 12 precise AI calls)"; o.before(b);
+  await new Promise(r => b.onclick = r); b.disabled = true;
+  for (const [k, [t, g, from, to]] of S.entries()) {
+    const ps = []; for (const p of t.split("|")) ps.push(await speak(p, g));
+    const rate = ps[0].rate, gap = new Float32Array(Math.round(rate * 0.9)), lead = new Float32Array(Math.round(rate * 0.3));
+    const all = [lead]; ps.forEach((p, i) => { if (i) all.push(gap); all.push(p.pcm); }); all.push(lead);
+    const pcm = new Float32Array(all.reduce((a, x) => a + x.length, 0)); let off = 0; for (const x of all) { pcm.set(x, off); off += x.length; }
+    const audio = wavB64(pcm, rate), base = { task: "listen", audio, from, to, recent: [] };
+    const t1 = performance.now(), L = await post(base), tl = performance.now() - t1, ml = L.modelVersion || await model();
+    const t2 = performance.now(), P = await post({ ...base, trial: true }), tp = performance.now() - t2, mp = P.modelVersion || await model();
+    const l = parse(L), p = parse(P);
+    say(`#${k + 1} ${t.replace("|", " ")}  (${(pcm.length / rate).toFixed(1)} s)`);
+    say(`  LIGHT  [${L.t4} ${ml} ${(tl / 1000).toFixed(1)}s ${um(L)}] ${l.text} → ${l.tr}`);
+    say(`  PRECISE[${P.t4} ${mp} ${(tp / 1000).toFixed(1)}s ${um(P)}] ${p.text} → ${p.tr}`);
+  }
+  say("DONE");
+})().catch(e => say("ERR " + e));
+</script></body></html>
