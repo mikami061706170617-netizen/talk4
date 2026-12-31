@@ -31,6 +31,7 @@ h1{font-size:24px;margin:18px 0 4px}
 .cycle button.on{background:var(--green);color:#fff}
 .btn{display:block;text-align:center;background:var(--green);color:#fff;border-radius:12px;padding:12px;text-decoration:none;font-weight:600;margin-top:6px}
 .btn.ghost{background:#fff;color:var(--green);border:1px solid var(--green)}
+.testbar{background:#fff3c4;color:#6a5200;text-align:center;padding:8px;font-size:14px;font-weight:600}
 .btn.off{background:#cfd6cf;color:#556;pointer-events:none}
 .note{font-size:13px;color:var(--muted);margin-top:4px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:22px;font-size:14px}
@@ -95,6 +96,11 @@ document.getElementById("trial").href = "business.html?l=" + (L ? "ja" : "en") +
 if (L) document.title = "Talk4｜プランを選んでお申し込み";
 let yearly = false;
 const wa = t => "https://wa.me/819087080598?text=" + encodeURIComponent(t);
+let PAYMODE = null;
+fetch("/api/pay/mode").then(r => r.ok ? r.json() : null).then(m => {
+  PAYMODE = m; paint();
+  if (m && !m.live) { const b = document.createElement("div"); b.className = "testbar"; b.textContent = ["TEST MODE: no real money moves. Use a test card.", "テスト中：お金は動きません。テスト用のカードで試せます。"][L]; document.body.prepend(b); }
+}).catch(() => {});
 function paint() {
   document.getElementById("cm").classList.toggle("on", !yearly);
   document.getElementById("cy").classList.toggle("on", yearly);
@@ -103,8 +109,9 @@ function paint() {
     const per = yearly ? ["/ year", "／年"][L] : ["/ month", "／月"][L];
     const yen = L ? `<div class="yen">約${(amt * YEN).toLocaleString("ja-JP")}円（カードはドルで請求されます）</div>` : "";
     const setup = yearly ? ["Setup included (save $59)", "設定込み（$59お得）"][L] : ["+ setup $59 once (staff briefing, set phrases)", "＋最初だけ設定 $59（スタッフへの説明・言葉の登録）"][L];
-    const btn = link
-      ? `<a class="btn" href="${link}" target="_blank" rel="noopener">${["Pay by card", "カードで払う"][L]}</a>`
+    const flitt = PAYMODE && PAYMODE.flitt ? `/api/pay/start?plan=${p.id}&cycle=${yearly ? "year" : "month"}&l=${L ? "en" : "en"}` : "";
+    const btn = (link || flitt)
+      ? `<a class="btn" href="${link || flitt}">${["Pay by card", "カードで払う"][L]}</a><div class="note">${["Visa / Mastercard, any country. You can cancel anytime.", "Visa・Mastercard、どの国のカードでも。いつでも解約できます。"][L]}</div>`
       : `<a class="btn" href="${wa((L ? "Talk4 " + p.name[1] + "（" + (yearly ? "年払い" : "月払い") + "）を申し込みたいです" : "I'd like Talk4 " + p.name[0] + " (" + (yearly ? "yearly" : "monthly") + ")"))}" target="_blank" rel="noopener">${["Sign up on WhatsApp", "WhatsAppで申し込む"][L]}</a><div class="note">${["Card payment is being set up.", "カード払いは準備中です。"][L]}</div>`;
     return `<div class="plan${p.rec ? " rec" : ""}"><h2>${p.name[L]}${p.rec ? ` <small style="color:var(--green);font-size:12px">${["RECOMMENDED", "おすすめ"][L]}</small>` : ""}</h2>
       <div class="note">${p.who[L]}</div><div class="price">$${amt}<small> ${per}</small></div>${yen}

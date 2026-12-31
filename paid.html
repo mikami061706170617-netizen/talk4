@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talk4 · Payment</title><link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<style>
+:root{--green:#2f5d4e;--ink:#1d2a25;--mut:#5d6b65;--bg:#f6f4ee}
+body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:560px;margin:0 auto;padding:24px 18px 48px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 3px #0001;margin-top:14px}
+h1{font-size:24px;margin:8px 0}
+.code{font:700 28px/1.2 ui-monospace,Menlo,monospace;letter-spacing:2px;background:#eef4f0;border-radius:12px;padding:14px;text-align:center;margin:12px 0;user-select:all}
+.btn{display:block;text-align:center;background:var(--green);color:#fff;border-radius:12px;padding:12px;text-decoration:none;font-weight:600;margin-top:10px;border:0;width:100%;font-size:16px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--green);border:1px solid var(--green)}
+.mut{color:var(--mut);font-size:14px}
+.testbar{background:#fff3c4;color:#6a5200;text-align:center;padding:8px;font-size:14px;font-weight:600}
+</style></head><body><main id="m"></main>
+<script>
+const q = new URLSearchParams(location.hash.slice(1));
+const L = /^ja/.test(new URLSearchParams(location.search).get("l") || navigator.language) ? 1 : 0;
+const T = (en, ja) => [en, ja][L];
+const wa = "https://wa.me/819087080598", mail = "admin@omeletrice.com";
+const m = document.getElementById("m"), s = q.get("s");
+const help = `<p class="mut">${T("Questions:", "ご質問は")} <a href="${wa}">WhatsApp +81 90 8708 0598</a> · <a href="mailto:${mail}">${mail}</a></p>`;
+if (q.get("test")) document.body.insertAdjacentHTML("afterbegin", `<div class="testbar">${T("TEST MODE: no real money moved.", "テスト中：お金は動いていません。")}</div>`);
+if (s === "ok") {
+  const code = q.get("code"), plan = q.get("plan"), cyc = q.get("cycle");
+  const link = `${location.origin}/group.html#counter&k=${encodeURIComponent(code)}`;
+  const pn = { light: T("Light", "ライト"), standard: T("Standard", "スタンダード"), premium: T("Premium", "プレミアム") }[plan] || plan;
+  m.innerHTML = `<h1>${T("Thank you. Payment received.", "お支払いありがとうございます。")}</h1>
+  <p>${T(`Talk4 ${pn} (${cyc === "year" ? "yearly" : "monthly"}). The receipt comes by email from the card company.`, `Talk4 ${pn}（${cyc === "year" ? "年払い" : "月払い"}）。領収書はカード会社からメールで届きます。`)}</p>
+  <div class="card"><b>${T("Your shop code", "お店のコード")}</b>
+  <div class="code">${code}</div>
+  <p class="mut">${T("Keep this page or write the code down. Open the link below on the counter tablet.", "このページを残すか、コードを控えてください。下のリンクを、窓口のタブレットで開きます。")}</p>
+  <a class="btn" href="${link}">${T("Open Talk4 for the counter", "窓口のTalk4を開く")}</a>
+  <button class="btn ghost" id="cp">${T("Copy the tablet link", "タブレット用のリンクをコピー")}</button></div>
+  <div class="card"><b>${T("Cancel", "解約")}</b>
+  <p class="mut">${T("Stops the next charge. You can keep using Talk4 until the end of the paid period.", "次の引き落としを止めます。払った期間の終わりまでは使えます。")}</p>
+  <button class="btn ghost" id="cx">${T("Cancel the subscription", "解約する")}</button><p id="cxr" class="mut"></p></div>${help}`;
+  document.getElementById("cp").onclick = () => navigator.clipboard.writeText(link).then(() => document.getElementById("cp").textContent = T("Copied", "コピーしました"));
+  document.getElementById("cx").onclick = async () => {
+    if (!confirm(T("Stop the next charge?", "次の引き落としを止めますか？"))) return;
+    const r = await fetch("/api/pay/cancel", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ o: q.get("o"), t: q.get("t") }) }).then(r => r.json()).catch(() => ({ ok: false }));
+    document.getElementById("cxr").textContent = r.ok ? T("Cancelled. No more charges.", "解約しました。これ以上の引き落としはありません。") : T("Could not cancel. Please message us.", "解約できませんでした。メッセージでご連絡ください。");
+    if (r.ok) document.getElementById("cx").remove();
+  };
+} else {
+  const msg = {
+    declined: [T("The card was declined.", "カードが通りませんでした。"), T("No money was taken. Try another card, or message us.", "お金は引かれていません。別のカードで試すか、ご連絡ください。")],
+    cancelled: [T("Payment was not completed.", "お支払いは完了していません。"), T("No money was taken.", "お金は引かれていません。")],
+    pending: [T("The payment is still being checked.", "お支払いを確認中です。"), T("We will send your code as soon as it is confirmed.", "確認できしだい、コードをお送りします。")],
+    error: [T("Something went wrong.", "うまくいきませんでした。"), T("If money was taken, message us and we will fix it.", "お金が引かれていたら、ご連絡ください。すぐに対応します。")],
+  }[s] || [T("Payment", "お支払い"), ""];
+  m.innerHTML = `<h1>${msg[0]}</h1><p>${msg[1]}</p><a class="btn" href="pay.html${L ? "?l=ja" : ""}">${T("Back to plans", "プランに戻る")}</a>${help}`;
+}
+</script></body></html>
