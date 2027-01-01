@@ -2,10 +2,11 @@ import { config, unwrap, readBody, parseOrder, shopCode, cancelToken, paidUntil 
 
 // Flitt の支払いページから戻ってくる所（POST）。署名を確かめて結果の画面へ。
 async function handle({ request, env }) {
-  const cfg = config(env);
+  const cfg = config(env, new URL(request.url).hostname);
+  if (!cfg.enabled) return new Response("payment is not set up", { status: 503 });
   const u = new URL(request.url);
-  const body = await unwrap(request.method === "POST" ? await readBody(request) : Object.fromEntries(u.searchParams), cfg.secret);
-  const go = (q) => Response.redirect(`${u.origin}/paid.html#${new URLSearchParams(q)}`, 303);
+  const body = await unwrap(request.method === "POST" ? await readBody(request) : Object.fromEntries([...u.searchParams].filter(([k]) => k !== "l")), cfg.secret);
+  const go = (q) => Response.redirect(`${u.origin}/paid.html${u.searchParams.get("l") === "ja" ? "?l=ja" : ""}#${new URLSearchParams(q)}`, 303);
   if (!body) return go({ s: "error" });
   const ord = parseOrder(body.order_id);
   if (!ord) return go({ s: "error" });

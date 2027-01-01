@@ -7,7 +7,8 @@ export async function onRequestGet({ request, env }) {
   const cycle = u.searchParams.get("cycle") === "year" ? "year" : "month";
   const lang = ["en", "ka", "ru"].includes(u.searchParams.get("l")) ? u.searchParams.get("l") : "en";
   const p = PLANS[plan];
-  const cfg = config(env);
+  const cfg = config(env, new URL(request.url).hostname);
+  if (!cfg.enabled) return new Response("payment is not set up", { status: 503 });
   if (!p) return new Response("unknown plan", { status: 400 });
   if (!cfg.codeSecret) return new Response("T4_CODE_SECRET is not set", { status: 500 });
   const price = p[cycle] * 100;
@@ -22,7 +23,7 @@ export async function onRequestGet({ request, env }) {
     amount: price + setup,
     currency: cfg.currency,
     lang,
-    response_url: `${u.origin}/api/pay/back`,
+    response_url: `${u.origin}/api/pay/back${u.searchParams.get("ui") === "ja" ? "?l=ja" : ""}`,
     server_callback_url: `${u.origin}/api/pay/callback`,
     subscription: "Y",
     recurring_data: { amount: price, period: "month", every: cycle === "year" ? 12 : 1, start_time: startTime, quantity: cycle === "year" ? 10 : 120, state: "shown_readonly", readonly: "Y" },

@@ -49,7 +49,7 @@ body.en [data-l=en],body.ja [data-l=ja]{display:revert}
 <div class="steps">
  <span data-l="en">1 · Pick a plan</span><span data-l="ja">1・プランを選ぶ</span>
  <span data-l="en">2 · Pay by card</span><span data-l="ja">2・カードで払う</span>
- <span data-l="en">3 · We send your code within 1 business day</span><span data-l="ja">3・1営業日以内にコードが届く</span>
+ <span data-l="en">3 · Get your shop code</span><span data-l="ja">3・お店のコードを受け取る</span>
 </div>
 
 <div class="cycle"><button id="cm" class="on"><span data-l="en">Monthly</span><span data-l="ja">月払い</span></button><button id="cy"><span data-l="en">Yearly (setup free)</span><span data-l="ja">年払い（設定無料）</span></button></div>
@@ -69,7 +69,7 @@ body.en [data-l=en],body.ja [data-l=ja]{display:revert}
 
 <div class="box">
 <h3><span data-l="en">After you pay</span><span data-l="ja">お支払いのあと</span></h3>
-<p style="margin:0"><span data-l="en">You get a receipt by email. Within 1 business day we send your shop code and a link to open on your tablet. Questions: WhatsApp +81 90 8708 0598 or admin@omeletrice.com.</span><span data-l="ja">メールで領収書が届きます。1営業日以内に、お店用のコードとタブレットで開くリンクをお送りします。ご質問は WhatsApp +81 90 8708 0598 か admin@omeletrice.com へ。</span></p>
+<p style="margin:0"><span data-l="en">Your shop code and the link for your tablet appear on screen right after payment (if you signed up on WhatsApp, we send them within 1 business day). The receipt comes by email. Questions: WhatsApp +81 90 8708 0598 or admin@omeletrice.com.</span><span data-l="ja">払ったあとすぐ、お店用のコードとタブレットで開くリンクが画面に出ます（WhatsAppで申し込んだ場合は1営業日以内にお送りします）。領収書はメールで届きます。ご質問は WhatsApp +81 90 8708 0598 か admin@omeletrice.com へ。</span></p>
 <p class="note"><a href="legal.html#cancel"><span data-l="en">Cancel and refund</span><span data-l="ja">解約と返金</span></a> · <a href="legal.html#terms"><span data-l="en">Terms</span><span data-l="ja">利用規約</span></a> · <a href="legal.html#privacy"><span data-l="en">Privacy</span><span data-l="ja">プライバシー</span></a> · <a href="legal.html#tokusho"><span data-l="en">Seller information</span><span data-l="ja">特定商取引法に基づく表記</span></a></p>
 </div>
 </div>
@@ -109,7 +109,7 @@ function paint() {
     const per = yearly ? ["/ year", "／年"][L] : ["/ month", "／月"][L];
     const yen = L ? `<div class="yen">約${(amt * YEN).toLocaleString("ja-JP")}円（カードはドルで請求されます）</div>` : "";
     const setup = yearly ? ["Setup included (save $59)", "設定込み（$59お得）"][L] : ["+ setup $59 once (staff briefing, set phrases)", "＋最初だけ設定 $59（スタッフへの説明・言葉の登録）"][L];
-    const flitt = PAYMODE && PAYMODE.flitt ? `/api/pay/start?plan=${p.id}&cycle=${yearly ? "year" : "month"}&l=${L ? "en" : "en"}` : "";
+    const flitt = PAYMODE && PAYMODE.flitt ? `/api/pay/start?plan=${p.id}&cycle=${yearly ? "year" : "month"}&ui=${L ? "ja" : "en"}` : "";
     const btn = (link || flitt)
       ? `<a class="btn" href="${link || flitt}">${["Pay by card", "カードで払う"][L]}</a><div class="note">${["Visa / Mastercard, any country. You can cancel anytime.", "Visa・Mastercard、どの国のカードでも。いつでも解約できます。"][L]}</div>`
       : `<a class="btn" href="${wa((L ? "Talk4 " + p.name[1] + "（" + (yearly ? "年払い" : "月払い") + "）を申し込みたいです" : "I'd like Talk4 " + p.name[0] + " (" + (yearly ? "yearly" : "monthly") + ")"))}" target="_blank" rel="noopener">${["Sign up on WhatsApp", "WhatsAppで申し込む"][L]}</a><div class="note">${["Card payment is being set up.", "カード払いは準備中です。"][L]}</div>`;

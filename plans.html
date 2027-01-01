@@ -301,7 +301,7 @@ async function paintPro() {
       con: await Promise.all(PE.con.map(async r => [await t(r[0]), await t(r[1]), r[2]])) };
   }
   $("proH").textContent = P.h; $("proNote").textContent = P.note; $("proCode").placeholder = P.ph; $("proGo").textContent = P.go;
-  $("proRows").innerHTML = P.rows.map(r => r[0] === "#" ? `<h3 class="grp">${r[1]}</h3>` : r[0] === "i" ? `<p class="info">${r[1]}</p>` : row(r[0], r[1], r[2], r[3] && wa(r[3]), r[4])).join("");
+  $("proRows").innerHTML = P.rows.map(r => r[0] === "#" ? `<h3 class="grp">${r[1]}</h3>` : r[0] === "i" ? `<p class="info">${r[1]}</p>` : row(r[0], r[1], r[2], r[3] && (/(ライト|スタンダード|プレミアム|Light|Standard|Premium)/.test(r[3]) && !/Pro/.test(r[0]) ? "pay.html" + (lang === "ja" ? "?l=ja" : "") : wa(r[3])), r[4])).join("");
   $("conHd").textContent = P.ch; $("conRows").innerHTML = P.con.map(r => row(r[0], "", r[1], wa(r[2]), P.cta)).join("");
 }
 paintPro();

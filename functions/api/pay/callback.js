@@ -2,7 +2,8 @@ import { config, unwrap, readBody, parseOrder, shopCode, paidUntil } from "../..
 
 // Flitt からの知らせ（最初の支払いと、毎月・毎年の引き落とし）。払えたら使える期限を伸ばす。
 export async function onRequestPost({ request, env }) {
-  const cfg = config(env);
+  const cfg = config(env, new URL(request.url).hostname);
+  if (!cfg.enabled) return new Response("payment is not set up", { status: 503 });
   const body = await unwrap(await readBody(request), cfg.secret);
   if (!body) return new Response("bad signature", { status: 400 });
   const root = String(body.parent_order_id || body.order_id || "");

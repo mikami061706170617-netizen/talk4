@@ -15,12 +15,15 @@ export const PLANS = {
   premium:  { name: "Premium",  month: 79, year: 948 },
 };
 
-export function config(env) {
+// host: テスト用の店は試しの場所（*.pages.dev）だけで使う。本番のアドレスで鍵がないときは支払いを出さない。
+export function config(env, host = "") {
   const id = (env.FLITT_MERCHANT_ID || "").trim();
   const key = (env.FLITT_SECRET_KEY || "").trim();
   const live = !!(id && key);
+  const testOk = /\.pages\.dev$/.test(host) || env.FLITT_TEST === "1";
   return {
     live,
+    enabled: live || testOk,
     merchantId: live ? id : TEST.merchantId,
     secret: live ? key : TEST.secret,
     codeSecret: (env.T4_CODE_SECRET || "").trim() || (live ? "" : "talk4-test-only"),
