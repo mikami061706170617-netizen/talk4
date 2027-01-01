@@ -19,6 +19,19 @@ const COUNTER_FREE_DAILY = 100; // counter mode with no code: the paid key with 
 // Only the hash is kept here, never the code itself (this code is public).
 const BIZ = {
 };
+// Codes bought on the payment page (T4P-XXXX-XXXX): the plan and the paid-until day come from the payment site,
+// so nobody has to add a line here for each customer. Checked at most once every 10 minutes per code.
+const PAY_ORIGIN = "https://talk4.omeletrice.com";
+const PAID = new Map();
+async function paidPlan_(code) {
+  if (!/^T4P-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)) return null;
+  const c = PAID.get(code);
+  if (c && Date.now() - c.at < 600e3) return c.v;
+  let v = null;
+  try { const j = await (await fetch(PAY_ORIGIN + "/api/pay/active?code=" + code)).json(); if (j && j.active && PLANS[j.plan]) v = j.plan; } catch (e) { if (c) return c.v; }
+  PAID.set(code, { v, at: Date.now() });
+  return v;
+}
 const month_ = () => day_().slice(0, 7);   // Tbilisi month, e.g. 2027-01
 // The month's count lives in KV. KV's free plan allows only 1,000 writes a day, so each server keeps
 // its own tally and saves it every 10 turns or every minute; the shared count is re-read once a minute.
@@ -211,12 +224,13 @@ export default {
       // A shop can see its month: GET ?use=CODE → plan, turns used, monthly number
       const c = new URL(req.url).searchParams.get("use");
       if (c) {
-        const h = await sha_("talk4-class-v1:" + c.trim().toUpperCase().replace(/\s+/g, "")), b = bizPlan_(BIZ[h]);
-        if (!BIZ[h]) return json_({ error: { message: "unknown code" } });
+        const pp = await paidPlan_(c.trim().toUpperCase());
+        const h = await sha_("talk4-class-v1:" + c.trim().toUpperCase().replace(/\s+/g, "")), b = pp ? { plan: pp, until: "" } : bizPlan_(BIZ[h]);
+        if (!BIZ[h] && !pp) return json_({ error: { message: "unknown code" } });
         let used = 0; try { used = Number(await env.T4.get(bizKey_(h, b.plan)) || 0); } catch (e) {}
         return json_({ plan: b.plan, until: b.until || undefined, month: b.plan === "trial" ? undefined : month_(), used, quota: PLANS[b.plan] || 0 });
       }
-      return json_({ ok: true, service: "talk4-ai", v: 11, host: "cloudflare", last: LAST });
+      return json_({ ok: true, service: "talk4-ai", v: 12, host: "cloudflare", last: LAST });
     }
     try {
       const body = JSON.parse(await req.text() || "{}");
@@ -225,7 +239,9 @@ export default {
       if (!paidKey) return json_({ error: { message: "GEMINI_KEY is not set" } });
       let tier = "free";
       const codeHash = body.code ? await sha_("talk4-class-v1:" + String(body.code).trim().toUpperCase().replace(/\s+/g, "")) : "";
+      const paid = body.code ? await paidPlan_(String(body.code).trim().toUpperCase()) : null;
       if (codeHash && PLAN_HASHES.has(codeHash)) tier = "paid";   // older class and owner codes: unchanged
+      else if (paid) { const r = await bizTurn_(env, ctx, codeHash, PLANS[paid], paid); if (r.ok) tier = "paid"; }
       else if (codeHash && BIZ[codeHash]) {   // shop plan: precise AI up to the month's number, then the standard AI (never stops)
         const b = bizPlan_(BIZ[codeHash]);
         const open = !b.until || day_() <= b.until;   // a trial past its last day: standard AI only
@@ -234,9 +250,9 @@ export default {
       }
       else if (codeHash && STAFF_HASHES.has(codeHash) && await underLimit_(env, "staff_", STAFF_DAILY_LIMIT)) tier = "paid";
       else if (body.trial && body.task && await underLimit_(env, "trial_", TRIAL_DAILY_LIMIT)) tier = "trial";
-      const shop = !!(codeHash && BIZ[codeHash]) || !!body.counter;   // a shop's guests speak here: never the free key
+      const shop = !!(codeHash && (BIZ[codeHash] || paid)) || !!body.counter;   // a shop's guests speak here: never the free key
       if (tier === "free" && shop) {
-        if (!(codeHash && BIZ[codeHash]) && !await underLimit_(env, "cfree_", COUNTER_FREE_DAILY)) return json_({ error: { message: "free counter limit" }, t4: "free" });
+        if (!(codeHash && (BIZ[codeHash] || paid)) && !await underLimit_(env, "cfree_", COUNTER_FREE_DAILY)) return json_({ error: { message: "free counter limit" }, t4: "free" });
       }
       const key = tier === "free" && !shop ? freeKey : paidKey;
       if (body.task === "speak") return json_(await speak_(body, key, tier));
