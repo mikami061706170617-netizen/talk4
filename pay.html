@@ -99,7 +99,7 @@ const wa = t => "https://wa.me/819087080598?text=" + encodeURIComponent(t);
 let PAYMODE = null;
 fetch("/api/pay/mode").then(r => r.ok ? r.json() : null).then(m => {
   PAYMODE = m; paint();
-  if (m && !m.live) { const b = document.createElement("div"); b.className = "testbar"; b.textContent = ["TEST MODE: no real money moves. Use a test card.", "テスト中：お金は動きません。テスト用のカードで試せます。"][L]; document.body.prepend(b); }
+  if (m && m.flitt && !m.live) { const b = document.createElement("div"); b.className = "testbar"; b.textContent = ["TEST MODE: no real money moves. Use a test card.", "テスト中：お金は動きません。テスト用のカードで試せます。"][L]; document.body.prepend(b); }
 }).catch(() => {});
 function paint() {
   document.getElementById("cm").classList.toggle("on", !yearly);
